@@ -64,6 +64,13 @@ function publicationLink(key: string, item: Publication) {
   return link(item.year ? `${title} ${item.year}` : title, item.url)
 }
 
+export function referenceLinks(keys: readonly string[]) {
+  return keys.flatMap((key) => {
+    const item = catalogue.publications[key]
+    return item ? [publicationLink(key, item)] : []
+  })
+}
+
 class SourceGroup {
   readonly links = new Map<string, HTMLAnchorElement>()
   readonly months: HTMLAnchorElement[] = []

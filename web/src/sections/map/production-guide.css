@@ -1,0 +1,41 @@
+.production-guide {
+  max-width: 72ch;
+  margin: 24px auto 0;
+  line-height: 1.65;
+}
+
+.production-guide nav {
+  margin-block: 20px;
+  padding: 14px;
+  background: var(--subtle);
+  border-radius: 12px;
+}
+
+.production-guide nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+
+.production-guide nav button {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.production-guide section {
+  border-top: 1px solid var(--border);
+  padding-block: 24px 12px;
+}
+
+.production-guide section p {
+  margin-top: 12px;
+}
+
+.production-guide h3 {
+  font-size: 15px;
+  margin: 12px 0 4px;
+}

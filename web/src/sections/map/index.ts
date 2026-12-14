@@ -1,5 +1,6 @@
 import './map.css'
 import './plant.css'
+import { productionGuide } from './production-guide.ts'
 import { loadRegister, readAsset } from '../../app/assets.ts'
 import type { Section } from '../../app/sections.ts'
 import type { DialogView } from '../../app/dialog.ts'
@@ -57,9 +58,10 @@ export default async function prepareMap(): Promise<Section> {
         update(state.year)
       })
       const guide = button('', () => showDialog(mapGuide()))
+      const book = button('', () => showDialog(productionGuide))
       const expand = button('', toggle, 'expand')
       const key = el('div', 'flow-key')
-      tools.append(heat, flows, key, guide, expand)
+      tools.append(heat, flows, key, guide, book, expand)
 
       function toggle() {
         root.classList.toggle('fullscreen')
@@ -93,6 +95,7 @@ export default async function prepareMap(): Promise<Section> {
           [heat, 'heat'],
           [flows, 'flows'],
           [guide, 'guide'],
+          [book, 'book'],
         ] as const) {
           control.title = t(`map.${name}`)
           control.setAttribute('aria-label', control.title)

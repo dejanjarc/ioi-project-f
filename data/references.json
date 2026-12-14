@@ -108,6 +108,22 @@
     "GISCO": {
       "group": "maps",
       "url": "https://gisco-services.ec.europa.eu/distribution/v2/nuts/geojson/NUTS_RG_03M_2024_4326_LEVL_3.geojson"
+    },
+    "agenElectricity": {
+      "group": "generation",
+      "url": "https://agen-rs.si/documents/54870/68629/Report%2Bon%2Bthe%2Benergy%2Bsituation%2Bin%2BSlovenia%2B2025/43cae97c-e179-411e-86ed-7fc1f1964ebb"
+    },
+    "solarCells": {
+      "group": "generation",
+      "url": "https://www.energy.gov/cmei/systems/solar-photovoltaic-cell-basics"
+    },
+    "windTurbines": {
+      "group": "generation",
+      "url": "https://www.energy.gov/cmei/systems/how-do-wind-turbines-work"
+    },
+    "pumpedHydro": {
+      "group": "generation",
+      "url": "https://www.energy.gov/cmei/water/pumped-storage-hydropower"
     }
   },
   "plants": {

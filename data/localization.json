@@ -41,7 +41,11 @@
           "selProfiles": "SEL plant profiles",
           "selHistory": "SEL historical timelines",
           "ELES-exchange": "ELES contracted cross-border exchanges",
-          "GISCO": "Eurostat GISCO, NUTS 2024"
+          "GISCO": "Eurostat GISCO, NUTS 2024",
+          "agenElectricity": "Energy Agency electricity report",
+          "solarCells": "How solar cells work",
+          "windTurbines": "How wind turbines work",
+          "pumpedHydro": "Pumped storage hydropower"
         }
       }
     },
@@ -75,6 +79,7 @@
       "expand": "Expand map",
       "shrink": "Restore map size",
       "guide": "Guide",
+      "book": "Electricity generation",
       "heat": "Production heatmap",
       "flows": "Imports and exports",
       "contracts": "Contracted exchanges",
@@ -232,6 +237,41 @@
         "milestone": "First units",
         "context": "Reservoir storage allows generation to shift in time. Compare the monthly pattern with Vrhovo farther downstream."
       }
+    },
+    "productionGuide": {
+      "intro": "Slovenia generates electricity from nuclear fuel, rivers, fossil fuels and several renewable sources. Each technology responds differently to weather, demand and operating schedules. The map shows selected plants, while this guide describes the wider electricity system.",
+      "contents": "Generation technologies",
+      "references": "Further reading",
+      "nuclear": {
+        "works": "Nuclear fission releases heat when uranium nuclei split. In a pressurised water reactor like Krško’s, hot water from the reactor transfers heat to a separate circuit in a steam generator. The steam spins a turbine connected to an electrical generator.",
+        "slovenia": "Krško is Slovenia’s only nuclear power plant and is jointly owned by Slovenian and Croatian companies. Its output is shared between the two countries. Statistics based on where electricity was generated can therefore count a different amount of Krško’s output from statistics that report Slovenia’s share.",
+        "impact": "Nuclear plants can deliver steady power with low greenhouse gas emissions over their life cycle. Refuelling and maintenance can take a large unit offline for weeks and leave a visible dip in monthly production. Operating a reactor also requires safety oversight, cooling water and long-term management of radioactive waste."
+      },
+      "hydro": {
+        "works": "Hydroelectric plants use the drop in water level between an intake and an outlet. Flowing water turns a turbine, which drives a generator. Run-of-river plants depend closely on incoming river flow, while plants with reservoirs can hold water and release it later within operating limits.",
+        "slovenia": "Hydropower is a major renewable source in Slovenia. Several plants sit in chains on the Drava, Sava and Soča. On the Sava, plants such as Medvode and Vrhovo illustrate how the same river can generate electricity at successive sites.",
+        "impact": "A wet period can bring more water for generation. Drought limits available flow, and flood conditions can also constrain operation. Dams can alter river habitats, fish movement and sediment transport. Operators must account for water management as well as electricity demand."
+      },
+      "pumped_storage": {
+        "works": "A pumped-storage plant uses electricity to lift water from a lower reservoir to an upper one. When electricity is needed, the water flows back downhill through a turbine. Some energy is lost in each cycle, so the plant returns less electricity than it used for pumping.",
+        "slovenia": "At ČHE Avče, the upper reservoir at Kanalski Vrh stores water above the Soča valley. The plant can shift electricity use and generation between hours. For years with hourly data, open the Avče plant profile and look under Hourly patterns for average measured power by month and hour of day.",
+        "impact": "Pumped storage can absorb electricity during periods of surplus and help meet peaks in demand. The size of the reservoirs limits how long it can generate, and the reservoirs and water-level changes affect the local landscape and waterways. Generation figures alone do not describe the energy used for pumping."
+      },
+      "thermal": {
+        "works": "Fuel-burning plants convert heat into electricity. A coal plant burns fuel to raise steam for a turbine. A gas turbine uses hot combustion gases directly, and a combined-cycle plant can use the exhaust heat to power a steam turbine as well. Cogeneration supplies useful heat alongside electricity.",
+        "slovenia": "Šoštanj uses lignite and also supplies district heat. Ljubljana is another example of cogeneration, while Brestanica uses gas turbines that can provide backup power. These plants serve different purposes, so their output can follow different daily or seasonal patterns.",
+        "impact": "Fuel-burning plants can respond to demand and help cover shortages when other sources are unavailable. Burning fossil fuels releases carbon dioxide and air pollutants. Recovering heat for buildings makes more use of the fuel, while fuel type, operating hours and demand for heat still affect overall emissions."
+      },
+      "solar": {
+        "works": "Photovoltaic cells turn sunlight directly into electric current. An inverter converts that current to the alternating current used by buildings and the grid. Output follows daylight and changes with cloud cover, panel orientation and season.",
+        "slovenia": "Solar is an increasingly visible part of Slovenia’s electricity system. Many installations are connected to the distribution network, including rooftop systems that can supply nearby loads.",
+        "impact": "Solar panels produce electricity without burning fuel on site. When many systems generate at the same time, midday exports can put pressure on local grid capacity. Batteries, flexible demand and grid upgrades can help use more of that electricity. Equipment production and site selection also have environmental effects."
+      },
+      "wind": {
+        "works": "Wind flowing over turbine blades turns a rotor, which drives a generator. A turbine begins generating above a minimum wind speed, reaches its rated output in stronger winds and can shut down in very high winds to protect the equipment.",
+        "slovenia": "Wind contributes much less electricity in Slovenia than hydro or solar. Suitable sites depend on reliable winds, grid access and other land uses. A site with strong winds may also require careful assessment of its effects on people and sensitive habitats.",
+        "impact": "Wind generation can occur at night and in seasons with less sunlight, giving it a different production pattern from solar. Output changes with weather, so the grid needs other ways to balance supply and demand. Siting decisions also consider visual impact, noise and risks to birds and bats."
+      }
     }
   },
   "sl": {
@@ -276,7 +316,11 @@
           "selProfiles": "Predstavitve elektrarn SEL",
           "selHistory": "Zgodovinski pregled SEL",
           "ELES-exchange": "ELES pogodbeni čezmejni prenosi",
-          "GISCO": "Eurostat GISCO, NUTS 2024"
+          "GISCO": "Eurostat GISCO, NUTS 2024",
+          "agenElectricity": "Poročilo Agencije za energijo o elektriki",
+          "solarCells": "Delovanje sončnih celic",
+          "windTurbines": "Delovanje vetrnih turbin",
+          "pumpedHydro": "Črpalne hidroelektrarne"
         }
       }
     },
@@ -310,6 +354,7 @@
       "expand": "Razširi zemljevid",
       "shrink": "Zmanjšaj zemljevid",
       "guide": "Navodila",
+      "book": "Proizvodnja elektrike",
       "heat": "Toplotni zemljevid",
       "flows": "Uvoz in izvoz",
       "contracts": "Pogodbeni prenosi",
@@ -466,6 +511,41 @@
         "fuel_or_resource": "Voda, Sava Dolinka",
         "milestone": "Začetek obratovanja prvih agregatov",
         "context": "Z zadrževanjem vode v akumulacijskem jezeru lahko elektrarna prilagaja čas proizvodnje. Primerjajte mesečni potek proizvodnje s potekom v elektrarni Vrhovo nižje ob Savi."
+      }
+    },
+    "productionGuide": {
+      "intro": "Slovenija pridobiva elektriko iz jedrskega goriva, rek, fosilnih goriv in različnih obnovljivih virov. Vsaka tehnologija se drugače odziva na vreme, povpraševanje in načrtovane posege. Na zemljevidu so izbrane elektrarne, ta pregled pa opisuje širši elektroenergetski sistem.",
+      "contents": "Vrste elektrarn",
+      "references": "Viri in dodatno branje",
+      "nuclear": {
+        "works": "Pri cepitvi uranovih jeder se sprošča toplota. V tlačnovodnem reaktorju, kakršen je v Krškem, vroča voda iz reaktorja v uparjalniku odda toploto vodi v ločenem krogu. Nastala para zavrti turbino, ki poganja električni generator.",
+        "slovenia": "Krško je edina jedrska elektrarna v Sloveniji. V lasti je slovenskega in hrvaškega podjetja, državi pa si delita njeno proizvodnjo. Statistika po kraju proizvodnje zato lahko upošteva drugačno količino elektrike iz Krškega kot statistika, ki zajema slovenski delež.",
+        "impact": "Jedrske elektrarne lahko zagotavljajo enakomerno moč z nizkimi izpusti toplogrednih plinov v celotnem življenjskem ciklu. Menjava goriva in remont lahko velik blok ustavita za več tednov, kar se vidi kot padec mesečne proizvodnje. Obratovanje zahteva tudi varnostni nadzor, hladilno vodo in dolgoročno ravnanje z radioaktivnimi odpadki."
+      },
+      "hydro": {
+        "works": "Hidroelektrarne izkoriščajo razliko v višini gladine med zajetjem in iztokom. Voda zavrti turbino, ta pa poganja generator. Proizvodnja pretočnih elektrarn je tesno povezana z dotokom reke. Elektrarne z zbiralniki lahko v okviru obratovalnih omejitev vodo zadržijo in jo spustijo pozneje.",
+        "slovenia": "Vodna energija je pomemben obnovljiv vir elektrike v Sloveniji. Na Dravi, Savi in Soči je več verig hidroelektrarn. Medvode in Vrhovo sta primera na Savi, kjer ista reka poganja elektrarne na različnih lokacijah.",
+        "impact": "V mokrem obdobju je za proizvodnjo lahko na voljo več vode. Suša omeji pretok, tudi poplave pa lahko otežijo obratovanje. Jezovi spreminjajo rečne habitate, selitvene poti rib in premeščanje sedimenta. Upravljavci poleg povpraševanja po elektriki upoštevajo tudi zahteve upravljanja z vodami."
+      },
+      "pumped_storage": {
+        "works": "Črpalna hidroelektrarna porablja elektriko za črpanje vode iz spodnjega zbiralnika v zgornjega. Ko je elektrika potrebna, voda steče navzdol skozi turbino. Del energije se pri tem izgubi, zato elektrarna odda manj elektrike, kot je porabi za črpanje.",
+        "slovenia": "ČHE Avče uporablja zgornji zbiralnik na Kanalskem Vrhu nad dolino Soče. Elektrarna lahko porabo in proizvodnjo razporedi v različne ure dneva. Za leta z urnimi podatki je v profilu Avč pod Urni vzorci prikazana povprečna izmerjena moč po mesecih in urah dneva.",
+        "impact": "Črpalna hidroelektrarna lahko porabi presežke elektrike in pomaga pokriti konice porabe. Velikost zbiralnikov omejuje trajanje proizvodnje, zbiralniki in spremembe gladine pa vplivajo na krajino in vode. Podatki o proizvodnji sami ne zajemajo energije, porabljene za črpanje."
+      },
+      "thermal": {
+        "works": "Termoelektrarne na goriva pretvarjajo toploto v elektriko. V premogovni elektrarni zgorevanje ustvari paro, ki poganja turbino. Plinsko turbino poganjajo vroči plini. Plinsko-parna elektrarna lahko njihovo preostalo toploto izkoristi še v parni turbini. Soproizvodnja poleg elektrike zagotavlja tudi uporabno toploto.",
+        "slovenia": "Šoštanj uporablja lignit in oskrbuje sistem daljinskega ogrevanja. Primer soproizvodnje je tudi Ljubljana, medtem ko lahko plinske turbine v Brestanici zagotavljajo rezervno moč. Različne vloge elektrarn lahko vplivajo na dnevne in sezonske vzorce proizvodnje.",
+        "impact": "Elektrarne na goriva lahko prilagajajo proizvodnjo povpraševanju in pomagajo, ko drugi viri niso na voljo. Pri zgorevanju fosilnih goriv nastajajo ogljikov dioksid in onesnaževala zraka. Uporaba toplote za ogrevanje izboljša izkoristek goriva. Skupni izpusti so še vedno odvisni od vrste goriva, trajanja obratovanja in potreb po toploti."
+      },
+      "solar": {
+        "works": "Fotovoltaične celice pretvarjajo sončno svetlobo neposredno v električni tok. Razsmernik ga pretvori v izmenični tok za stavbe in omrežje. Proizvodnja sledi dnevni svetlobi ter se spreminja z oblačnostjo, usmerjenostjo modulov in letnim časom.",
+        "slovenia": "Sončne elektrarne imajo v slovenskem elektroenergetskem sistemu vse opaznejšo vlogo. Številne naprave so priključene na distribucijsko omrežje, tudi strešne elektrarne, ki lahko pokrivajo porabo v stavbi.",
+        "impact": "Sončni moduli proizvajajo elektriko brez zgorevanja goriva na lokaciji. Če veliko elektrarn proizvaja hkrati, lahko opoldansko oddajanje v omrežje doseže omejitve lokalnih priključkov. Baterije, prilagajanje porabe in nadgradnje omrežja omogočajo boljšo uporabo te elektrike. Okoljske vplive imata tudi izdelava opreme in izbira lokacije."
+      },
+      "wind": {
+        "works": "Veter zavrti lopatice vetrnice, rotor pa poganja generator. Vetrnica začne proizvajati nad določeno hitrostjo vetra. Pri močnejšem vetru doseže nazivno moč, ob zelo močnem vetru pa se lahko zaradi zaščite opreme ustavi.",
+        "slovenia": "Veter v Sloveniji prispeva precej manj elektrike kot voda ali sonce. Primernost lokacije je odvisna od vetrovnih razmer, priklopa na omrežje in drugih rab prostora. Tudi na dobro prevetreni lokaciji je treba oceniti vplive na ljudi in občutljive habitate.",
+        "impact": "Vetrnice lahko proizvajajo tudi ponoči in v obdobjih z manj sonca, zato imajo drugačen vzorec proizvodnje kot sončne elektrarne. Proizvodnja se spreminja z vremenom, kar zahteva prilagajanje drugih delov sistema. Pri umeščanju se upoštevajo tudi videz krajine, hrup ter vplivi na ptice in netopirje."
       }
     }
   }
