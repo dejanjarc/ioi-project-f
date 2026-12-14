@@ -1,0 +1,472 @@
+{
+  "en": {
+    "ui": {
+      "title": "Electricity in Slovenia",
+      "language": "Language",
+      "close": "Close",
+      "back": "Back",
+      "loading": "Loading data…",
+      "error": "Could not load the data.",
+      "retry": "Try again",
+      "sources": "Data sources",
+      "year": "Year",
+      "location": "Location",
+      "credits": "Plant locations come from Wikipedia, OpenStreetMap contributors via Mapcarta and the DSZ directory.",
+      "basis": "The map shows selected plants. Measurements use different reporting boundaries and cannot be combined into national totals.",
+      "attribution": "Hourly data from Fraunhofer ISE is filtered, attributed to plants and aggregated.",
+      "menu": "Menu",
+      "light": "Light mode",
+      "dark": "Dark mode",
+      "references": {
+        "electricity": "Electricity and plant information",
+        "geography": "Geography and attribution",
+        "generation": "Generation and grid deliveries",
+        "reports": "Operating reports for {year}",
+        "operators": "Operator reports and notices",
+        "history": "Plant profiles and history",
+        "maps": "Boundaries and coastlines",
+        "locations": "Plant locations",
+        "mapCredits": "Statistical regions follow Eurostat GISCO NUTS 2024. Municipal boundaries adapted from © GURS (CC BY 4.0). Country outlines from Natural Earth.",
+        "annual": "{provider} annual report",
+        "coverage": "{provider} reporting scope",
+        "notice": "{plant} reconnection notice",
+        "titles": {
+          "naturalEarthGeoJSON": "Country GeoJSON",
+          "nekHistory": "NEK history",
+          "tesHistory": "TEŠ history",
+          "tebFuels": "TEB fuels",
+          "ljubljanaHistory": "Construction in Ljubljana",
+          "sengProfile": "SENG plant profile",
+          "sengHistory": "SENG construction and trials",
+          "selProfiles": "SEL plant profiles",
+          "selHistory": "SEL historical timelines",
+          "ELES-exchange": "ELES contracted cross-border exchanges",
+          "GISCO": "Eurostat GISCO, NUTS 2024"
+        }
+      }
+    },
+    "map": {
+      "title": "Power plants in Slovenia",
+      "hint": "Select a plant or region to explore",
+      "zoom": "Map zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "reset": "Reset map",
+      "clear": "Clear selection",
+      "municipality": "Municipality",
+      "count": "Mapped plants",
+      "empty": "No plants in the current dataset.",
+      "filtered": "No plants match the selected filters.",
+      "open": "Show details for {plant}",
+      "filters": "Filter by generation type",
+      "all": "Show all",
+      "coverage": "The map shows selected plants only.",
+      "legend": "Generation type",
+      "view": "View plant details",
+      "north": "N",
+      "austria": "Austria",
+      "italy": "Italy",
+      "croatia": "Croatia",
+      "hungary": "Hungary",
+      "sea": "Adriatic Sea",
+      "choose": "Select statistical region",
+      "resetFilters": "Reset filters",
+      "region": "Statistical region",
+      "expand": "Expand map",
+      "shrink": "Restore map size",
+      "guide": "Guide",
+      "heat": "Production heatmap",
+      "flows": "Imports and exports",
+      "contracts": "Contracted exchanges",
+      "imports": "Imports",
+      "exports": "Exports",
+      "heatKey": "Largest visible plant output (GWh)",
+      "noAnnual": "Unshaded: no annual data in this selection.",
+      "withdrawals": "Blue indicates net withdrawals.",
+      "noTrade": "No exchanges reported for this year",
+      "guideText": {
+        "first": "Choose a year and filter the pins by generation type.",
+        "second": "Drag to move the map. Use the wheel, pinch or zoom controls to look closer.",
+        "third": "Select a region to list mapped plants. Open a pin to explore its charts by month, day or hour.",
+        "fourth": "The heatmap compares the highest annual output of a visible plant in each region. It excludes sites missing entire months. It does not show regional totals.",
+        "fifth": "Arrows show contracted exchanges with Slovenia. Wider arrows mean more energy. Hover, tap or focus an arrow for both amounts."
+      }
+    },
+    "details": {
+      "title": "About the plant",
+      "type": "Generation type",
+      "fuel": "Fuel or energy source",
+      "construction": "Construction started",
+      "resolution": "Available data",
+      "image": "Photo of {plant}",
+      "noImage": "Photo unavailable",
+      "scope": "Plant production",
+      "national": "National production by source",
+      "notice": "Reconnection notice"
+    },
+    "resolution": {
+      "hour": "Hourly",
+      "day": "Daily",
+      "month": "Monthly",
+      "year": "Yearly"
+    },
+    "chart": {
+      "title": "Electricity production",
+      "period": "Period",
+      "resolution": "Time resolution",
+      "year": "Full year",
+      "month": "Month",
+      "day": "Day",
+      "hour": "Hour",
+      "time": "Local time",
+      "power": "Average power (MW)",
+      "hourly": "Hourly average power (MW)",
+      "daily": "Daily energy (MWh)",
+      "monthly": "Monthly energy (GWh)",
+      "net": "Net energy delivered to the grid",
+      "negative": "A negative value indicates net electricity drawn from the grid.",
+      "heatmap": "Average power by month and hour of day",
+      "samples": "Observation count",
+      "coverage": "Hours with data: {observed} of {expected}",
+      "missing": "Missing measurement",
+      "partial": "Incomplete data",
+      "unavailable": "Data for this plant is unavailable at the selected resolution.",
+      "attributed": "Hourly values come from a national category with one domestic plant.",
+      "outage": "NEK reconnected to the grid on 28 October 2025 after scheduled maintenance.",
+      "monthlyOnly": "Only monthly data is available for this plant.",
+      "drillMonth": "Select a month to explore days.",
+      "drillDay": "Select a day to explore hours.",
+      "season": "Production by season",
+      "seasonNote": "Winter combines January, February and December of {year}. Other seasons start in March, June and September.",
+      "winter": "Winter",
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "heatNote": "Each square averages the measured power at that local hour across the month. Missing hours are excluded.",
+      "restart": "Reconnected",
+      "maintenance": "Outage",
+      "measured": "Energy at the plant boundary",
+      "gap": "Missing measurements. Incomplete days have no total. Monthly sums include only available data.",
+      "monthTitle": "Monthly production",
+      "dayTitle": "Daily production",
+      "hourTitle": "Hourly production",
+      "previous": "Previous period",
+      "next": "Next period",
+      "compare": "Compare patterns",
+      "seasons": "Seasons",
+      "hours": "Hourly patterns",
+      "noHeat": "Hourly patterns require hourly measurements.",
+      "partialSeason": "Marked totals exclude missing measurements.",
+      "noYear": "No measurements for {year}.",
+      "daysOnly": "Hourly measurements are unavailable."
+    },
+    "sources": {
+      "nuclear": {
+        "name": "Nuclear",
+        "description": "Nuclear plants usually deliver steady power between maintenance and refuelling outages."
+      },
+      "hydro": {
+        "name": "Hydro",
+        "description": "River flow and reservoir levels influence how much electricity a hydroelectric plant can generate."
+      },
+      "pumped_storage": {
+        "name": "Pumped storage",
+        "description": "Water is pumped uphill and released later to drive a turbine."
+      },
+      "thermal": {
+        "name": "Thermal",
+        "description": "Fuels supply energy for electricity generation. Some plants also provide district heating."
+      },
+      "solar": {
+        "name": "Solar",
+        "description": "Solar generation varies with daylight and cloud cover."
+      },
+      "wind": {
+        "name": "Wind",
+        "description": "Wind generation depends on wind speed."
+      }
+    },
+    "plants": {
+      "nek": {
+        "fuel_or_resource": "Uranium",
+        "milestone": "Commercial operation",
+        "context": "Full plant output includes Croatia’s share."
+      },
+      "tes": {
+        "fuel_or_resource": "Lignite and natural gas",
+        "milestone": "First units",
+        "context": "The site supplies district heat."
+      },
+      "avce": {
+        "fuel_or_resource": "Stored water above the Soča",
+        "milestone": "Commercial operation",
+        "context": "The chart shows generation only. Zero output does not tell us whether the plant was pumping."
+      },
+      "te_tol": {
+        "fuel_or_resource": "Natural gas, coal and wood biomass",
+        "milestone": "First unit",
+        "context": "This plant produces electricity and district heat together. Compare electricity supplied in August and December. Heat is excluded."
+      },
+      "teb": {
+        "fuel_or_resource": "Natural gas and diesel",
+        "milestone": "First unit at site",
+        "context": "Gas turbines can provide reserve power."
+      },
+      "vrhovo": {
+        "fuel_or_resource": "Water, Sava",
+        "milestone": "Operation",
+        "context": "Compare March and August at the first plant in the lower Sava chain. Monthly output varies with flow and operation."
+      },
+      "medvode": {
+        "fuel_or_resource": "Water, Sava",
+        "milestone": "Dam and plant built",
+        "context": "The dam created Lake Zbilje. Compare the summer decline with the upstream plant at Mavčiče."
+      },
+      "mavcice": {
+        "fuel_or_resource": "Water, Sava",
+        "milestone": "First operation",
+        "context": "Water continues downstream to Medvode. Look for months when the two plants rise or fall together."
+      },
+      "moste": {
+        "fuel_or_resource": "Water, Sava Dolinka",
+        "milestone": "First units",
+        "context": "Reservoir storage allows generation to shift in time. Compare the monthly pattern with Vrhovo farther downstream."
+      }
+    }
+  },
+  "sl": {
+    "ui": {
+      "title": "Električna energija v Sloveniji",
+      "language": "Jezik",
+      "close": "Zapri",
+      "back": "Nazaj",
+      "loading": "Nalaganje podatkov …",
+      "error": "Podatkov ni bilo mogoče naložiti.",
+      "retry": "Poskusi znova",
+      "sources": "Viri podatkov",
+      "year": "Leto",
+      "location": "Lokacija",
+      "credits": "Viri lokacij so Wikipedija, sodelavci projekta OpenStreetMap prek portala Mapcarta in imenik DSZ.",
+      "basis": "Zemljevid prikazuje izbrane elektrarne. Meritve imajo različna merilna mesta. Njihova vsota ne predstavlja proizvodnje v Sloveniji.",
+      "attribution": "Urne podatke Fraunhofer ISE smo filtrirali, pripisali elektrarnam in združili.",
+      "menu": "Meni",
+      "light": "Svetli način",
+      "dark": "Temni način",
+      "references": {
+        "electricity": "Električna energija in elektrarne",
+        "geography": "Geografski podatki in avtorstvo",
+        "generation": "Proizvodnja in oddaja v omrežje",
+        "reports": "Poročila o obratovanju za leto {year}",
+        "operators": "Poročila in obvestila upravljavcev",
+        "history": "Predstavitve in zgodovina elektrarn",
+        "maps": "Meje in obale",
+        "locations": "Lokacije elektrarn",
+        "mapCredits": "Statistične regije po Eurostat GISCO NUTS 2024. Občinske meje prirejene po © GURS (CC BY 4.0). Meje držav iz Natural Earth.",
+        "annual": "Letno poročilo {provider}",
+        "coverage": "Obseg podatkov {provider}",
+        "notice": "Obvestilo o ponovnem priklopu {plant}",
+        "titles": {
+          "naturalEarthGeoJSON": "GeoJSON držav",
+          "nekHistory": "Zgodovina NEK",
+          "tesHistory": "Zgodovina TEŠ",
+          "tebFuels": "Goriva TEB",
+          "ljubljanaHistory": "Gradnja v Ljubljani",
+          "sengProfile": "Predstavitev elektrarne SENG",
+          "sengHistory": "Gradnja in preizkusi SENG",
+          "selProfiles": "Predstavitve elektrarn SEL",
+          "selHistory": "Zgodovinski pregled SEL",
+          "ELES-exchange": "ELES pogodbeni čezmejni prenosi",
+          "GISCO": "Eurostat GISCO, NUTS 2024"
+        }
+      }
+    },
+    "map": {
+      "title": "Elektrarne v Sloveniji",
+      "hint": "Izberite elektrarno ali regijo",
+      "zoom": "Povečava zemljevida",
+      "zoomIn": "Povečaj",
+      "zoomOut": "Pomanjšaj",
+      "reset": "Ponastavi zemljevid",
+      "clear": "Počisti izbiro",
+      "municipality": "Občina",
+      "count": "Prikazane elektrarne",
+      "empty": "V tej regiji ni elektrarn iz trenutnega nabora.",
+      "filtered": "Izbranim filtrom ne ustreza nobena elektrarna.",
+      "open": "Prikaži podrobnosti za {plant}",
+      "filters": "Filtriraj po vrsti proizvodnje",
+      "all": "Prikaži vse",
+      "coverage": "Na zemljevidu so prikazane le izbrane elektrarne.",
+      "legend": "Vrsta proizvodnje",
+      "view": "Podrobnosti elektrarne",
+      "north": "S",
+      "austria": "Avstrija",
+      "italy": "Italija",
+      "croatia": "Hrvaška",
+      "hungary": "Madžarska",
+      "sea": "Jadransko morje",
+      "choose": "Izberi statistično regijo",
+      "resetFilters": "Ponastavi filtre",
+      "region": "Statistična regija",
+      "expand": "Razširi zemljevid",
+      "shrink": "Zmanjšaj zemljevid",
+      "guide": "Navodila",
+      "heat": "Toplotni zemljevid",
+      "flows": "Uvoz in izvoz",
+      "contracts": "Pogodbeni prenosi",
+      "imports": "Uvoz",
+      "exports": "Izvoz",
+      "heatKey": "Največja proizvodnja vidne elektrarne (GWh)",
+      "noAnnual": "Brez barve: ni letnih podatkov za izbor.",
+      "withdrawals": "Modra označuje neto odjem.",
+      "noTrade": "Za to leto ni podatkov o prenosih",
+      "guideText": {
+        "first": "Izberite leto in filtrirajte elektrarne po vrsti proizvodnje.",
+        "second": "Zemljevid premikate z vlečenjem. Približajte ga s kolescem, prstoma ali drsnikom.",
+        "third": "Izberite regijo za seznam elektrarn. Odprite žebljiček za prikaz po mesecih, dnevih ali urah.",
+        "fourth": "Barva regije prikazuje največjo letno proizvodnjo posamezne vidne elektrarne s podatki za vse mesece. Ne prikazuje vsote regije.",
+        "fifth": "Puščice prikazujejo pogodbene prenose s Slovenijo. Širša puščica pomeni več energije. Za količine se dotaknite puščice ali jo označite z miško ali tipkovnico."
+      }
+    },
+    "details": {
+      "title": "O elektrarni",
+      "type": "Vrsta proizvodnje",
+      "fuel": "Gorivo ali vir energije",
+      "construction": "Začetek gradnje",
+      "resolution": "Razpoložljivi podatki",
+      "image": "Fotografija elektrarne {plant}",
+      "noImage": "Fotografija ni na voljo",
+      "scope": "Proizvodnja elektrarne",
+      "national": "Proizvodnja v Sloveniji po virih",
+      "notice": "Obvestilo o ponovnem priklopu"
+    },
+    "resolution": {
+      "hour": "Urna",
+      "day": "Dnevna",
+      "month": "Mesečna",
+      "year": "Letna"
+    },
+    "chart": {
+      "title": "Proizvodnja električne energije",
+      "period": "Obdobje",
+      "resolution": "Časovna ločljivost",
+      "year": "Celotno leto",
+      "month": "Mesec",
+      "day": "Dan",
+      "hour": "Ura",
+      "time": "Lokalni čas",
+      "power": "Povprečna moč (MW)",
+      "hourly": "Urno povprečje moči (MW)",
+      "daily": "Dnevna energija (MWh)",
+      "monthly": "Mesečna energija (GWh)",
+      "net": "Neto oddaja električne energije v omrežje",
+      "negative": "Negativna vrednost pomeni neto prevzem električne energije iz omrežja.",
+      "heatmap": "Povprečna moč po mesecih in urah dneva",
+      "samples": "Število meritev",
+      "coverage": "Število ur s podatki: {observed} od {expected}",
+      "missing": "Meritev manjka",
+      "partial": "Nepopolni podatki",
+      "unavailable": "Za to elektrarno ni podatkov v izbrani časovni ločljivosti.",
+      "attributed": "Urne vrednosti izhajajo iz podatkov za celotno Slovenijo, saj je v tej kategoriji le ena domača elektrarna.",
+      "outage": "NEK so po rednem remontu 28. oktobra 2025 znova priključili na omrežje.",
+      "monthlyOnly": "Za to elektrarno so na voljo le mesečni podatki.",
+      "drillMonth": "Izberite mesec za ogled dni.",
+      "drillDay": "Izberite dan za ogled ur.",
+      "season": "Proizvodnja po letnih časih",
+      "seasonNote": "Zima vključuje januar, februar in december leta {year}. Drugi letni časi se začnejo marca, junija in septembra.",
+      "winter": "Zima",
+      "spring": "Pomlad",
+      "summer": "Poletje",
+      "autumn": "Jesen",
+      "heatNote": "Vsako polje prikazuje povprečno izmerjeno moč ob tej uri po lokalnem času v izbranem mesecu. Manjkajoče ure so izključene.",
+      "restart": "Ponovni priklop",
+      "maintenance": "Remont",
+      "measured": "Energija na pragu elektrarne",
+      "gap": "Nekatere meritve manjkajo. Za nepopolne dneve ni vsote. Mesečne vsote vključujejo le razpoložljive podatke.",
+      "monthTitle": "Mesečna proizvodnja",
+      "dayTitle": "Dnevna proizvodnja",
+      "hourTitle": "Urna proizvodnja",
+      "previous": "Prejšnje obdobje",
+      "next": "Naslednje obdobje",
+      "compare": "Primerjava proizvodnje",
+      "seasons": "Letni časi",
+      "hours": "Urni vzorci",
+      "noHeat": "Za prikaz urnih vzorcev potrebujemo urne meritve.",
+      "partialSeason": "Označene vsote ne vključujejo manjkajočih meritev.",
+      "noYear": "Za leto {year} ni meritev.",
+      "daysOnly": "Urne meritve niso na voljo."
+    },
+    "sources": {
+      "nuclear": {
+        "name": "Jedrska energija",
+        "description": "Jedrske elektrarne med remonti in menjavami goriva običajno obratujejo s stalno močjo."
+      },
+      "hydro": {
+        "name": "Vodna energija",
+        "description": "Na proizvodnjo hidroelektrarne vplivata pretok reke in gladina vode v akumulacijskem jezeru."
+      },
+      "pumped_storage": {
+        "name": "Črpalne hidroelektrarne",
+        "description": "Vodo črpajo v zgornji zbiralnik in jo pozneje spustijo skozi turbino."
+      },
+      "thermal": {
+        "name": "Termoelektrarne",
+        "description": "Termoelektrarne uporabljajo goriva za proizvodnjo električne energije. Nekatere zagotavljajo tudi toploto za daljinsko ogrevanje."
+      },
+      "solar": {
+        "name": "Sončna energija",
+        "description": "Proizvodnja sončnih elektrarn je odvisna od dolžine dneva in oblačnosti."
+      },
+      "wind": {
+        "name": "Vetrna energija",
+        "description": "Proizvodnja vetrnih elektrarn je odvisna od hitrosti vetra."
+      }
+    },
+    "plants": {
+      "nek": {
+        "fuel_or_resource": "Uran",
+        "milestone": "Začetek komercialnega obratovanja",
+        "context": "Prikazana je celotna proizvodnja elektrarne, vključno s hrvaškim deležem."
+      },
+      "tes": {
+        "fuel_or_resource": "Lignit in zemeljski plin",
+        "milestone": "Začetek obratovanja prvih blokov",
+        "context": "Elektrarna zagotavlja tudi toploto za daljinsko ogrevanje."
+      },
+      "avce": {
+        "fuel_or_resource": "Voda v zgornjem zbiralniku nad Sočo",
+        "milestone": "Začetek komercialnega obratovanja",
+        "context": "Graf prikazuje le proizvodnjo. Iz ničelne proizvodnje ne moremo sklepati, ali je elektrarna takrat črpala vodo."
+      },
+      "te_tol": {
+        "fuel_or_resource": "Zemeljski plin, premog in lesna biomasa",
+        "milestone": "Začetek obratovanja prvega bloka",
+        "context": "Elektrarna sočasno proizvaja električno energijo in toploto za daljinsko ogrevanje. Primerjajte oddajo električne energije avgusta in decembra. Toplota ni vključena."
+      },
+      "teb": {
+        "fuel_or_resource": "Zemeljski plin in dizelsko gorivo",
+        "milestone": "Začetek obratovanja prvega agregata na tej lokaciji",
+        "context": "Plinske turbine lahko zagotavljajo rezervno moč."
+      },
+      "vrhovo": {
+        "fuel_or_resource": "Voda, Sava",
+        "milestone": "Začetek obratovanja",
+        "context": "Primerjajte proizvodnjo marca in avgusta v prvi elektrarni v verigi na spodnji Savi. Mesečna proizvodnja je odvisna od pretoka in načina obratovanja."
+      },
+      "medvode": {
+        "fuel_or_resource": "Voda, Sava",
+        "milestone": "Dokončanje jezu in elektrarne",
+        "context": "Z zajezitvijo Save je nastalo Zbiljsko jezero. Primerjajte poletni upad proizvodnje s tistim v gorvodni elektrarni Mavčiče."
+      },
+      "mavcice": {
+        "fuel_or_resource": "Voda, Sava",
+        "milestone": "Začetek obratovanja",
+        "context": "Voda teče naprej proti elektrarni Medvode. Poiščite mesece, ko proizvodnja v obeh elektrarnah hkrati naraste ali upade."
+      },
+      "moste": {
+        "fuel_or_resource": "Voda, Sava Dolinka",
+        "milestone": "Začetek obratovanja prvih agregatov",
+        "context": "Z zadrževanjem vode v akumulacijskem jezeru lahko elektrarna prilagaja čas proizvodnje. Primerjajte mesečni potek proizvodnje s potekom v elektrarni Vrhovo nižje ob Savi."
+      }
+    }
+  }
+}
