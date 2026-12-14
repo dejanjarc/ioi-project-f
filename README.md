@@ -1,0 +1,310 @@
+# Electricity in Slovenia
+
+Explore where Slovenia generates electricity and how production changes throughout the day and across seasons. Select a
+statistical region or power plant on the map, then use the charts to compare production over time.
+
+## Contents
+
+- [Section for users](#1-section-for-users)
+  - [Features](#features)
+  - [Explore the map](#explore-the-map)
+  - [Read the charts](#read-the-charts)
+- [Section for reviewers](#2-section-for-reviewers)
+  - [Research question](#research-question)
+  - [Project structure](#project-structure)
+  - [Architecture](#architecture)
+  - [Data files](#data-files)
+  - [Sources and references](#sources-and-references)
+    - [Electricity and plant information](#electricity-and-plant-information)
+    - [Geography and attribution](#geography-and-attribution)
+- [Section for developers](#3-section-for-developers)
+  - [Run locally](#run-locally)
+  - [Extend a section](#extend-a-section)
+  - [Prepare and extend the data](#prepare-and-extend-the-data)
+  - [Refresh the geography](#refresh-the-geography)
+  - [Test, build and deploy](#test-build-and-deploy)
+
+<a name="1-section-for-users"></a>
+
+## 1. Section for users
+
+<a name="features"></a>
+
+### Features
+
+- Interactive statistical region map with plant pins, labels, pan and zoom.
+- Expandable map with a usage guide and an overview of electricity generation.
+- Regional production heatmap and animated import and export arrows.
+- Year selection and filters by generation type.
+- Plant profiles with energy resources, operating history and source links.
+- Monthly, daily and hourly charts with a timeline slider and step buttons.
+- Seasonal comparisons and a heatmap of hourly patterns.
+- Light and dark modes.
+- Language selection that preserves the current view.
+- Keyboard navigation, touch controls and a compact mobile menu.
+
+<a name="explore-the-map"></a>
+
+### Explore the map
+
+1. **Choose a year** in the header. On a phone, open the menu to find the year, language, theme and data sources. The
+   browser remembers language and theme preferences when local storage is available.
+2. **Filter generation types** in the map legend. Each pin marks a plant location. Its colour identifies the generation
+   type. Pin size stays constant regardless of output.
+3. **Navigate** by dragging the map. Zoom with the mouse wheel, a pinch gesture or the controls below the compass. Reset
+   returns to the country view.
+4. **Select a region** to see its mapped plants. An empty list can reflect data coverage or active filters. A
+   region may still generate electricity.
+5. **Open a plant** from a pin, label or list entry. Select a month to see daily energy, then a day to see hourly power.
+   The controls show which views the measurements support.
+6. **Compare periods** with the slider or step buttons. The vertical scale stays fixed for each plant, year and
+   resolution. Use the back arrow or **Full year** to return to a broader view.
+
+**Production heatmap** compares the highest annual output of a visible mapped plant in each region. Open a region to
+identify that plant. Sites need values for all months. An incomplete coverage warning flags missing hours.
+The reporting boundaries differ, so the map avoids adding site values into regional totals.
+
+**Imports and exports** shows contracted cross-border exchanges for the selected year. Wider arrows represent more
+energy. Hover, tap or focus an arrow for both directions in GWh. These are scheduled exchanges, not metered flows.
+
+Use **Tab** to reach the region selector, pins and chart controls. Press **Enter** or **Space** to activate a
+focused pin or interactive bar. Use the **arrow keys** to move between heatmap cells. **Escape** closes the plant view
+and preserves the map position and filters. Press it again to clear the region selection.
+
+<a name="read-the-charts"></a>
+
+### Read the charts
+
+| View            | What it shows                                                                                                                                                   |
+|-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Monthly bars    | Energy generated during each month in gigawatt-hours (GWh).                                                                                                     |
+| Daily bars      | Energy generated during each local day in megawatt-hours (MWh).                                                                                                 |
+| Hourly line     | Average power during each hour in megawatts (MW).                                                                                                               |
+| Seasonal bars   | Energy in GWh for each season. Winter groups January, February and December of the selected year. Spring, summer and autumn begin in March, June and September. |
+| Hourly patterns | Each cell shows average power for one month and local clock hour. Hover or focus to see the value and observation count.                                        |
+
+**Power** describes the rate of generation. **Energy** measures the amount generated over time. An average output of 1
+MW for one hour produces 1 MWh. One GWh equals 1,000 MWh.
+
+- A zero is a measured value. A × marks a missing measurement. An asterisk flags incomplete coverage.
+- Negative net energy means the site drew more electricity from the grid than it supplied.
+- Times follow Europe/Ljubljana. UTC offsets distinguish repeated hours when the clocks change. The heatmap includes
+  each measured hour and skips missing readings.
+- Check the plant's source notes before comparing values. Output at the plant and net deliveries to the grid can differ.
+
+<a name="2-section-for-reviewers"></a>
+
+## 2. Section for reviewers
+
+<a name="research-question"></a>
+
+### Research question
+
+How can interactive visualization help users understand daily and seasonal changes in Slovenia's electricity generation
+by source?
+
+The map connects location and generation technology with plant-level measurements. Region cards count mapped
+sites. National totals and source shares require a separate national dataset.
+
+This project is part of the Interaction and Information Design course at the University of Ljubljana, Faculty of
+Computer and Information Science. See the [project proposal](docs/project_proposal.pdf)
+and [course brief](docs/project_spec.pdf).
+
+<a name="project-structure"></a>
+
+### Project structure
+
+```text
+.
+├── data/                 Plant register, measurements, geography and reference metadata
+│   └── scripts/          Python aggregation, localization checks and border preparation
+├── docs/                 Project proposal and course brief
+├── scripts/              Production data verification
+├── tests/                Data, application logic and browser interaction tests
+├── web/
+│   ├── index.html        Application entry point
+│   ├── vite.config.ts    Asset handling for development and production
+│   ├── src/              Data, controls, plant details, translations and styles
+│   │   ├── app/          Section interface, header, dialogs and asset loading
+│   │   ├── sections/     Map and national sections with their own entry points and styles
+│   │   ├── map/          Projection, navigation, pins and label placement
+│   │   ├── charts/       Time series, chart state, plots and comparisons
+│   │   └── styles/       Shared layout, theme and reusable component styles
+│   └── dist/             Generated static website
+└── package.json          Dependencies and project commands
+```
+
+<a name="architecture"></a>
+
+### Architecture
+
+1. **Prepare data offline.** [Python scripts](data/scripts/) validate inputs, build plant points and aggregate
+   measurements by local calendar period. Vite reads referenced files directly from `data/`. The
+   [verification script](scripts/snapshot.mjs) compares the built data files with their originals.
+2. **Mount two sections.** The [application](web/src/main.ts) shares year, language, theme and dialogs.
+   The [map](web/src/sections/map/) stays mounted when expanded. The
+   [national section](web/src/sections/national/) stays hidden while empty.
+3. **Render the map.** The [map module](web/src/map/map.ts) uses D3 to project geographic features into SVG paths once.
+   Resizing adjusts their scale and position. Pin tips stay anchored while nearby heads and labels move to reduce
+   overlap.
+4. **Explore a plant.** The [plant dialog](web/src/details.ts) combines metadata, [charts](web/src/charts/) and
+   references. The map stays mounted while the dialog is open.
+
+Vite bundles the TypeScript application, CSS, D3 and DM Sans from Fontsource. The site runs on static hosting without a
+backend or live data API.
+
+<a name="data-files"></a>
+
+### Data files
+
+All paths below are relative to [data/](data/). The plant register and measurements share `plant_id`. Map layers use
+`municipality_id` as a string to preserve leading zeroes.
+
+| CSV file                                          | Role           | Contents                                                                       |
+|---------------------------------------------------|----------------|--------------------------------------------------------------------------------|
+| [plants.csv](data/plants.csv)                     | Input          | Plant identifiers, names, locations, generation types and site metadata.       |
+| [exchanges.csv](data/exchanges.csv) | Input | Annual contracted imports and exports by neighbouring country in GWh. |
+| [hourly.csv](data/hourly.csv)                     | Input          | Hourly average power in MW and local start times with UTC offsets.             |
+| `reported_daily.csv`                              | Optional input | Reported energy in MWh for complete local days and the reporting source.       |
+| [reported_monthly.csv](data/reported_monthly.csv) | Input          | Published monthly energy in GWh and the reporting source.                      |
+| [daily.csv](data/daily.csv)                       | Generated      | Daily mean power, energy and measurement coverage.                             |
+| [monthly.csv](data/monthly.csv)                   | Generated      | Monthly energy for the charts, reporting source and coverage where applicable. |
+
+The GeoJSON files describe [plant locations](data/plants.geojson), [statistical regions](data/regions.geojson) derived from [municipalities](data/municipalities.geojson)
+and [neighbouring geography](data/neighbors.geojson). The [localization dictionary](data/localization.json) holds
+interface text and translated descriptions.
+
+<a name="sources-and-references"></a>
+
+### Sources and references
+
+Open **Data sources** in the header for project credits or the references in a plant profile for its supporting
+publications. The [reference catalogue](data/references.json) groups publications, operating reports and map credits.
+Reports follow the selected year. The plant register records individual location links in `location_source`.
+
+<a name="electricity-and-plant-information"></a>
+
+#### Electricity and plant information
+
+| Source                                                               | Contribution                                                                                                                                                                                                                                              |
+|----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Fraunhofer ISE, Energy-Charts                                        | Public generation measurements under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Processing includes filtering, reshaping and aggregation. A national category may be attributed to a plant when it has a single domestic generating site. |
+| [ELES operating reports](https://www.eles.si/porocila-o-obratovanju) | Net grid deliveries and annual contracted cross-border exchanges by country (figure 2 of the annual operating report).                                                                                                                                                                                                      |
+| Plant operators                                                      | Production reports, technology descriptions, construction and operating milestones, and maintenance notices. See the [publications and site history](data/references.json).                                                                               |
+
+<a name="geography-and-attribution"></a>
+
+#### Geography and attribution
+
+| Source                                                                                                                                         | Contribution and licence                                                                                                                                                                                   |
+|------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| © Geodetska uprava Republike Slovenije, Register prostorskih enot                                                                              | Municipal boundaries via [stefanb/gurs-obcine](https://github.com/stefanb/gurs-obcine), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shared edges are simplified for display. |
+| [Eurostat GISCO](https://gisco-services.ec.europa.eu/distribution/v2/nuts/) | NUTS 2024 level 3 names, codes and municipal assignments by spatial overlap. |
+| [Natural Earth, Admin 0 Countries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/)                     | Public domain country outlines and coastlines, clipped and aligned to the municipal perimeter.                                                                                                             |
+| [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Mapcarta, Slovenian Wikipedia contributors and the DSZ AED directory | Published location references. A pin may mark a facility, dam or individual generating unit.                                                                                                               |
+
+<a name="3-section-for-developers"></a>
+
+## 3. Section for developers
+
+<a name="run-locally"></a>
+
+### Run locally
+
+Install Node.js 22.18 or later with npm and Python 3.10 or later as `python3`. Python needs the Europe/Ljubljana time
+zone database. Install `tzdata` if your system lacks it.
+
+Run these commands from the repository root and open the local URL printed by Vite.
+
+```sh
+npm ci
+npm run dev
+```
+
+<a name="extend-a-section"></a>
+
+### Extend a section
+
+Start in [sections/national/index.ts](web/src/sections/national/index.ts) for country-wide charts.
+Load the national dataset in `prepareNational` and return its available years. Use the
+[section interface](web/src/app/sections.ts) to mount controls and charts in the supplied root.
+The returned update function runs initially and whenever the language or year changes.
+Use the abort signal for cleanup. Keep styles beside the section and scope them to its root.
+
+Use a literal path with `new URL('../../../../data/example.csv', import.meta.url)` from a section entry point.
+Vite includes referenced assets in the static build.
+Keep national measurements in their own loader keyed by generation source and time.
+
+To reuse the charts, pass one year's observations to [`createSeries`](web/src/charts/series.ts). Use GWh for months,
+MWh for days and MW for hours. Create one [`ChartState`](web/src/charts/model.ts) per series and keep it across
+translations. [`production`](web/src/charts/production.ts) and [`comparison`](web/src/charts/comparison.ts) each
+take a container and `{ state, color, tip }` and return a redraw function for resizing. The calling section supplies
+any localized annotations and measurement notes. See the [plant view](web/src/details.ts) for an example.
+
+<a name="prepare-and-extend-the-data"></a>
+
+### Prepare and extend the data
+
+Both `npm run dev` and `npm run build` run `npm run data:prepare` automatically. After changing inputs during
+development, rerun preparation and refresh the browser.
+
+```sh
+python3 data/scripts/aggregate.py
+python3 data/scripts/validate_localization.py
+```
+
+- **Plants.** Add a unique plant ID, municipality ID and WGS84 longitude and latitude to the register. For a new
+  generation type, define its colour, icon, illustration and translations.
+- **Measurements.** Edit the [input files](#data-files). Use ISO dates and offset-bearing local timestamps. Leave
+  missing values blank. Available years and resolutions come from the measurements.
+- **Aggregation.** Hourly rows take precedence over a daily report for the same day. Incomplete hourly coverage leaves
+  the daily total blank. Months with finer data use the observed sum, including partial coverage. Otherwise, the monthly
+  report supplies the value.
+- **References.** Edit [references.json](data/references.json) to change the source directory. The order of `categories`
+  and their groups controls the popup. Each publication uses a `group` and `url`. Set `year` for dated sources and
+  `provider` when the publication key differs from the measurement provider. Use `note` for an attribution key in the
+  translation dictionary and `licence` for a related publication key. The popup also reads annual and monthly links from
+  `provenance`, notices from `plants` and location credits from the register.
+- **Translations.** Keep keys and placeholders consistent across languages. Use `plants[plant_id]` and
+  `sources[source_type]` for descriptions. Preserve official names, IDs and units.
+
+Preparation updates `plants.geojson`, `daily.csv` and `monthly.csv` only when their contents change.
+Edit the inputs to keep changes across builds. Git ignores the generated site in `web/dist/`.
+
+<a name="refresh-the-geography"></a>
+
+### Refresh the geography
+
+Routine builds use the prepared boundaries. To rebuild the backdrop after changing the geography, install Shapely 2.1 or
+later and download [Eurostat NUTS 3](https://gisco-services.ec.europa.eu/distribution/v2/nuts/geojson/NUTS_RG_03M_2024_4326_LEVL_3.geojson) and
+the [Natural Earth country GeoJSON](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_admin_0_countries.geojson).
+
+```sh
+python3 data/scripts/prepare_regions.py /path/to/NUTS_RG_03M_2024_4326_LEVL_3.geojson
+python3 data/scripts/prepare_borders.py /path/to/ne_10m_admin_0_countries.geojson
+npm run data:prepare
+```
+
+<a name="test-build-and-deploy"></a>
+
+### Test, build and deploy
+
+Run Biome, TypeScript, the Node tests and the production build.
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Install the Chromium shell once. Playwright starts its own production preview on port 4189. Set `IOI_SCREENSHOTS=1` to
+capture views in `test-results/`.
+
+```sh
+npx playwright install chromium --only-shell
+npm run test:browser
+```
+
+Use `npm run preview` to inspect the build locally. Deploy the contents of `web/dist/` to a static HTTP server. Relative
+asset paths support hosting in a subdirectory.
