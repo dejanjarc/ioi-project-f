@@ -1,0 +1,108 @@
+.references {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.references p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 10px 0 16px;
+  line-height: 1.55;
+}
+:where(.references) .links {
+  display: flex;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 14px;
+}
+:where(.references) .links a,
+.source-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--teal);
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+:where(.references) .links svg,
+.source-links svg {
+  width: 14px;
+  height: 14px;
+}
+.source-directory > .muted {
+  margin: 18px 0;
+}
+.source-category + .source-category {
+  margin-top: 20px;
+}
+.source-category h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  padding-bottom: 10px;
+}
+.source-category h2 svg {
+  color: var(--teal);
+}
+.source-category details {
+  border-top: 1px solid var(--border);
+}
+.source-category summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 0;
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+}
+.source-category summary::-webkit-details-marker {
+  display: none;
+}
+.source-category summary:hover,
+.source-category summary svg {
+  color: var(--teal);
+}
+.source-category details[open] summary svg {
+  transform: rotate(180deg);
+}
+.source-category .muted {
+  margin: 0 0 6px;
+}
+.source-links {
+  list-style: none;
+  padding: 0 0 10px;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  font-size: 14px;
+}
+.source-links a {
+  min-height: 32px;
+  padding-block: 4px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+:where(.references) .links a:hover,
+.source-links a:hover {
+  text-decoration-color: currentColor;
+}
+.source-links li {
+  min-width: 0;
+}
+.source-links:has(li:nth-child(6)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+}
+
+@media (pointer: coarse) {
+  .source-links a {
+    min-height: 44px;
+  }
+}
