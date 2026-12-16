@@ -33,6 +33,14 @@
       "url": "https://www.seng.si/file/10484466316211873_seng-lp-web.pdf",
       "year": 2025
     },
+    "DEM plant catalogue": {
+      "group": "operators",
+      "url": "https://www.dem.si/sl/elektrarne-in-proizvodnja"
+    },
+    "HSE solar plant catalogue": {
+      "group": "operators",
+      "url": "https://www.hse.si/en/hse-projects/solar-power-plant"
+    },
     "SEL": {
       "group": "operators",
       "url": "https://www.sel.si/wp-content/uploads/SavskeElektrarne_LetnoPorocilo2025.pdf#page=19",
@@ -181,6 +189,7 @@
         "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202025.pdf#page=16",
         "coverage": "https://www.eles.si/zemljevid-proizvodnja-in-prevzem",
         "measurement": "Single-month net grid deliveries in GWh, REALIZACIJA, rows 7, 11, 15 and 16. May uses the corrected report.",
+        "annualCalculation": "TEŠ and TEB: sum of all 12 signed monthly net grid deliveries in reported_monthly.csv, in GWh.",
         "monthlyReports": {
           "01": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Januar_2025.pdf#page=4",
           "02": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Februar_2025.pdf#page=4",
@@ -197,7 +206,8 @@
         }
       },
       "SEL": {
-        "measurement": "Annual report, page 19. Actual monthly output at the plant boundary (proiz. na pragu), excluding plans and percentages."
+        "measurement": "Annual report, page 19. Actual monthly output at the plant boundary (proiz. na pragu), excluding plans and percentages.",
+        "annualCalculation": "Vrhovo, Medvode, Mavčiče and Moste: sum of all 12 monthly plant-boundary values in reported_monthly.csv, in GWh."
       },
       "SENG": {
         "measurement": "Annual report, Proizvodnja električne energije v kWh. Generation excludes pumping demand."
