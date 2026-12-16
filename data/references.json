@@ -38,6 +38,16 @@
       "url": "https://www.sel.si/wp-content/uploads/SavskeElektrarne_LetnoPorocilo2025.pdf#page=19",
       "year": 2025
     },
+    "HESS": {
+      "group": "operators",
+      "url": "https://www.he-ss.si/wp-content/uploads/2026/08/LETNO-POROCILO-HESS-2025_KONCNO.pdf#page=30",
+      "year": 2025
+    },
+    "Energetika Ljubljana annual report": {
+      "group": "operators",
+      "url": "https://www.energetika.si/sites/www.jhl.si/files/dokumenti/letno_porocilo_enlj_2025.pdf#page=52",
+      "year": 2025
+    },
     "Natural Earth": {
       "group": "maps",
       "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/"
@@ -154,7 +164,8 @@
   "basis": {
     "Energy-Charts": "attributed",
     "ELES": "net",
-    "SEL": "measured"
+    "SEL": "measured",
+    "Energetika Ljubljana annual report": "mosteAnnualBasis"
   },
   "provenance": {
     "2025": {
@@ -190,6 +201,12 @@
       },
       "SENG": {
         "measurement": "Annual report, Proizvodnja električne energije v kWh. Generation excludes pumping demand."
+      },
+      "HESS": {
+        "measurement": "Annual report, page 30. Actual calendar-year electricity production in GWh for each named hydro plant; excludes solar production."
+      },
+      "Energetika Ljubljana annual report": {
+        "measurement": "Section 2.5.2.2, LETO 2025, MWh divided by 1000. Šiška: solar 79 MWh and SPTE 56,653 MWh, separate rows. Moste (TE-TOL): PPE-TOL 456,650 MWh plus boilers 1 and 3 at 135,876 MWh. Operator production differs from ELES net grid deliveries."
       }
     },
     "geography": {
