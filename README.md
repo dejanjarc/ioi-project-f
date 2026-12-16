@@ -33,7 +33,7 @@ statistical region or power plant on the map, then use the charts to compare pro
 ### Features
 
 - Interactive statistical region map with plant pins, labels, pan and zoom.
-- Expandable map with a usage guide and an overview of electricity generation.
+- Map with a usage guide and an overview of electricity generation.
 - Regional production heatmap and animated import and export arrows.
 - Year selection and filters by generation type.
 - Plant profiles with energy resources, operating history and source links.
@@ -41,27 +41,33 @@ statistical region or power plant on the map, then use the charts to compare pro
 - Seasonal comparisons and a heatmap of hourly patterns.
 - Light and dark modes.
 - Language selection that preserves the current view.
-- Keyboard navigation, touch controls and a compact mobile menu.
+- Keyboard navigation, touch controls and a compact menu bar.
 
 <a name="explore-the-map"></a>
 
 ### Explore the map
 
-1. **Choose a year** in the header. On a phone, open the menu to find the year, language, theme and data sources. The
-   browser remembers language and theme preferences when local storage is available.
-2. **Filter generation types** in the map legend. Each pin marks a plant location. Its colour identifies the generation
+Use **All regions** to select a region with at least one reported plant value for the selected year.
+The source dropdown in **Production by source** filters map markers and the chart. Use the chart to inspect hourly power or daily and monthly energy. Open a plant on the map
+to compare its available hourly observations with the national series. Changing a plant or source keeps the local date and hour. The national
+series covers Slovenia even when the map shows only a subset of plants.
+
+1. The map opens on the latest year in the loaded data. Use the menu bar to change the language or theme. The browser
+   remembers these preferences when local storage is available.
+2. **Filter generation types** in **Production by source**. Each pin marks a plant location. Its colour identifies the generation
    type. Pin size stays constant regardless of output.
 3. **Navigate** by dragging the map. Zoom with the mouse wheel, a pinch gesture or the controls below the compass. Reset
    returns to the country view.
-4. **Select a region** to see its mapped plants. An empty list can reflect data coverage or active filters. A
-   region may still generate electricity.
-5. **Open a plant** from a pin, label or list entry. Select a month to see daily energy, then a day to see hourly power.
+4. **Select a region** to show its plants on the map. A region can have no pins because of data coverage or active filters.
+5. **Open a plant** from a pin or label. Select a month to see daily energy, then a day to see hourly power.
    The controls show which views the measurements support.
 6. **Compare periods** with the slider or step buttons. The vertical scale stays fixed for each plant, year and
    resolution. Use the back arrow or **Full year** to return to a broader view.
 
-**Production heatmap** compares the highest annual output of a visible mapped plant in each region. Open a region to
-identify that plant. Sites need values for all months. An incomplete coverage warning flags missing hours.
+**Production heatmap** compares the highest annual output of a visible mapped plant in each region. Point to a region to
+identify that plant. The map uses all 12 monthly values when available, otherwise the operator’s annual figure.
+For TE-TOL the map uses ELES net deliveries. The profile also shows production reported by the operator.
+An incomplete coverage warning flags missing hours.
 The reporting boundaries differ, so the map avoids adding site values into regional totals.
 
 **Imports and exports** shows contracted cross-border exchanges for the selected year. Wider arrows represent more
@@ -142,11 +148,9 @@ and [course brief](docs/project_spec.pdf).
    measurements by local calendar period. Vite reads referenced files directly from `data/`. The
    [verification script](scripts/snapshot.mjs) compares the built data files with their originals.
 2. **Mount two sections.** The [application](web/src/main.ts) shares year, language, theme and dialogs.
-   The [map](web/src/sections/map/) stays mounted when expanded. The
-   [national section](web/src/sections/national/) stays hidden while empty.
+   The [national section](web/src/sections/national/) matches hourly plant and national readings by UTC instant.
 3. **Render the map.** The [map module](web/src/map/map.ts) uses D3 to project geographic features into SVG paths once.
-   Resizing adjusts their scale and position. Pin tips stay anchored while nearby heads and labels move to reduce
-   overlap.
+   Resizing adjusts their scale and position. Dots stay at the plant coordinates. Labels move to reduce overlap.
 4. **Explore a plant.** The [plant dialog](web/src/details.ts) combines metadata, [charts](web/src/charts/) and
    references. The map stays mounted while the dialog is open.
 
@@ -165,8 +169,10 @@ All paths below are relative to [data/](data/). The plant register and measureme
 | [plants.csv](data/plants.csv)                     | Input          | Plant identifiers, names, locations, generation types and site metadata.       |
 | [exchanges.csv](data/exchanges.csv) | Input | Annual contracted imports and exports by neighbouring country in GWh. |
 | [hourly.csv](data/hourly.csv)                     | Input          | Hourly average power in MW and local start times with UTC offsets.             |
+| [2025_production_by_source.csv](data/2025_production_by_source.csv) | Input | National hourly average power in MW by source, with UTC and local timestamps. |
 | `reported_daily.csv`                              | Optional input | Reported energy in MWh for complete local days and the reporting source.       |
 | [reported_monthly.csv](data/reported_monthly.csv) | Input          | Published monthly energy in GWh and the reporting source.                      |
+| [reported_annual.csv](data/reported_annual.csv)   | Input          | Reported annual plant energy in GWh and the reporting source. Shown separately from the time series. |
 | [daily.csv](data/daily.csv)                       | Generated      | Daily mean power, energy and measurement coverage.                             |
 | [monthly.csv](data/monthly.csv)                   | Generated      | Monthly energy for the charts, reporting source and coverage where applicable. |
 
@@ -174,13 +180,27 @@ The GeoJSON files describe [plant locations](data/plants.geojson), [statistical 
 and [neighbouring geography](data/neighbors.geojson). The [localization dictionary](data/localization.json) holds
 interface text and translated descriptions.
 
+The national chart reads source columns directly from the national CSV. Its stacked total is available only when all
+source values for the hour are present. The CSV identifies oil entries derived from ENTSO-E monthly totals. Plant
+categories follow the source columns where applicable; Moste is reservoir hydro and has no separate matching national
+column. The plant hourly CSV provides readings for NEK Krško and Avče.
+
 <a name="sources-and-references"></a>
 
 ### Sources and references
 
-Open **Data sources** in the header for project credits or the references in a plant profile for its supporting
+Open **Data sources** at the bottom left of the map for project credits or the references in a plant profile for its supporting
 publications. The [reference catalogue](data/references.json) groups publications, operating reports and map credits.
-Reports follow the selected year. The plant register records individual location links in `location_source`.
+Reports follow the selected year. The plant register records location links in `location_source` and capacity and profile links in `profile_source`.
+
+The map opens with plants that have data for the selected year. Use **Show plants without data** to see additional locations.
+Energetika Ljubljana reports Šiška rooftop solar and gas cogeneration separately, so each has its own marker.
+Use **Yearly** in a plant profile to see the reported total or the sum of the 12 available monthly values.
+Annual figures are never distributed across shorter periods.
+
+The public [ELES hourly reports](https://www.eles.si/porocila-o-obratovanju) group hydro and thermal production.
+[SEL’s Medvode page](https://podatki.sel.si/hidroelektrarna-medvode) shows a telemetry snapshot.
+[ENTSO-E 16.1.A](https://transparency.entsoe.eu/generation/actual/perUnit) is a source for individual generating units of 100 MW or more. Its export requires an account.
 
 <a name="electricity-and-plant-information"></a>
 
@@ -226,7 +246,7 @@ npm run dev
 ### Extend a section
 
 Start in [sections/national/index.ts](web/src/sections/national/index.ts) for country-wide charts.
-Load the national dataset in `prepareNational` and return its available years. Use the
+The [national loader](web/src/sections/national/data.ts) defines source colors and maps sites to source columns. Use the
 [section interface](web/src/app/sections.ts) to mount controls and charts in the supplied root.
 The returned update function runs initially and whenever the language or year changes.
 Use the abort signal for cleanup. Keep styles beside the section and scope them to its root.
@@ -308,3 +328,9 @@ npm run test:browser
 
 Use `npm run preview` to inspect the build locally. Deploy the contents of `web/dist/` to a static HTTP server. Relative
 asset paths support hosting in a subdirectory.
+
+### Map rivers
+
+River lines in `data/rivers.json`: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), via [OpenFreeMap](https://openfreemap.org/)
+(OpenMapTiles `waterway`, zoom 10, 20261214_190122_pt). Coordinates are longitude and latitude.

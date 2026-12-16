@@ -1,5 +1,64 @@
 {
   "en": {
+    "national": {
+      "heading": "Production by source",
+      "title": "Electricity generation in Slovenia",
+      "intro": "Domestic generation only. Hourly values are average power. Daily and monthly values sum hourly energy in local time.",
+      "scope": "Generation source",
+      "clearPlant": "Clear plant selection",
+      "country": "Slovenia — all sources",
+      "sourceTitle": "{source} in Slovenia",
+      "comparison": "{plant} compared with {scope}",
+      "date": "Date in Slovenia",
+      "hour": "Hour in Slovenia",
+      "total": "Total for the sources shown",
+      "selectedPlant": "Selected plant",
+      "noWindHour": "Hourly data for this turbine are unavailable.",
+      "noPlantHour": "Hourly data for this plant are unavailable.",
+      "noDay": "No hourly plant measurements for this date.",
+      "noYear": "National hourly data are unavailable for {year}.",
+      "nekScope": "NEK Krško plant output includes Croatia’s share. The two series use separate reporting scopes.",
+      "oilEstimate": "The CSV derives the oil entry from an ENTSO-E monthly total.",
+      "credit": "National data: 2025_production_by_source.csv. Plant data: hourly.csv. Hatched periods sum only the hours with data for all sources. Missing hours are not estimated.",
+      "sources": {
+        "jedrska": "Nuclear generation",
+        "pretocne_he": "Run-of-river hydro generation",
+        "biomasa": "Biomass generation",
+        "rjavi_premog_lignit": "Brown coal and lignite generation",
+        "nafta": "Oil-fired generation",
+        "plin": "Gas-fired generation",
+        "crpalne_he": "Pumped-storage generation",
+        "odpadki": "Waste-fired generation",
+        "veter": "Wind generation",
+        "sonce": "Solar generation"
+      },
+      "back": "Map",
+      "capacity": "Capacity",
+      "mix": {
+        "hour": "Hourly electricity mix",
+        "day": "Daily electricity mix",
+        "month": "Monthly electricity mix"
+      },
+      "short": {
+        "jedrska": "Nuclear",
+        "pretocne_he": "Run-of-river hydro",
+        "biomasa": "Biomass",
+        "rjavi_premog_lignit": "Coal and lignite",
+        "nafta": "Oil",
+        "plin": "Gas",
+        "crpalne_he": "Pumped storage",
+        "odpadki": "Waste",
+        "veter": "Wind",
+        "sonce": "Solar"
+      },
+      "units": "Chart units",
+      "share": "Share of national generation",
+      "scale": "Time scale",
+      "period": "Selected period",
+      "latest": "Go to latest period",
+      "slovenia": "Slovenia",
+      "coverage": "Coverage: {observed} of {expected} hours."
+    },
     "ui": {
       "title": "Electricity in Slovenia",
       "language": "Language",
@@ -63,6 +122,7 @@
       "filtered": "No plants match the selected filters.",
       "open": "Show details for {plant}",
       "filters": "Filter by generation type",
+      "layers": "Map layers",
       "showUnmeasured": "Show plants without data",
       "all": "Show all",
       "coverage": "The map shows selected plants only.",
@@ -77,8 +137,6 @@
       "choose": "Select statistical region",
       "resetFilters": "Reset filters",
       "region": "Statistical region",
-      "expand": "Expand map",
-      "shrink": "Restore map size",
       "guide": "Guide",
       "book": "Electricity generation",
       "heat": "Production heatmap",
@@ -93,10 +151,12 @@
       "guideText": {
         "first": "Choose a year and filter the pins by generation type.",
         "second": "Drag to move the map. Use the wheel, pinch or zoom controls to look closer.",
-        "third": "Select a region to list mapped plants. Open a pin to explore its charts by month, day or hour.",
+        "third": "Select a region to show its plants on the map. Open a pin to explore its charts by month, day or hour.",
         "fourth": "Each region shows the largest annual output of a visible plant. The map uses the sum of 12 monthly values or, if unavailable, the reported annual figure.",
         "fifth": "Arrows show contracted exchanges with Slovenia. Wider arrows mean more energy. Hover, tap or focus an arrow for both amounts."
-      }
+      },
+      "allRegions": "All regions",
+      "allTypes": "All types"
     },
     "details": {
       "title": "About the plant",
@@ -309,6 +369,65 @@
     }
   },
   "sl": {
+    "national": {
+      "heading": "Proizvodnja po virih",
+      "title": "Proizvodnja elektrike v Sloveniji",
+      "intro": "Prikazana je proizvodnja v Sloveniji. Urne vrednosti so povprečna moč. Dnevne in mesečne vrednosti so vsote urne energije po lokalnem času.",
+      "scope": "Vir proizvodnje",
+      "clearPlant": "Počisti izbor elektrarne",
+      "country": "Slovenija — vsi viri",
+      "sourceTitle": "{source} v Sloveniji",
+      "comparison": "{plant} — primerjava: {scope}",
+      "date": "Datum v Sloveniji",
+      "hour": "Ura v Sloveniji",
+      "total": "Skupaj za prikazane vire",
+      "selectedPlant": "Izbrana elektrarna",
+      "noWindHour": "Urni podatki za to vetrnico niso na voljo.",
+      "noPlantHour": "Urni podatki za to elektrarno niso na voljo.",
+      "noDay": "Za ta datum ni urnih meritev elektrarne.",
+      "noYear": "Državni urni podatki za leto {year} niso na voljo.",
+      "nekScope": "Proizvodnja NEK Krško vključuje hrvaški delež. Niza podatkov imata različen obseg poročanja.",
+      "oilEstimate": "Podatek za nafto v CSV-ju izhaja iz mesečne vsote ENTSO-E.",
+      "credit": "Podatki za Slovenijo: 2025_production_by_source.csv. Podatki za elektrarne: hourly.csv. Šrafirana obdobja prikazujejo vsoto samo za ure s podatki za vse vire. Manjkajočih ur ne ocenjujemo.",
+      "sources": {
+        "jedrska": "Jedrska proizvodnja",
+        "pretocne_he": "Proizvodnja pretočnih HE",
+        "biomasa": "Proizvodnja iz biomase",
+        "rjavi_premog_lignit": "Proizvodnja iz rjavega premoga in lignita",
+        "nafta": "Proizvodnja iz nafte",
+        "plin": "Proizvodnja iz plina",
+        "crpalne_he": "Proizvodnja črpalnih HE",
+        "odpadki": "Proizvodnja iz odpadkov",
+        "veter": "Vetrna proizvodnja",
+        "sonce": "Sončna proizvodnja"
+      },
+      "back": "Zemljevid",
+      "capacity": "Moč elektrarne",
+      "mix": {
+        "hour": "Urna sestava proizvodnje",
+        "day": "Dnevna sestava proizvodnje",
+        "month": "Mesečna sestava proizvodnje"
+      },
+      "short": {
+        "jedrska": "Jedrska",
+        "pretocne_he": "Pretočne HE",
+        "biomasa": "Biomasa",
+        "rjavi_premog_lignit": "Premog in lignit",
+        "nafta": "Nafta",
+        "plin": "Plin",
+        "crpalne_he": "Črpalne HE",
+        "odpadki": "Odpadki",
+        "veter": "Veter",
+        "sonce": "Sonce"
+      },
+      "units": "Enote grafa",
+      "share": "Delež proizvodnje v Sloveniji",
+      "scale": "Časovna lestvica",
+      "period": "Izbrano obdobje",
+      "latest": "Na zadnje obdobje",
+      "slovenia": "Slovenija",
+      "coverage": "Pokritost: {observed} od {expected} ur."
+    },
     "ui": {
       "title": "Električna energija v Sloveniji",
       "language": "Jezik",
@@ -372,6 +491,7 @@
       "filtered": "Izbranim filtrom ne ustreza nobena elektrarna.",
       "open": "Prikaži podrobnosti za {plant}",
       "filters": "Filtriraj po vrsti proizvodnje",
+      "layers": "Sloji zemljevida",
       "showUnmeasured": "Prikaži elektrarne brez podatkov",
       "all": "Prikaži vse",
       "coverage": "Na zemljevidu so prikazane le izbrane elektrarne.",
@@ -386,8 +506,6 @@
       "choose": "Izberi statistično regijo",
       "resetFilters": "Ponastavi filtre",
       "region": "Statistična regija",
-      "expand": "Razširi zemljevid",
-      "shrink": "Zmanjšaj zemljevid",
       "guide": "Navodila",
       "book": "Proizvodnja elektrike",
       "heat": "Toplotni zemljevid",
@@ -402,10 +520,12 @@
       "guideText": {
         "first": "Izberite leto in filtrirajte elektrarne po vrsti proizvodnje.",
         "second": "Zemljevid premikate z vlečenjem. Približajte ga s kolescem, prstoma ali drsnikom.",
-        "third": "Izberite regijo za seznam elektrarn. Odprite žebljiček za prikaz po mesecih, dnevih ali urah.",
+        "third": "Izberite regijo za prikaz njenih elektrarn na zemljevidu. Odprite žebljiček za prikaz po mesecih, dnevih ali urah.",
         "fourth": "Barva regije prikazuje največjo letno proizvodnjo posamezne vidne elektrarne. Zemljevid uporabi vsoto 12 mesečnih vrednosti. Če te niso na voljo, uporabi podatek iz letnega poročila.",
         "fifth": "Puščice prikazujejo pogodbene prenose s Slovenijo. Širša puščica pomeni več energije. Za količine se dotaknite puščice ali jo označite z miško ali tipkovnico."
-      }
+      },
+      "allRegions": "Vse regije",
+      "allTypes": "Vse vrste"
     },
     "details": {
       "title": "O elektrarni",

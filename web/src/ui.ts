@@ -14,8 +14,6 @@ export function get<T extends Element = HTMLElement>(selector: string, root: Par
 }
 
 const icons = {
-  expand: 'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
-  shrink: 'M4 9h5V4m6 0v5h5M9 20v-5H4m16 0h-5v5',
   guide: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2.2m0 3v.1',
   book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
   heat: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0m5 0a5 5 0 1 0 10 0 5 5 0 1 0-10 0m5 0h.1',
@@ -23,7 +21,7 @@ const icons = {
   external: 'M14 4h6v6M20 4 9 15M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',
   menu: 'M3 5h18M3 12h18M3 19h18',
   moon: 'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z',
-  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',
   bolt: 'M14 2 4 14h7l-1 8 10-12h-7z',
   close: 'M6 6l12 12M18 6 6 18',
   plus: 'M5 12h14M12 5v14',

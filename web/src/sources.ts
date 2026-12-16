@@ -153,6 +153,24 @@ function sourceDirectory(year: number, plants: Site[], expanded: Set<string>) {
     heading.prepend(icon(category === 'electricity' ? 'bolt' : 'layers'))
     section.append(heading)
 
+    if (category === 'electricity') {
+      const mix = el('details')
+      mix.dataset.group = 'production-mix'
+      mix.open = expanded.has('production-mix')
+      mix.ontoggle = () => {
+        if (!mix.isConnected) return
+        if (mix.open) expanded.add('production-mix')
+        else expanded.delete('production-mix')
+      }
+      const summary = el('summary', '', t('national.heading'))
+      summary.append(icon('down'))
+      mix.append(summary)
+      for (const note of ['credit', 'intro', 'oilEstimate', 'nekScope']) {
+        mix.append(el('p', 'muted', t(`national.${note}`)))
+      }
+      section.append(mix)
+    }
+
     for (const key of keys) {
       const group = groups.get(key)
       if (!group || (!group.links.size && !group.months.length)) continue

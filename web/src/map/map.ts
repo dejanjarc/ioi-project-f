@@ -3,9 +3,9 @@ import { geoMercator, geoPath, select, zoom, zoomIdentity, type ZoomTransform } 
 import { colors, type Dataset, type Plant } from '../data.ts'
 import { t } from '../i18n.ts'
 import type { State } from '../state.ts'
-import { button, dropdown, el, get, icon, tooltip } from '../ui.ts'
+import { button, el, get, icon, tooltip } from '../ui.ts'
+import { basemap } from './basemap.ts'
 import { place, type Box } from './labels.ts'
-import { definePins, nearestPins, pin, type SitePoint } from './pins.ts'
 
 export function createMap(
   main: HTMLElement,
@@ -13,13 +13,13 @@ export function createMap(
   data: Dataset,
   state: State,
   trade: ReturnType<typeof exchanges>,
-  open: (plant: Plant) => void,
+  onChange: () => void,
+  showDetails: (plant: Plant) => void,
 ) {
   const root = get<SVGSVGElement>('#map', main)
   const svg = select(root)
   const tip = tooltip(main)
   const filters = get('#filters', main)
-  const card = get('#selection', main)
   const nav = get('#navigation', main)
   const hint = get('#hint', main)
   const scale = get('#scale', main)
@@ -32,6 +32,7 @@ export function createMap(
     () => {
       state.showUnmeasured = showUnmeasured.checked
       refreshFilters()
+      onChange()
     },
     { signal },
   )
@@ -42,30 +43,18 @@ export function createMap(
   let width = 0
   let height = 0
   let bounds: [[number, number], [number, number]]
-  let expanded = false
-  const projected = new Map<string, SitePoint>()
+  let panelWidth = 0
+  const projected = new Map<string, [number, number]>()
   for (const plant of data.plants) {
     const point = projection(plant.coordinates)
-    if (point) projected.set(plant.plant_id, { id: plant.plant_id, x: point[0], y: point[1] })
+    if (point) projected.set(plant.plant_id, point)
   }
 
   const [[west, north], [east, south]] = path.bounds(data.regions)
   let fit = zoomIdentity
   let obstacles: Box[] | undefined
-  let nearby = visibleNeighbors()
-
-  function visibleNeighbors() {
-    return nearestPins(
-      data.plants.filter((p) => state.visible(p)).flatMap((p) => projected.get(p.plant_id) ?? []),
-    )
-  }
 
   const features = new Map(data.regions.features.map((f) => [f.properties.region_id, f]))
-  const types = Object.keys(colors).filter((key) =>
-    data.plants.some((p) => p.source_type === key),
-  ) as Plant['source_type'][]
-
-  definePins(root)
 
   const terrain = svg.append('g')
   terrain
@@ -110,9 +99,25 @@ export function createMap(
       hover.attr('d', null)
       tip.hide()
     })
-    .on('click', (_, d) => choose(d.properties.region_id))
+    .on('click', (_, d) => {
+      const id = d.properties.region_id
+      choose(state.region === id ? null : id)
+    })
   const hover = terrain.append('path').attr('class', 'hover-outline')
   const lifted = terrain.append('path').attr('class', 'lifted').attr('pointer-events', 'none')
+
+  const terrainNode = terrain.node()
+  if (!terrainNode) throw new Error('Missing map layer')
+  const background = basemap(main, terrainNode, projection)
+  const chooser = el('select', 'keyboard-select')
+  filters.append(chooser)
+  chooser.onchange = () => {
+    choose(chooser.value || null)
+    const feature = features.get(state.region ?? '')
+    if (!feature) return
+    const [x, y] = fit.apply(path.centroid(feature))
+    animate(zoomIdentity.translate((width + panelWidth) / 2 - 3 * x, height / 2 - 3 * y).scale(3))
+  }
 
   const neighbors = svg
     .append('g')
@@ -148,9 +153,7 @@ export function createMap(
     .attr('data-plant', (p) => p.plant_id)
     .attr('role', 'button')
     .attr('tabindex', 0)
-    .each(function (p) {
-      pin(this, p.source_type)
-    })
+  pins.append('circle').attr('class', 'plant-dot').attr('r', 5.5)
 
   const labels = labelLayer
     .selectAll<SVGGElement, Plant>('g')
@@ -162,6 +165,12 @@ export function createMap(
   labels.append('line')
   labels.append('rect').attr('rx', 6)
   labels.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em')
+
+  function open(plant: Plant) {
+    state.selected = plant
+    pins.classed('chosen', (p) => p === plant)
+    showDetails(plant)
+  }
 
   function highlight(id: string | null) {
     pins.classed('active', (p) => p.plant_id === id)
@@ -199,147 +208,58 @@ export function createMap(
   }
 
   function choose(id: string | null) {
-    if (expanded && width < 700) {
-      expanded = false
-      filterPanel()
-    }
     state.region = id
-    const chooser = main.querySelector<HTMLSelectElement>('.keyboard-select')
-    if (chooser) chooser.value = id ?? ''
+    chooser.value = id && !hasReadings(id) ? '__unlisted' : (id ?? '')
+    if (state.selected && !state.matchesRegion(state.selected)) state.selected = undefined
+    pins.classed('chosen', (p) => p === state.selected)
     highlight(null)
-    renderCard()
+    hover.attr('d', null)
+    updateRegionOutline()
     draw()
-    const region = features.get(id ?? '')
-    if (!region) return
-    const [x, y] = state.transform.apply(fit.apply(path.centroid(region)))
-    const rect = card.getBoundingClientRect()
-    const cardTop = rect.top - main.getBoundingClientRect().top
-    if (x < rect.right + 16 && y > cardTop - 16) {
-      const tr = state.transform
-      animate(zoomIdentity.translate(tr.x, tr.y + cardTop - 65 - y).scale(tr.k))
-    }
+    onChange()
+    if (!id) animate(zoomIdentity)
   }
 
-  main.addEventListener(
-    'pointerleave',
-    (event) => {
-      if (
-        event.pointerType === 'mouse' &&
-        !event.relatedTarget &&
-        !event.buttons &&
-        !document.querySelector('dialog[open]')
-      )
-        choose(null)
-    },
-    { signal },
-  )
   svg.on('click.background', (event) => {
     if (event.target === root) choose(null)
   })
   document.addEventListener(
     'keydown',
     (event) => {
-      if (!event.defaultPrevented && event.key === 'Escape' && !document.querySelector('dialog[open]'))
+      if (
+        state.region &&
+        !event.defaultPrevented &&
+        event.key === 'Escape' &&
+        !document.querySelector('dialog[open]')
+      )
         choose(null)
     },
     { signal },
   )
 
-  function renderCard() {
+  function updateRegionOutline() {
     obstacles = undefined
     const feature = features.get(state.region ?? '')
     lifted.attr('d', feature ? path(feature) : null)
-    card.hidden = !feature
-    main.classList.toggle('selected', !!feature)
     hint.hidden = !!feature
-    if (!feature) return
-    const { name, region_id } = feature.properties
-    const all = (data.byRegion.get(region_id) ?? []).filter((p) => state.included(p))
-    const visible = all.filter((p) => state.visible(p))
-    card.replaceChildren(
-      button(t('map.clear'), () => choose(null), 'dismiss', 'close'),
-      el('small', 'eyebrow', t('map.region')),
-      el('h2', '', name),
-    )
-    if (state.heat) card.append(el('p', '', heat.description(region_id)))
-    if (!all.length) card.append(el('p', '', t('map.empty')))
-    else {
-      card.append(el('p', '', `${t('map.count')} ${all.length}`))
-      if (!visible.length) card.append(el('p', '', t('map.filtered')))
-      for (const p of visible) {
-        const row = button('', () => open(p), 'plant-row')
-        row.style.setProperty('--source', colors[p.source_type])
-        const text = el('span', '', p.name)
-        text.append(el('small', '', t(`sources.${p.source_type}.name`)))
-        row.append(icon(p.source_type), text, icon('arrow'))
-        card.append(row)
-      }
-    }
   }
 
-  function filterPanel() {
-    obstacles = undefined
-    const title = button(
-      '',
-      () => {
-        expanded = !expanded
-        filterPanel()
-        draw()
-        filters.querySelector('button')?.focus()
-      },
-      'filter-title',
-    )
-    title.append(icon('layers'), el('strong', '', t('map.legend')), icon('down'))
-    title.setAttribute('aria-expanded', String(expanded || width >= 700))
-    title.disabled = width >= 700
-    filters.classList.toggle('expanded', expanded)
-    filters.setAttribute('aria-label', t('map.filters'))
-    filters.replaceChildren(title)
+  function hasReadings(id: string) {
+    return data.byRegion.get(id)?.some((p) => data.hasProduction(p.plant_id, state.year))
+  }
+
+  function refreshFilters() {
+    if (state.selected && !state.matchesRegion(state.selected)) state.selected = undefined
+    showUnmeasured.checked = state.showUnmeasured
+    pins.classed('chosen', (p) => p === state.selected)
+    highlight(null)
+    layers()
     hint.replaceChildren(
       icon('cursor'),
       el('span', '', t(state.sources.size ? 'map.hint' : 'map.filtered')),
     )
-    for (const source of types) {
-      const on = state.sources.has(source)
-      const row = button(
-        '',
-        () => {
-          if (on) state.sources.delete(source)
-          else state.sources.add(source)
-          refreshFilters(source)
-        },
-        'filter',
-      )
-      row.dataset.source = source
-      row.style.setProperty('--source', colors[source])
-      row.setAttribute('aria-pressed', String(on))
-      row.append(icon(source), el('span', '', t(`sources.${source}.name`)), icon('check'))
-      filters.append(row)
-    }
-    if (state.sources.size !== types.length)
-      filters.append(
-        button(
-          t('map.resetFilters'),
-          () => {
-            state.sources = new Set(types)
-            refreshFilters()
-          },
-          'reset-filters',
-        ),
-      )
-  }
-
-  function refreshFilters(source?: string) {
-    highlight(null)
-    nearby = visibleNeighbors()
-    layers()
-    filterPanel()
-    renderCard()
+    updateRegionOutline()
     draw()
-    if (source)
-      filters
-        .querySelector<HTMLButtonElement>(`[data-source="${source}"]`)
-        ?.focus({ preventScroll: true })
   }
 
   const slider = el('input')
@@ -347,15 +267,19 @@ export function createMap(
   slider.min = '1'
   slider.max = '12'
   slider.step = '0.01'
+  function constrain(transform: ZoomTransform) {
+    const [[left, top], [right, bottom]] = bounds
+    // Keep the country inside its fitted frame at zoom 1. At higher zoom,
+    // stop panning when an outer edge returns to that frame.
+    const shift = 1 - transform.k
+    const x = Math.max(right * shift, Math.min(left * shift, transform.x))
+    const y = Math.max(bottom * shift, Math.min(top * shift, transform.y))
+    return zoomIdentity.translate(x, y).scale(transform.k)
+  }
+
   const behavior = zoom<SVGSVGElement, unknown>()
     .scaleExtent([1, 12])
-    .constrain((transform) => {
-      const [[x0, y0], [x1, y1]] = bounds
-      const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
-      const x = clamp(transform.x, width * 0.32 - x1 * transform.k, width * 0.68 - x0 * transform.k)
-      const y = clamp(transform.y, height * 0.32 - y1 * transform.k, height * 0.68 - y0 * transform.k)
-      return zoomIdentity.translate(x, y).scale(transform.k)
-    })
+    .constrain(constrain)
     .on('start', () => {
       highlight(null)
       hover.attr('d', null)
@@ -372,42 +296,39 @@ export function createMap(
   let frame = 0
   svg.call(behavior)
   slider.value = String(state.transform.k)
-  slider.oninput = () => svg.call(behavior.scaleTo, Number(slider.value))
+  slider.oninput = () =>
+    svg.call(behavior.scaleTo, Number(slider.value), [(width + panelWidth) / 2, height / 2])
 
   function animate(target: ZoomTransform) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) svg.call(behavior.transform, target)
-    else svg.transition().duration(260).call(behavior.transform, target)
+    const clamped = constrain(target)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+      svg.call(behavior.transform, clamped)
+    else svg.transition().duration(260).call(behavior.transform, clamped)
   }
 
   function zoomBy(factor: number) {
     const tr = state.transform
     const k = Math.max(1, Math.min(12, tr.k * factor))
-    const [x, y] = tr.invert([width / 2, height / 2])
-    animate(
-      behavior.constrain()(
-        zoomIdentity.translate(width / 2 - x * k, height / 2 - y * k).scale(k),
-        [
-          [0, 0],
-          [width, height],
-        ],
-        behavior.translateExtent(),
-      ),
-    )
+    const centerX = (width + panelWidth) / 2
+    const [x, y] = tr.invert([centerX, height / 2])
+    animate(zoomIdentity.translate(centerX - x * k, height / 2 - y * k).scale(k))
   }
 
   /** Fit the cached paths to the available space and preserve the zoomed centre. */
   function resize() {
     if (width === main.clientWidth && height === main.clientHeight) return
     const initial = width === 0
-    const previous = initial ? undefined : fit.invert(state.transform.invert([width / 2, height / 2]))
-    const wasSmall = width < 700
+    const previous = initial
+      ? undefined
+      : fit.invert(state.transform.invert([(width + panelWidth) / 2, height / 2]))
     obstacles = undefined
     width = main.clientWidth
     height = main.clientHeight
-    const small = width < 700
+    const small = width < 900
     const pad = small ? 29 : Math.min(width * 0.085, 145)
-    const left = width >= 980 ? Math.max(266, pad + 80) : width >= 700 ? 232 : pad
-    const top = small ? Math.min(115, height * 0.17) : Math.max(28, height * 0.055)
+    panelWidth = small ? 0 : get('#national', main).offsetWidth + 44
+    const left = small ? pad : panelWidth
+    const top = small ? Math.min(115, height * 0.17) : Math.max(76, height * 0.09)
     const bottom = small ? Math.min(80, height * 0.13) : Math.max(86, height * 0.12)
     const availableWidth = Math.max(1, width - left - pad)
     const availableHeight = Math.max(80, height - top - bottom)
@@ -417,15 +338,14 @@ export function createMap(
     fit = zoomIdentity.translate(x, y).scale(k)
     bounds = [fit.apply([west, north]), fit.apply([east, south])]
 
-    if (initial || wasSmall !== small) filterPanel()
-
     if (previous && state.transform.k > 1) {
       const [cx, cy] = fit.apply(previous)
       const zoom = state.transform.k
-      svg.call(
-        behavior.transform,
-        zoomIdentity.translate(width / 2 - cx * zoom, height / 2 - cy * zoom).scale(zoom),
+      const target = zoomIdentity.translate(
+        (width + panelWidth) / 2 - cx * zoom,
+        height / 2 - cy * zoom,
       )
+      svg.call(behavior.transform, constrain(target.scale(zoom)))
     } else {
       draw()
     }
@@ -434,8 +354,19 @@ export function createMap(
   /** Read layout only when controls move, before writing any SVG attributes. */
   function measureControls(): Box[] {
     const top = main.getBoundingClientRect().top
-    return [filters, card, nav, hint, compass, legend, unmeasured]
-      .filter((n) => !n.hidden)
+    return [
+      filters,
+      nav,
+      hint,
+      compass,
+      legend,
+      get('.map-options', main),
+      get('.flow-key', main),
+      get('#national', main),
+      main.querySelector('.chart-link'),
+      main.querySelector('.sources'),
+    ]
+      .filter((n): n is HTMLElement => n instanceof HTMLElement && !n.hidden)
       .map((n) => {
         const rect = n.getBoundingClientRect()
         return { x: rect.left, y: rect.top - top, w: rect.width, h: rect.height }
@@ -461,49 +392,20 @@ export function createMap(
     scale.style.width = `${(km * tr.k * fit.k * projection.scale()) / (6371 * Math.cos((46 * Math.PI) / 180))}px`
 
     const positions = new Map<string, [number, number]>()
-    const size = width < 700 ? 0.78 : 1
 
     pins.each(function (p) {
       const point = projected.get(p.plant_id)
       if (!point) return
-      const [x, y] = transform.apply([point.x, point.y])
-      const visible = state.visible(p) && x >= 0 && x <= width && y >= 0 && y <= height
+      const [x, y] = transform.apply(point)
+      const visible = state.matchesRegion(p) && x >= 0 && x <= width && y >= 0 && y <= height
       const group = select(this).attr('display', visible ? null : 'none')
       if (!visible) return
-      // Try other angles when several plants share a small area. Keep each tip at its site.
-      const pair = nearby.get(p.plant_id)
-      const preferred = pair
-        ? pair.direction * Math.max(0, 39 - ((pair.distance * transform.k) / size) * 0.65)
-        : 0
-      const headAt = (angle: number): [number, number] => {
-        const radians = (angle * Math.PI) / 180
-        return [x + 30 * size * Math.sin(radians), y - 30 * size * Math.cos(radians)]
-      }
-      let angle = preferred
-      let bestClearance = -1
-      for (const candidate of [preferred, 0, -40, 40, -75, 75, -110, 110, -145, 145, 180]) {
-        const [hx, hy] = headAt(candidate)
-        if (hx < 0 || hx > width || hy < 0 || hy > height) continue
-        let clearance = Infinity
-        for (const [px, py] of positions.values())
-          clearance = Math.min(clearance, Math.hypot(px - hx, py - hy))
-        if (clearance > bestClearance) {
-          angle = candidate
-          bestClearance = clearance
-        }
-        if (clearance >= 26 * size) break
-      }
-      group.attr('transform', `translate(${x},${y}) scale(${size}) rotate(${angle})`)
-      const [hx, hy] = headAt(angle)
-      positions.set(p.plant_id, [hx, hy])
-      occupied.push({
-        x: Math.min(hx, x) - 15,
-        y: Math.min(hy - 16, y),
-        w: Math.abs(hx - x) + 30,
-        h: Math.max(hy + 16, y + 4) - Math.min(hy - 16, y),
-      })
+      group.attr('transform', `translate(${x},${y})`)
+      positions.set(p.plant_id, [x, y])
+      occupied.push({ x: x - 8, y: y - 8, w: 16, h: 16 })
     })
 
+    background.draw(transform, width, height, occupied)
     labels.each(function (p) {
       const group = select(this)
       const pos = positions.get(p.plant_id)
@@ -514,10 +416,16 @@ export function createMap(
       }
       const [x, y] = pos
       let label = selected && width > 750 ? p.name : p.label
-      const pair = nearby.get(p.plant_id)
-      const preferLeft =
-        pair && pair.distance * transform.k < 60 ? pair.direction < 0 : x < tr.applyX((left + right) / 2)
-      let rect = place(x, y, Math.ceil(label.length * 7.5 + 17), width, height, occupied, preferLeft)
+      const preferLeft = x < tr.applyX((left + right) / 2)
+      let rect = place(
+        x,
+        y,
+        Math.ceil(label.length * 7.5 + 17),
+        width,
+        height,
+        occupied,
+        preferLeft,
+      )
       if (!rect && selected) {
         label = p.label
         rect = place(x, y, Math.ceil(label.length * 7.5 + 17), width, height, occupied, preferLeft)
@@ -534,13 +442,19 @@ export function createMap(
         .attr('y1', y)
         .attr('x2', Math.max(rect.x, Math.min(rect.x + rect.w, x)))
         .attr('y2', Math.max(rect.y, Math.min(rect.y + rect.h, y)))
-      group.select('rect').attr('x', rect.x).attr('y', rect.y).attr('width', rect.w).attr('height', 26)
+      group
+        .select('rect')
+        .attr('x', rect.x)
+        .attr('y', rect.y)
+        .attr('width', rect.w)
+        .attr('height', 26)
       const text = group.select('text')
       if (text.text() !== label) text.text(label)
       text.attr('x', rect.x + rect.w / 2).attr('y', rect.y + 13)
     })
   }
 
+  let previousYear = state.year
   function translate() {
     svg.select('title').text(t('map.title'))
     regions.attr('aria-label', (d) => d.properties.name)
@@ -563,42 +477,31 @@ export function createMap(
     )
     nav.replaceChildren(
       zoomBox,
-      button(
-        t('map.reset'),
-        () => {
-          choose(null)
-          animate(zoomIdentity)
-        },
-        'panel',
-        'reset',
-      ),
+      button(t('map.reset'), () => choose(null), 'panel', 'reset'),
     )
 
-    const chooser = dropdown(
-      t('map.choose'),
-      [
-        ['', t('map.choose')],
-        ...Array.from(features, ([id, f]): [string, string] => [id, f.properties.name]).sort((a, b) =>
-          a[1].localeCompare(b[1], 'sl'),
-        ),
-      ],
-      state.region ?? '',
-      (key) => {
-        choose(key || null)
-        const feature = features.get(key)
-        if (feature) {
-          const [x, y] = fit.apply(path.centroid(feature))
-          animate(zoomIdentity.translate(width / 2 - 3 * x, height / 2 - 3 * y).scale(3))
-        }
-      },
+    chooser.setAttribute('aria-label', t('map.choose'))
+    const available = Array.from(features)
+      .filter(([id]) => hasReadings(id))
+      .sort(([, a], [, b]) => a.properties.name.localeCompare(b.properties.name, 'sl'))
+    chooser.replaceChildren(
+      new Option(t('map.allRegions'), ''),
+      ...available.map(([id, feature]) => new Option(feature.properties.name, id)),
     )
-    chooser.className = 'keyboard-select'
-    main.querySelector('.keyboard-select')?.remove()
-    main.prepend(chooser)
+    const unlisted = new Option(t('map.choose'), '__unlisted')
+    unlisted.hidden = true
+    unlisted.disabled = true
+    chooser.append(unlisted)
+    if (state.region && !hasReadings(state.region) && previousYear !== state.year) {
+      state.region = null
+      animate(zoomIdentity)
+    }
+    previousYear = state.year
+    chooser.value = state.region && !hasReadings(state.region) ? '__unlisted' : (state.region ?? '')
     if (width) refreshFilters()
   }
 
-  renderCard()
+  updateRegionOutline()
   resize()
 
   const observer = new ResizeObserver(resize)

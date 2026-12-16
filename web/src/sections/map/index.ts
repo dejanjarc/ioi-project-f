@@ -4,16 +4,27 @@ import { productionGuide } from './production-guide.ts'
 import { loadRegister, readAsset } from '../../app/assets.ts'
 import type { Section } from '../../app/sections.ts'
 import type { DialogView } from '../../app/dialog.ts'
-import { t } from '../../i18n.ts'
-import { button, el, icon } from '../../ui.ts'
+import { t, type Language } from '../../i18n.ts'
+import { createThemeSwitch } from '../../app/header.ts'
+import { button, el, get, icon, languages } from '../../ui.ts'
 import { exchanges } from '../../map/layers.ts'
-import { normalize } from '../../data.ts'
+import { normalize, type Dataset } from '../../data.ts'
 import { plantDetails } from '../../details.ts'
 import { createMap } from '../../map/map.ts'
 import { State } from '../../state.ts'
 import template from './view.html?raw'
 
-export default async function prepareMap(): Promise<Section> {
+export interface MapSection extends Section {
+  data: Dataset
+  state: State
+  container: HTMLElement
+}
+
+export default async function prepareMap(
+  onChange: () => void,
+  changeLanguage: (language: Language) => void,
+  showSources: () => void,
+): Promise<MapSection> {
   const [points, regions, monthly, daily, hourly, neighbors, csv, annual] = await Promise.all([
     loadRegister(),
     readAsset(new URL('../../../../data/regions.geojson', import.meta.url)),
@@ -36,16 +47,22 @@ export default async function prepareMap(): Promise<Section> {
   const state = new State(data, data.years[0])
 
   const trade = exchanges(csv)
+  const container = el('div', 'map-page')
+  container.innerHTML = template
   return {
+    container,
+    data,
+    state,
     years: [...data.years, ...trade.keys()],
     mount(root, showDialog, signal) {
-      const tools = el('div', 'map-tools')
-      const map = el('div', 'map-page')
-      map.innerHTML = template
-      root.append(tools, map)
-      const refresh = createMap(map, signal, data, state, trade, (plant) =>
-        showDialog(plantDetails(data, state.year, plant)),
-      )
+      const tools = el('header', 'map-tools')
+      const sources = button('', showSources, 'sources')
+      container.append(sources)
+      root.append(tools, container)
+      const refresh = createMap(container, signal, data, state, trade, onChange, (plant) => {
+        onChange()
+        showDialog(plantDetails(data, state.year, plant))
+      })
       function mapGuide(): DialogView {
         return {
           compact: true,
@@ -58,51 +75,32 @@ export default async function prepareMap(): Promise<Section> {
           },
         }
       }
-      const heat = button('', () => {
-        state.heat = !state.heat
-        update(state.year)
-      })
-      const flows = button('', () => {
-        state.flows = !state.flows
-        update(state.year)
-      })
+      const options = get('.map-options', container)
+      const heat = get<HTMLInputElement>('#show-heat', options)
+      const flows = get<HTMLInputElement>('#show-flows', options)
+      const key = get('.flow-key', container)
+      heat.onchange = () => {
+        state.heat = heat.checked
+        refresh()
+      }
+      flows.onchange = () => {
+        state.flows = flows.checked
+        key.hidden = !state.flows
+        refresh()
+      }
       const guide = button('', () => showDialog(mapGuide()))
       const book = button('', () => showDialog(productionGuide))
-      const expand = button('', toggle, 'expand')
-      const key = el('div', 'flow-key')
-      tools.append(heat, flows, key, guide, book, expand)
+      const settings = el('div', 'settings')
+      const theme = createThemeSwitch()
+      tools.append(guide, book, settings)
 
-      function toggle() {
-        root.classList.toggle('fullscreen')
-        resizeLabel()
-      }
-      function resizeLabel() {
-        const large = root.classList.contains('fullscreen')
-        expand.replaceChildren(icon(large ? 'shrink' : 'expand'))
-        expand.title = t(large ? 'map.shrink' : 'map.expand')
-        expand.setAttribute('aria-label', expand.title)
-      }
-      document.addEventListener(
-        'keydown',
-        (event) => {
-          if (
-            event.key === 'Escape' &&
-            root.classList.contains('fullscreen') &&
-            !document.querySelector('dialog[open]')
-          ) {
-            event.preventDefault()
-            toggle()
-            expand.focus()
-          }
-        },
-        { capture: true, signal },
-      )
       function update(year: number) {
         state.year = year
         root.setAttribute('aria-label', t('map.title'))
+        sources.textContent = t('ui.sources')
+        theme.translate()
+        settings.replaceChildren(theme.theme, languages(changeLanguage))
         for (const [control, name] of [
-          [heat, 'heat'],
-          [flows, 'flows'],
           [guide, 'guide'],
           [book, 'book'],
         ] as const) {
@@ -110,16 +108,18 @@ export default async function prepareMap(): Promise<Section> {
           control.setAttribute('aria-label', control.title)
           control.replaceChildren(icon(name), el('span', '', control.title))
         }
+        options.setAttribute('aria-label', t('map.layers'))
+        get('label[for="show-heat"] span', options).textContent = t('map.heat')
+        get('label[for="show-flows"] span', options).textContent = t('map.flows')
         flows.disabled = !trade.has(year)
-        if (flows.disabled) flows.title = t('map.noTrade')
-        heat.setAttribute('aria-pressed', String(state.heat))
-        flows.setAttribute('aria-pressed', String(state.flows && !flows.disabled))
+        flows.title = flows.disabled ? t('map.noTrade') : ''
+        heat.checked = state.heat
+        flows.checked = state.flows && !flows.disabled
         key.hidden = !state.flows || flows.disabled
         key.replaceChildren(
           el('span', 'imports', t('map.imports')),
           el('span', 'exports', t('map.exports')),
         )
-        resizeLabel()
         refresh()
       }
       return update

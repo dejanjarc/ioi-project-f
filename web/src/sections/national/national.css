@@ -1,0 +1,261 @@
+#national {
+  position: absolute;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  left: 20px;
+  top: 72px;
+  width: var(--chart-width);
+  max-height: calc(100% - 112px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: var(--shadow);
+  border-radius: 12px;
+  font-size: 14px;
+  scrollbar-width: thin;
+}
+#national h2 {
+  font-size: 19px;
+}
+#national h3 {
+  margin: 0;
+  font-size: 15px;
+}
+#national > p,
+.national-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+#national label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+}
+.national-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#national .national-field label {
+  flex: none;
+}
+#national select,
+#national input[type="date"] {
+  min-width: 0;
+  padding: 6px;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-overflow: ellipsis;
+}
+#national select {
+  flex: 1;
+}
+.national-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+@media (max-width: 899px) {
+  #national {
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: none;
+    border-radius: 0;
+  }
+}
+.mix-overview,
+.mix-timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--subtle);
+}
+.mix-overview[hidden],
+.mix-timeline[hidden] {
+  display: none;
+}
+.mix-units {
+  justify-self: end;
+  border-radius: 20px;
+}
+.mix-units button {
+  padding: 2px 10px;
+  font-size: 12px;
+  border-radius: 20px;
+}
+.national-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.national-time {
+  margin-right: auto;
+  font-size: 13px;
+}
+#national .mix-scale {
+  flex: 0 1 auto;
+  font-size: 12px;
+  padding: 4px;
+  background: var(--surface);
+}
+.mix-reset {
+  padding: 3px;
+}
+.mix-reset .icon {
+  width: 15px;
+  height: 15px;
+}
+.mix-slider {
+  width: 100%;
+  margin: 3px 0;
+  accent-color: var(--teal);
+}
+.mix-ticks {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  background:
+    repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 5px) no-repeat top / 100%
+    4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.mix-ticks.monthly {
+  padding: 0 5px;
+  background: none;
+}
+.mix-bar span {
+  border-radius: 0 2px 2px 0;
+}
+.mix-ticks.monthly span {
+  min-width: 1ch;
+  text-align: center;
+}
+.mix-ticks.monthly span::before {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 4px;
+  margin: 0 auto 2px;
+  background: var(--border);
+}
+#national .mix-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+  font-size: 11px;
+}
+#national .mix-date[hidden] {
+  display: none;
+}
+#national .mix-date input {
+  padding: 2px 4px;
+  font-size: 11px;
+}
+
+.national-chart svg text {
+  fill: var(--ink);
+}
+
+.national-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.mix-layer {
+  cursor: pointer;
+}
+.mix-layer:hover {
+  filter: brightness(1.15);
+}
+.national-cursor {
+  pointer-events: none;
+}
+
+.national-plant-line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 3;
+}
+
+.national-cursor line {
+  stroke: var(--ink);
+}
+
+.national-grid .tick line {
+  stroke: var(--border);
+}
+
+.national-cursor circle {
+  stroke: var(--surface);
+}
+
+.national-time,
+.national-values {
+  font-variant-numeric: tabular-nums;
+}
+
+.national-values {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--border);
+}
+.national-values li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 6px;
+}
+.national-values strong {
+  text-align: right;
+  white-space: nowrap;
+}
+.mix-source {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.national-values button.mix-source {
+  justify-content: flex-start;
+  padding: 2px 0;
+  border-radius: 2px;
+  font-weight: inherit;
+  text-align: left;
+}
+.national-values button.mix-source:hover {
+  text-decoration: underline;
+}
+.national-swatch {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.mix-bar {
+  display: flex;
+  align-items: stretch;
+  height: 12px;
+  border-left: 1px solid var(--border);
+  background: var(--subtle);
+}
+
+.national-note {
+  font-size: 0.9rem;
+}
+
+.national-note:empty {
+  display: none;
+}

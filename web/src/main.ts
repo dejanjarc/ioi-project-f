@@ -1,7 +1,6 @@
 import '@fontsource-variable/dm-sans'
 import './style.css'
 import { createDialog } from './app/dialog.ts'
-import { createHeader } from './app/header.ts'
 import type { Section } from './app/sections.ts'
 import { prepareSources } from './sources.ts'
 import { init, setLanguage, t, type Language } from './i18n.ts'
@@ -16,7 +15,6 @@ async function start() {
 
   await init()
   const main = get('main')
-  const renderHeader = createHeader()
   const dialog = createDialog(change)
   const controller = new AbortController()
 
@@ -25,22 +23,25 @@ async function start() {
     refresh()
     dialog.translate()
     if (!dialog.open) {
-      get('header')
-        .querySelector<HTMLButtonElement>(
-          matchMedia('(max-width:699px)').matches ? '.menu' : '.languages [aria-pressed=true]',
-        )
-        ?.focus()
+      get('header').querySelector<HTMLButtonElement>('.languages [aria-pressed=true]')?.focus()
     }
   }
 
   main.textContent = t('ui.loading')
+  const mapSection = prepareMap(
+    () => updateNational(year),
+    change,
+    () => dialog.show(sourcesDialog(year)),
+  )
   const [map, national, sourcesDialog] = await Promise.all([
-    prepareMap(),
-    prepareNational(),
+    mapSection,
+    prepareNational(mapSection, () => updateMap(year)),
     prepareSources(),
   ])
-  const years = [...new Set([...(map.years ?? []), ...(national.years ?? [])])].sort((a, b) => b - a)
-  let year = years[0] ?? new Date().getFullYear()
+  const years = [...new Set([...(map.years ?? []), ...(national.years ?? [])])].sort(
+    (a, b) => b - a,
+  )
+  const year = years[0] ?? new Date().getFullYear()
   main.replaceChildren()
 
   function mount(id: string, section: Section) {
@@ -50,19 +51,15 @@ async function start() {
     return section.mount(root, dialog.show, controller.signal)
   }
 
-  const views = [mount('explore', map), mount('national', national)]
+  const updateMap = mount('explore', map)
+  const updateNational = national.mount(
+    get('#national', map.container),
+    dialog.show,
+    controller.signal,
+  )
+  const views = [updateMap, updateNational]
 
   function refresh() {
-    renderHeader({
-      years,
-      selectedYear: year,
-      change,
-      changeYear(next) {
-        year = next
-        for (const update of views) update(year)
-      },
-      showSources: () => dialog.show(sourcesDialog(year)),
-    })
     for (const update of views) update(year)
   }
   refresh()
