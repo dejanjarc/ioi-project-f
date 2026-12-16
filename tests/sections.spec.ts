@@ -2,14 +2,23 @@ import { expect, test } from '@playwright/test'
 
 test('Sections, dialogs and regional layers share the same selection', async ({ page }, info) => {
   await page.goto('/')
-  await expect(page.locator('main > section')).toHaveCount(2)
-  await expect(page.locator('#national')).toBeEmpty()
+  await expect(page.locator('#filters select')).toHaveCount(1)
+  await expect(
+    page.locator('#national').getByRole('heading', { name: 'Production by source' }),
+  ).toBeVisible()
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('Guide').click()
   await expect(page.locator('dialog ol li')).toHaveCount(5)
   await page.keyboard.press('Escape')
-  await button('Production heatmap').click()
-  await button('Imports and exports').click()
+  const layers = page.getByRole('group', { name: 'Map layers' })
+  const filters = await page.locator('#filters').boundingBox()
+  const switches = await layers.boundingBox()
+  if (!filters || !switches) throw Error('Missing map filters or switches')
+  expect(switches.x).toBeGreaterThan(filters.x + filters.width)
+  expect(switches.y).toBeCloseTo(filters.y, -1)
+  await layers.getByRole('checkbox', { name: 'Production heatmap' }).check()
+  await layers.getByRole('checkbox', { name: 'Imports and exports' }).check()
+  await expect(layers.getByRole('checkbox')).toHaveCount(3)
   const flows = page.locator('.flow')
   await expect(flows).toHaveCount(4)
   await page.locator('[data-country=austria]').hover()
@@ -19,24 +28,131 @@ test('Sections, dialogs and regional layers share the same selection', async ({ 
   await expect(page.locator('.heat-scale span').first()).toHaveText('0.0')
   const area = page.locator('[data-id=SI036]')
   const color = await area.evaluate((node) => getComputedStyle(node).fill)
-  await page.locator('[data-source=nuclear]').click()
+  await page.locator('#national-chart-source').selectOption('veter')
   expect(await area.evaluate((node) => getComputedStyle(node).fill)).not.toBe(color)
+  await page.locator('#national-chart-source').selectOption('')
   await page.locator('.keyboard-select').selectOption('SI036')
-  await expect(page.locator('#selection .plant-row')).toHaveCount(2)
-  await button('Expand map').click()
-  await expect(page.locator('header')).toBeHidden()
-  await page.keyboard.press('Escape')
-  await expect(page.locator('header')).toBeVisible()
-  await expect(page.locator('#selection h2')).toHaveText('Posavska')
+  await expect(page.locator('.pin:visible')).toHaveCount(7)
+  await expect(button('Expand map')).toHaveCount(0)
+  await expect(page.locator('header .theme')).toBeVisible()
+  await expect(page.locator('.keyboard-select')).toHaveValue('SI036')
   await expect(page.locator('.zoom input')).toHaveValue('3')
   await page.locator('header').getByText('SL', { exact: true }).click()
-  await expect(page.locator('[data-country=austria]')).toHaveAttribute('aria-label', /Uvoz.*961,0 GWh/)
+  await expect(page.locator('[data-country=austria]')).toHaveAttribute(
+    'aria-label',
+    /Uvoz.*961,0 GWh/,
+  )
   await page.setViewportSize({ width: 360, height: 740 })
   await button('Ponastavi zemljevid').click()
   await page.locator('[data-country=hungary]').click()
   await expect(page.locator('main .tooltip')).toContainText('Madžarska')
   await page.mouse.move(1, 1)
-  if (process.env.IOI_SCREENSHOTS) await page.screenshot({ path: info.outputPath('mobile-layers.png') })
+  if (process.env.IOI_SCREENSHOTS)
+    await page.screenshot({ path: info.outputPath('mobile-layers.png') })
+})
+
+test('The chart filter distinguishes plants of the same type and resets the map', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const chartSource = page.locator('#national-chart-source')
+  await chartSource.selectOption('plin')
+  await expect(page.locator('.pin:visible')).toHaveCount(4)
+  await page.locator('[data-plant=te_tol]').press('Enter')
+  await expect(page.locator('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await chartSource.selectOption('nafta')
+  await expect(page.locator('#national aside')).toBeEmpty()
+  await expect(page.locator('.pin:visible')).toHaveCount(1)
+  await expect(page.locator('[data-plant=teb]')).toBeVisible()
+  await chartSource.selectOption('odpadki')
+  await expect(page.locator('.pin:visible')).toHaveCount(0)
+  await chartSource.selectOption('')
+  await expect(page.locator('[data-plant=nek]')).toBeVisible()
+})
+
+test('Clicking a source band filters the power plants on the map', async ({ page }) => {
+  await page.goto('/')
+  const band = page.locator('.mix-layer[data-source=rjavi_premog_lignit]')
+  await expect(band).toBeVisible()
+  const point = await band.evaluate((layer) => {
+    const box = layer.getBoundingClientRect()
+    for (let x = box.left + 4; x < box.right; x += 4) {
+      for (let y = box.top + 2; y < box.bottom; y += 2) {
+        if (document.elementFromPoint(x, y) === layer) return { x, y }
+      }
+    }
+    throw new Error('Coal generation band has no clickable area')
+  })
+  await page.mouse.click(point.x, point.y)
+  await expect(page.locator('#national-chart-source')).toHaveValue('rjavi_premog_lignit')
+  await expect(page.locator('.pin:visible')).toHaveCount(2)
+  await expect(page.locator('[data-plant=tes]')).toBeVisible()
+  await expect(page.locator('[data-plant=te_tol]')).toBeVisible()
+  await page.locator('#national-chart-source').selectOption('')
+  await page.getByRole('button', { name: 'Wind', exact: true }).press('Enter')
+  await expect(page.locator('#national-chart-source')).toHaveValue('veter')
+  await expect(page.locator('.pin:visible')).toHaveCount(2)
+})
+
+test('National, source and plant views keep the same local hour', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/')
+  const national = page.locator('#national')
+  const chart = national.locator('.national-chart')
+  const calendar = national.getByLabel('Date in Slovenia')
+  const hour = national.getByRole('slider', { name: 'Hour in Slovenia' })
+  const chartSource = national.getByLabel('Generation source', { exact: true })
+  await expect(page.locator('#map')).toHaveCount(1)
+  await expect(national.locator('.mix-overview svg')).toHaveCount(1)
+  await page.locator('.chart-link').click()
+  await expect(national.locator('h2')).toBeInViewport()
+  await national.locator('.map-link').click()
+  await expect(page.locator('.keyboard-select')).toBeInViewport()
+  await national.getByLabel('Time scale').selectOption('hour')
+  await calendar.fill('2025-07-14')
+  await hour.focus()
+  await hour.press('Home')
+  for (let i = 0; i < 14; i++) await hour.press('ArrowRight')
+  await expect(hour).toHaveAttribute('aria-valuetext', '14:00 UTC+02:00')
+  await chartSource.selectOption('jedrska')
+  await expect(chart.getByRole('heading')).toHaveText('Nuclear generation in Slovenia')
+  await expect(page.locator('.pin:visible')).toHaveCount(1)
+  await page.locator('[data-plant=nek]').press('Enter')
+  await expect(page.locator('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('[data-plant=nek]')).toHaveClass(/chosen/)
+  await expect(chart.getByRole('heading')).toContainText('Nuklearna elektrarna Krško')
+  await expect(chart.locator('.national-values li')).toHaveCount(2)
+  await expect(hour).toHaveAttribute('aria-valuetext', '14:00 UTC+02:00')
+
+  await chartSource.selectOption('veter')
+  const wind = chart.locator('.national-values li')
+  const windValue = await wind.textContent()
+  await expect(page.locator('.pin:visible')).toHaveCount(2)
+  await page.locator('[data-plant=razdrto]').press('Enter')
+  await expect(page.locator('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('[data-plant=razdrto]')).toHaveClass(/chosen/)
+  await expect(national.locator('aside')).toContainText('1.15 MW')
+  await expect(national.locator('aside')).toContainText(
+    'Hourly data for this turbine are unavailable.',
+  )
+  await expect(chart.getByRole('heading')).toHaveText('Wind generation in Slovenia')
+  await expect(wind).toHaveText(windValue ?? '')
+  await expect(calendar).toHaveValue('2025-07-14')
+  await expect(hour).toHaveAttribute('aria-valuetext', '14:00 UTC+02:00')
+  expect(await national.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+    true,
+  )
+
+  await calendar.fill('2025-10-26')
+  await hour.press('Home')
+  await hour.press('ArrowRight')
+  await hour.press('ArrowRight')
+  await expect(hour).toHaveAttribute('aria-valuetext', '02:00 UTC+02:00')
+  await hour.press('ArrowRight')
+  await expect(hour).toHaveAttribute('aria-valuetext', '02:00 UTC+01:00')
 })
 
 test('Electricity generation guide has navigable articles in both languages', async ({ page }) => {
@@ -62,5 +178,140 @@ test('Electricity generation guide has navigable articles in both languages', as
   await expect(translated.getByRole('heading', { name: 'Vrste elektrarn' })).toBeVisible()
   expect(await translated.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('button', { name: 'Proizvodnja elektrike', exact: true })).toBeFocused()
+  await expect(
+    page.getByRole('button', { name: 'Proizvodnja elektrike', exact: true }),
+  ).toBeFocused()
+})
+
+test('The grayscale map labels rivers and lists only regions with measurements', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const regions = page.locator('.keyboard-select')
+  await expect(regions.locator('option:not([hidden])')).toHaveText([
+    'All regions',
+    'Gorenjska',
+    'Goriška',
+    'Osrednjeslovenska',
+    'Posavska',
+    'Savinjska',
+  ])
+  await page.locator('#show-unmeasured').check()
+  await expect(regions.locator('option:not([hidden])')).toHaveCount(6)
+  await expect(page.locator('.river-labels text:visible')).toContainText(['Soča', 'Sava', 'Drava'])
+  await expect(page.locator('#map image')).toHaveCount(0)
+  await regions.selectOption('SI036')
+  await page.locator('#national-chart-source').selectOption('jedrska')
+  await expect(page.locator('.pin:visible')).toHaveCount(1)
+  await expect(regions).toHaveValue('SI036')
+  const posavska = page.locator('.region[data-id=SI036]')
+  await posavska.dispatchEvent('click')
+  await expect(regions).toHaveValue('')
+  await expect(page.locator('.lifted')).not.toHaveAttribute('d')
+  await expect(page.locator('.zoom input')).toHaveValue('1')
+  await regions.selectOption('SI036')
+  await regions.selectOption('')
+  await expect(page.locator('.lifted')).not.toHaveAttribute('d')
+  await expect(page.locator('.zoom input')).toHaveValue('1')
+  await page.locator('.region[data-id=SI037]').dispatchEvent('click')
+  await expect(page.locator('.lifted')).toHaveAttribute('d', /.+/)
+  await regions.selectOption('')
+  await expect(page.locator('.lifted')).not.toHaveAttribute('d')
+})
+
+test('Dragging stops at the fitted country bounds', async ({ page }) => {
+  await page.goto('/')
+  const country = page.locator('#map .country')
+  await expect(country).toBeVisible()
+  const fitted = await country.boundingBox()
+  const viewport = await page.locator('#map').boundingBox()
+  if (!fitted || !viewport) throw new Error('Missing map bounds')
+
+  async function drag() {
+    await page.mouse.move(viewport.width - 80, viewport.y + viewport.height - 70)
+    await page.mouse.down()
+    await page.mouse.move(480, viewport.y + 120, { steps: 4 })
+    await page.mouse.up()
+  }
+
+  await drag()
+  await expect.poll(async () => (await country.boundingBox())?.x).toBeCloseTo(fitted.x)
+
+  await page.locator('.zoom input').fill('3')
+  for (let i = 0; i < 4; i++) await drag()
+  await expect
+    .poll(async () => {
+      const box = await country.boundingBox()
+      return box && box.x + box.width
+    })
+    .toBeCloseTo(fitted.x + fitted.width)
+  await expect
+    .poll(async () => {
+      const box = await country.boundingBox()
+      return box && box.y + box.height
+    })
+    .toBeCloseTo(fitted.y + fitted.height)
+})
+
+test('The menu bar and plain sources link fit on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/')
+  const menu = page.locator('header')
+  await expect(menu.locator('h1, select')).toHaveCount(0)
+  for (const name of ['Dark mode', 'Guide', 'Electricity generation', 'SL']) {
+    await expect(menu.getByRole('button', { name, exact: true })).toBeInViewport()
+  }
+  const layers = page.getByRole('group', { name: 'Map layers' })
+  await expect(layers).toBeInViewport()
+  await expect(layers.getByRole('checkbox')).toHaveCount(3)
+  const source = page.getByRole('button', { name: 'Data sources' })
+  await expect(source).toBeInViewport()
+  await expect(source).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await source.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(source).toBeFocused()
+})
+
+test('The mix switches time scales and units and reports incomplete local days', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const mix = page.locator('#national')
+  const scale = mix.getByLabel('Time scale')
+  const date = mix.getByLabel('Date in Slovenia')
+  const slider = mix.getByRole('slider')
+  await expect(scale).toHaveValue('day')
+  await expect(mix.getByRole('heading', { name: 'Daily electricity mix' })).toBeVisible()
+  await expect(slider).toHaveAttribute('aria-valuetext', '31 December 2025')
+  await expect(mix.locator('.national-values li')).toHaveCount(10)
+  await expect(mix.locator('.national-values li').first()).toContainText('16.9 GWh')
+  await mix.getByRole('button', { name: 'Share of national generation' }).click()
+  await expect(mix.locator('.national-values li').first()).toContainText('%')
+  await date.fill('2025-10-26')
+  await expect(mix).toContainText('Coverage: 23 of 25 hours.')
+  await expect(mix.locator('.mix-partial rect')).toHaveCount(1)
+  await mix.getByRole('button', { name: 'GWh', exact: true }).click()
+  await expect(
+    mix.locator('.national-values li').filter({ hasText: 'Run-of-river hydro' }),
+  ).toContainText('12.3 GWh')
+  await scale.selectOption('month')
+  await expect(mix.getByRole('heading', { name: 'Monthly electricity mix' })).toBeVisible()
+  const monthTicks = mix.locator('.mix-ticks span')
+  await expect(monthTicks).toHaveText('J F M A M J J A S O N D'.split(' '))
+  await page.locator('header').getByText('SL', { exact: true }).click()
+  await expect(monthTicks).toHaveText('J F M A M J J A S O N D'.split(' '))
+  await page.locator('header').getByText('EN', { exact: true }).click()
+  await expect(slider).toHaveAttribute('aria-valuetext', 'October 2025')
+  await slider.press('ArrowLeft')
+  await expect(slider).toHaveAttribute('aria-valuetext', 'September 2025')
+  await mix.getByRole('button', { name: 'Go to latest period' }).click()
+  await expect(slider).toHaveAttribute('aria-valuetext', 'December 2025')
+  await expect(mix).not.toContainText('2025_production_by_source.csv')
+  await page.getByRole('button', { name: 'Data sources' }).click()
+  const methods = page.locator('[data-group=production-mix]')
+  await methods.locator('summary').click()
+  await expect(methods.getByText('National data:', { exact: false })).toBeVisible()
+  await expect(methods.getByText('Domestic generation only.', { exact: false })).toBeVisible()
+  await expect(methods.getByText('ENTSO-E monthly total', { exact: false })).toBeVisible()
 })

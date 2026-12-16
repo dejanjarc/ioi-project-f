@@ -22,6 +22,7 @@ const data = normalize(
   read('daily.csv'),
   read('hourly.csv'),
   JSON.parse(read('neighbors.geojson')),
+  read('reported_annual.csv'),
 )
 
 // These regression examples refer to the supplied reporting year.
@@ -43,7 +44,7 @@ test('The snapshot joins by string IDs and projects each site inside its statist
   }
   assert.deepEqual(
     data.byRegion.get('SI036')?.map((p) => p.plant_id),
-    ['nek', 'teb', 'vrhovo'],
+    ['nek', 'teb', 'vrhovo', 'bostanj', 'arto_blanca', 'he_krsko', 'he_brezice'],
   )
 })
 
@@ -59,6 +60,11 @@ test('Monthly data excludes the audit series and retains signed values and zeros
   assert.equal(teb[3].value, 0)
   assert.equal(seasons(teb)[0].value, 5.8 + 4 + 1.6)
   assert.equal(snapshot('nek').months[9].value, 29.6195)
+  assert.equal(data.annualFor('bostanj', 2025)?.value, 100.57)
+  assert.equal(data.annualFor('bostanj', 2025)?.source, 'HESS')
+  assert.equal(data.annualFor('bostanj', 2024), undefined)
+  assert.ok(snapshot('bostanj').months.every((d) => d.value === null))
+  assert.equal(data.annualFor('te_tol', 2025)?.value, 592.526)
   assert.equal(numeric(''), null)
   assert.equal(numeric('0'), 0)
   assert.throws(() => numeric('NaN'))
@@ -90,14 +96,14 @@ test('Both local calendars preserve gaps, DST transitions, offsets and partial c
 })
 
 test('Each series has independent chart selections and leaves geographic state unchanged', () => {
-  const state = new State(data.plants, 2025)
+  const state = new State(data, 2025)
   state.region = 'SI036'
   state.transform = state.transform.translate(-20, 17).scale(3)
   const before = state.transform
   state.sources.delete('hydro')
   assert.equal(
     data.plants.filter((p) => state.visible(p)).length,
-    register.filter((p) => p.source_type !== 'hydro').length,
+    register.filter((p) => p.source_type !== 'hydro' && p.finest_resolution).length,
   )
   for (const p of data.plants) {
     const series = snapshot(p.plant_id)
@@ -237,8 +243,18 @@ test('Annual layer values preserve coverage and contracted exchange directions',
   assert.equal(flows?.get('croatia')?.exports, 6831)
   assert.throws(() => exchanges('year,country,import_gwh,export_gwh\n2025,italy,,12'))
   const site = data.plants.find((p) => p.plant_id === 'nek')
-  const monthly = { monthsFor: data.monthsFor }
-  const output = annualOutput(monthly, site, 2025)
+  for (const plant of data.plants) {
+    const annual = annualOutput(data, plant, 2025)
+    if (!data.hasProduction(plant.plant_id, 2025)) {
+      assert.equal(annual, null)
+      continue
+    }
+    assert.ok(annual, `Missing 2025 production for ${plant.plant_id}`)
+    if (plant.plant_id === 'se_siska') assert.equal(annual.value, 0.079)
+    if (plant.plant_id === 'spte_siska') assert.equal(annual.value, 56.653)
+    if (plant.plant_id === 'te_tol') assert.notEqual(annual.value, 592.526)
+  }
+  const output = annualOutput(data, site, 2025)
   assert.equal(output?.partial, true)
   assert.ok(Math.abs(output.value - 5547.0553) < 1e-6)
   assert.equal(annualOutput(data, site, 1900), null)

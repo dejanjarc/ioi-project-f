@@ -3,9 +3,10 @@ import { csvParse } from 'd3'
 import { test, expect, type Page } from '@playwright/test'
 
 const plants = csvParse(readFileSync('data/plants.csv', 'utf8'))
+const measuredPlants = plants.filter((plant) => plant.finest_resolution)
 const catalogue = JSON.parse(readFileSync('data/references.json', 'utf8'))
 const regions = JSON.parse(readFileSync('data/regions.geojson', 'utf8')).features
-const sourceCount = new Set(plants.map((p) => p.source_type)).size
+const annual = csvParse(readFileSync('data/reported_annual.csv', 'utf8'))
 
 async function pointIn(page: Page, id: string) {
   return page.locator(`.region[data-id="${id}"]`).evaluate((region) => {
@@ -31,9 +32,9 @@ test('Map, temporal drill-down, localization and return to the same selection', 
   })
   await page.goto('/')
   const pins = page.locator('.pin:visible')
-  await expect(pins).toHaveCount(plants.length)
+  await expect(pins).toHaveCount(measuredPlants.length)
   await expect(page.locator('.region')).toHaveCount(regions.length)
-  await expect(page.locator('.label:visible')).toHaveCount(plants.length)
+  await expect(page.locator('[data-label="nek"]')).toBeVisible()
   await inspect(page, 'map')
   const point = await pointIn(page, 'SI036')
   await page.mouse.move(point.x, point.y)
@@ -42,8 +43,9 @@ test('Map, temporal drill-down, localization and return to the same selection', 
   await expect.poll(() => page.locator('.zoom input').inputValue()).not.toBe('1')
   const newPoint = await pointIn(page, 'SI036')
   await page.mouse.click(newPoint.x, newPoint.y)
-  await expect(page.locator('#selection h2')).toHaveText('Posavska')
-  await expect(page.locator('.label:visible')).toHaveCount(3)
+  await expect(page.locator('.keyboard-select')).toHaveValue('SI036')
+  await expect(page.locator('.pin:visible')).toHaveCount(7)
+  await expect(page.locator('#selection')).toHaveCount(0)
   await expect(page.locator('[data-label="teb"] text')).toContainText('Brestanica')
   await inspect(page, 'krsko')
   const transform = await page
@@ -74,7 +76,7 @@ test('Map, temporal drill-down, localization and return to the same selection', 
   await expect(page.locator('.datum').nth(2)).toHaveAttribute('aria-label', /UTC\+02:00.*manjka/)
   await page.keyboard.press('Escape')
   await expect(modal).not.toBeVisible()
-  await expect(page.locator('#selection h2')).toHaveText('Posavska')
+  await expect(page.locator('.keyboard-select')).toHaveValue('SI036')
   expect(
     await page.locator('.country').evaluate((el) => el.parentElement?.getAttribute('transform')),
   ).toBe(transform)
@@ -86,12 +88,14 @@ test('Map, temporal drill-down, localization and return to the same selection', 
 
 test('Direct plant access, signed monthly bars, heatmap, filters and phone layout', async ({ page }) => {
   await page.goto('/')
-  const open = async (id: string) => page.locator(`[data-plant="${id}"] .head`).click()
+  const open = async (id: string) => page.locator(`[data-plant="${id}"] .plant-dot`).click()
   const close = async () => page.locator('dialog .dismiss').click()
   await open('nek')
   await close()
   await open('tes')
-  await expect(page.getByRole('button', { name: 'Hourly', exact: true })).toBeDisabled()
+  const unavailableHour = page.getByRole('button', { name: 'Hourly', exact: true })
+  await expect(unavailableHour).toBeDisabled()
+  await expect(unavailableHour.getByText('No data')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Daily', exact: true })).toBeDisabled()
   await expect(page.locator('.season')).toHaveCount(4)
   await expect(page.locator('[data-view=hours]')).toBeDisabled()
@@ -109,25 +113,32 @@ test('Direct plant access, signed monthly bars, heatmap, filters and phone layou
   await expect(page.locator('dialog .tooltip')).toBeVisible()
   await inspect(page, 'heatmap')
   await close()
-  const empty = await pointIn(page, 'SI035')
+  const empty = await pointIn(page, 'SI037')
   await page.mouse.click(empty.x, empty.y)
-  await expect(page.locator('#selection')).toContainText('No plants in the current dataset')
+  await expect(page.locator('.lifted')).toHaveAttribute('d', await page.locator('[data-id=SI037]').getAttribute('d') ?? '')
+  await expect(page.locator('.pin:visible')).toHaveCount(0)
   await page.keyboard.press('Escape')
-  await page.locator('[data-source="hydro"]').click()
+  await page.locator('#national-chart-source').selectOption('jedrska')
   await expect(page.locator('.pin:visible')).toHaveCount(
-    plants.filter((p) => p.source_type !== 'hydro').length,
+    measuredPlants.filter((p) => p.source_type === 'nuclear').length,
   )
-  await expect(page.locator('.label:visible')).toHaveCount(
-    plants.filter((p) => p.source_type !== 'hydro').length,
-  )
-  await page.locator('.reset-filters').click()
-  await expect(page.locator('.pin:visible')).toHaveCount(plants.length)
+  await expect(page.locator('[data-label="bostanj"]')).toBeHidden()
+  await page.locator('#national-chart-source').selectOption('')
+  await expect(page.locator('.pin:visible')).toHaveCount(measuredPlants.length)
   await page.getByRole('button', { name: 'Zoom in' }).click()
   await expect(page.locator('.zoom input')).toHaveValue('1.5')
   await page.getByRole('button', { name: 'Reset map' }).click()
   await expect(page.locator('.zoom input')).toHaveValue('1')
   await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('.pin:visible')).toHaveCount(measuredPlants.length)
+  const showUnmeasured = page.getByRole('checkbox', { name: 'Show plants without data' })
+  const filters = await page.locator('#filters').boundingBox()
+  const layers = await page.locator('.map-options').boundingBox()
+  if (!filters || !layers) throw Error('Missing map filters')
+  expect(layers.y).toBeGreaterThan(filters.y + filters.height)
+  await showUnmeasured.check()
   await expect(page.locator('.pin:visible')).toHaveCount(plants.length)
+  await showUnmeasured.uncheck()
   await inspect(page, 'phone')
   await open('avce')
   await expect(page.locator('.datum')).toHaveCount(12)
@@ -138,7 +149,7 @@ test('Direct plant access, signed monthly bars, heatmap, filters and phone layou
 test('Keyboard selection, pan, slider, resizing and bilingual controls', async ({ page }) => {
   await page.goto('/')
   await page.locator('.keyboard-select').selectOption('SI036')
-  await expect(page.locator('.label:visible')).toHaveCount(3)
+  await expect(page.locator('.pin:visible')).toHaveCount(7)
   await page.locator('.zoom input').focus()
   await page.keyboard.press('ArrowUp')
   await expect(page.locator('.zoom input')).toHaveValue('3.01')
@@ -150,45 +161,64 @@ test('Keyboard selection, pan, slider, resizing and bilingual controls', async (
   await page.mouse.move(725, 380, { steps: 5 })
   await page.mouse.up()
   await expect.poll(transform).not.toBe(before)
-  await page.locator('[data-source="thermal"]').click()
-  await expect(page.locator('.label:visible')).toHaveCount(2)
+  await page.locator('#national-chart-source').selectOption('jedrska')
+  await expect(page.locator('.pin:visible')).toHaveCount(1)
   await page.locator('header').getByText('SL', { exact: true }).click()
-  await expect(page.locator('[data-source="thermal"]')).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('#national-chart-source')).toHaveValue('jedrska')
   await page.locator('[data-plant="nek"]').press('Enter')
   await expect(page.locator('dialog')).toBeVisible()
   await expect(page.locator('.axis-title')).toContainText('Mesečna')
   await page.keyboard.press('Escape')
   await expect(page.locator('[data-plant="nek"]')).toBeFocused()
-  await page.locator('.reset-filters').click()
+  await page.locator('#national-chart-source').selectOption('')
   await page.getByRole('button', { name: 'Ponastavi zemljevid' }).click()
   await page.setViewportSize({ width: 1024, height: 768 })
-  await expect(page.locator('.label:visible')).toHaveCount(plants.length)
+  await expect(page.locator('.pin:visible')).toHaveCount(measuredPlants.length)
   await inspect(page, 'tablet')
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.locator('.filter-title').click()
-  await expect(page.locator('.filter:visible')).toHaveCount(sourceCount)
+  await expect(page.locator('#filters select:visible')).toHaveCount(1)
   await inspect(page, 'phone-sl')
 })
 
-test('Every plant opens with a localized full-year series and working references', async ({ page }) => {
+test('Every plant opens with the correct measurement coverage and links', async ({ page }) => {
   await page.goto('/')
   const dialog = page.locator('dialog')
-  await expect(page.locator('.pin')).toHaveCount(plants.length)
-  for (const { plant_id: id } of plants) {
-    await page.locator(`[data-plant="${id}"] .head`).click()
-    await expect(dialog.locator('.datum')).toHaveCount(12)
+  const showUnmeasured = page.getByRole('checkbox', { name: 'Show plants without data' })
+  await expect(showUnmeasured).not.toBeChecked()
+  await expect(page.locator('[data-plant="dravograd"]')).toBeHidden()
+  await showUnmeasured.press('Space')
+  await expect(showUnmeasured).toBeChecked()
+  await expect(page.locator('.pin:visible')).toHaveCount(plants.length)
+  for (const plant of plants) {
+    const id = plant.plant_id
+    await page.locator(`[data-plant="${id}"]`).press('Enter')
+    const hasMonthly = ['month', 'hour'].includes(plant.finest_resolution)
+    await expect(dialog.locator('.datum')).toHaveCount(hasMonthly ? 12 : 0)
+    const report = annual.find((row) => row.plant_id === id && row.year === '2025')
+    if (report) {
+      await dialog.getByRole('button', { name: 'Yearly', exact: true }).click()
+      await expect(dialog.locator('.annual-output')).toBeVisible()
+      const output = Number(report.energy_gwh).toLocaleString('en-GB', { maximumFractionDigits: 6 })
+      await expect(dialog.locator('.annual-output')).toHaveText(`${output} GWh`)
+      const { url } = catalogue.publications[report.source]
+      await expect(dialog.locator(`.references a[href="${url}"]`)).toBeVisible()
+    } else if (!hasMonthly) {
+      await expect(dialog).toContainText('No measurements for 2025.')
+    }
     await expect(dialog.locator('.references a').first()).toHaveAttribute('href', /^https:/)
     await expect(dialog.locator('.source-directory')).toHaveCount(0)
     await expect(dialog.locator(`a[href="${catalogue.publications.GURS.url}"]`)).toHaveCount(0)
     await expect(dialog).not.toContainText(/(?:chart|details|resolution|plants|sources)\.[a-z]/)
     await page.keyboard.press('Escape')
-    await expect(dialog).not.toBeVisible()
+    await expect(dialog.locator('article')).toHaveCount(0)
   }
+  await showUnmeasured.uncheck()
+  await expect(page.locator('[data-plant="dravograd"]')).toBeHidden()
 })
 
 test('Sliders keep yearly scales and comparison choices survive translation', async ({ page }) => {
   await page.goto('/')
-  await page.locator('[data-plant="nek"] .head').click()
+  await page.locator('[data-plant="nek"] .plant-dot').click()
   await expect(page.locator('.season')).toHaveCount(4)
   await expect(page.locator('.comparison')).toContainText('Autumn *')
   await page.locator('[data-key="2025-10"]').click()
@@ -222,7 +252,7 @@ test('Sliders keep yearly scales and comparison choices survive translation', as
   await expect(page.locator('.season')).toHaveCount(4)
 })
 
-test('Map context, complete hover outlines, stable card and mobile theme', async ({ page }) => {
+test('Map context, region outlines and mobile theme', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.surroundings path')).toHaveCount(5)
   for (const name of ['Jugovzhodna Slovenija', 'Posavska']) {
@@ -231,7 +261,7 @@ test('Map context, complete hover outlines, stable card and mobile theme', async
     await page.mouse.move(pos.x, pos.y)
     expect(await page.locator('.hover-outline').getAttribute('d')).toBe(await region.getAttribute('d'))
     await page.mouse.click(pos.x, pos.y)
-    await expect(page.locator('#selection')).toHaveCSS('left', '28px')
+    await expect(page.locator('.lifted')).toHaveAttribute('d', await region.getAttribute('d') ?? '')
   }
   await page.keyboard.press('Escape')
   await page.locator('.theme').click()
@@ -240,12 +270,10 @@ test('Map context, complete hover outlines, stable card and mobile theme', async
   await expect(page.locator('.pin')).toHaveCount(plants.length)
   await inspect(page, 'dark')
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.locator('.menu').click()
-  await expect(page.locator('.theme')).toBeVisible()
+  await expect(page.locator('header .theme')).toBeVisible()
+  await expect(page.locator('header .languages')).toBeVisible()
   await inspect(page, 'menu')
-  await page.keyboard.press('Escape')
-  await expect(page.locator('.settings')).not.toBeVisible()
-  await page.locator('[data-plant=avce] .head').click()
+  await page.locator('[data-plant=avce] .plant-dot').click()
   await page.locator('dialog').getByText('Hourly', { exact: true }).first().click()
   await page.locator('.timeline input').scrollIntoViewIfNeeded()
   await expect(page.locator('.mobile-date')).toHaveText('1 January 2025')
@@ -280,8 +308,8 @@ test('Additional sites, incomplete years and changing resolutions use the select
 
   await page.goto('/')
   await expect(page.locator('.pin')).toHaveCount(points.features.length)
-  const year = page.locator('.year-select select')
-  await expect(year).toHaveValue('2026')
+  await expect(page.locator('header select')).toHaveCount(0)
+  await expect(page.locator('#national')).toContainText('2026')
   const site = page.locator('[data-plant="extra_0"]')
   await site.press('Enter')
   await expect(page.locator('dialog h1')).toHaveText('Site 0')
@@ -293,16 +321,11 @@ test('Additional sites, incomplete years and changing resolutions use the select
   await expect(page.getByRole('button', { name: 'Hourly', exact: true })).toBeDisabled()
   // Reopen in the same task so the previous dialog's close event is still queued.
   await site.evaluate((pin) => {
-    const select = document.querySelector<HTMLSelectElement>('.year-select select')
-    if (!select) throw new Error('Missing year selector')
     document.querySelector('dialog')?.close()
-    select.value = '2025'
-    select.dispatchEvent(new Event('change'))
     pin.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
   })
-  await expect(year).toHaveValue('2025')
-  await expect(page.locator('dialog')).toContainText('No measurements for 2025')
-  await expect(page.locator('.plot')).toHaveCount(0)
+  await expect(page.locator('dialog h1')).toHaveText('Site 0')
+  await expect(page.locator('.datum')).toHaveCount(12)
 })
 
 test('Zoom controls follow the compass and resizing reuses projected paths', async ({ page }) => {
@@ -324,8 +347,9 @@ test('Zoom controls follow the compass and resizing reuses projected paths', asy
     expect(await region.getAttribute('d')).toBe(path)
   }
   await page.setViewportSize({ width: 980, height: 780 })
-  await page.locator('.keyboard-select').selectOption((await region.getAttribute('data-id')) ?? '')
-  await expect(page.locator('#selection h2')).toHaveText('Obalno-kraška')
+  await expect(page.locator('.keyboard-select option')).not.toContainText(['Obalno-kraška'])
+  await region.dispatchEvent('click')
+  await expect(page.locator('.lifted')).toHaveAttribute('d', path ?? '')
   await inspect(page, 'coast')
 })
 
@@ -335,7 +359,7 @@ test('Data sources groups the local catalogue and retains open sections across l
   const directory = page.locator('.source-directory')
   const dialog = page.locator('dialog')
   await page.goto('/')
-  const year = await page.locator('.year-select select').inputValue()
+  const year = '2025'
   await page.locator('.sources').click()
   await expect(directory.locator('h2')).toHaveText([
     'Electricity and plant information',
@@ -374,7 +398,6 @@ test('Data sources groups the local catalogue and retains open sections across l
   await page.keyboard.press('Escape')
   await page.locator('.theme').click()
   await page.setViewportSize({ width: 360, height: 740 })
-  await page.locator('.menu').click()
   await page.locator('.sources').click()
   await expect(directory).toBeVisible()
   await inspect(page, 'sources-mobile')
