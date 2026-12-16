@@ -2,10 +2,13 @@ import { extent } from 'd3'
 import { date, t } from '../i18n.ts'
 import { button, el } from '../ui.ts'
 import type { ChartOptions } from './model.ts'
-import { drawPlot, period, type Annotations } from './plot.ts'
+import { dailyTotalUnavailable, drawPlot, period, type Annotations } from './plot.ts'
 import { supported, type Observation, type Resolution } from './series.ts'
 
 interface ProductionOptions extends ChartOptions {
+  annual?: HTMLElement
+  monthlyBasis?: HTMLElement
+  onYearlyChange?: (yearly: boolean) => void
   annotations?: Annotations
   monthlyOnly?: string
   unavailable?: string
@@ -35,6 +38,8 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
   const hours = Array.from(series.hours.values()).flat()
   const domains = { month: domain(series.months), day: domain(days), hour: domain(hours) }
   parent.replaceChildren(toolbar, description, plot, timeline, notes)
+  if (options.monthlyBasis) parent.append(options.monthlyBasis)
+  if (options.annual) parent.append(options.annual)
 
   /** Offer only periods with finer readings and keep the range input focused. */
   function setupTimeline(mode: Resolution) {
@@ -126,37 +131,56 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     return `${t('chart.time')} (Europe/Ljubljana)`
   }
 
-  function change(mode: Resolution, focus = false) {
-    if (!supported(series, mode)) return
-    state.resolution = mode
+  function change(mode: Resolution | 'year', focus = false) {
+    const yearly = mode === 'year'
+    if (yearly ? !options.annual : !supported(series, mode)) return
+
+    state.yearly = yearly
+    if (!yearly) state.resolution = mode
     tip.hide()
-    const heading = el('h2', '', t(`chart.${mode}Title`))
+    const title = yearly ? t('details.annualOutput', { year: series.year }) : t(`chart.${mode}Title`)
+    const heading = el('h2', '', title)
     const controls = el('div', 'controls')
 
-    const tabs = el('div', 'segmented')
+    const tabs = el('div', 'segmented resolution-tabs')
     tabs.role = 'group'
     tabs.setAttribute('aria-label', t('chart.resolution'))
-    for (const choice of ['month', 'day', 'hour'] as const) {
+    for (const choice of ['year', 'month', 'day', 'hour'] as const) {
       const b = button(t(`resolution.${choice}`), () => change(choice, true))
-      b.disabled = !supported(series, choice)
+      b.disabled = choice === 'year' ? !options.annual : !supported(series, choice)
       b.setAttribute('aria-pressed', String(choice === mode))
+      if (b.disabled) {
+        const status = el('span', 'resolution-status', t('chart.noData'))
+        status.setAttribute('aria-hidden', 'true')
+        b.setAttribute('aria-description', t('chart.noData'))
+        b.append(status)
+      }
       tabs.append(b)
     }
 
     const dates = el('div', 'controls')
-    setupTimeline(mode)
-    if (mode !== 'month') {
-      const previous = mode === 'hour' && supported(series, 'day') ? 'day' : 'month'
-      dates.append(button(t('ui.back'), () => change(previous, true), '', 'back'))
+    if (!yearly) {
+      setupTimeline(mode)
+      if (mode !== 'month') {
+        const previous = mode === 'hour' && supported(series, 'day') ? 'day' : 'month'
+        dates.append(button(t('ui.back'), () => change(previous, true), '', 'back'))
+      }
+      dates.append(selectedPeriod)
+      if (mode !== 'month')
+        dates.append(button(t('chart.year'), () => change('month', true), 'text-button'))
+      controls.append(dates)
+      updateNotes(mode)
+    } else {
+      timeline.hidden = true
     }
-    dates.append(selectedPeriod)
-    if (mode !== 'month')
-      dates.append(button(t('chart.year'), () => change('month', true), 'text-button'))
-    controls.append(dates, tabs)
+    controls.append(tabs)
     toolbar.replaceChildren(heading, controls)
-    description.textContent = instructions(mode)
+    description.textContent = yearly ? '' : instructions(mode)
     description.hidden = !description.textContent
-    updateNotes(mode)
+    plot.hidden = notes.hidden = yearly
+    if (options.monthlyBasis) options.monthlyBasis.hidden = yearly
+    if (options.annual) options.annual.hidden = !yearly
+    options.onYearlyChange?.(yearly)
     if (focus)
       tabs.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({ preventScroll: true })
     draw()
@@ -174,9 +198,13 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     for (const note of notesForPeriod) add(note)
 
     const coverage = mode === 'month' ? series.months : (series.days.get(state.month) ?? [])
-    if (
+    const selectedDay = mode === 'hour' ? coverage.find((d) => d.key === state.date) : undefined
+    const unavailable = dailyTotalUnavailable(selectedDay)
+    if (unavailable) {
+      add(unavailable)
+    } else if (
       options.gapNote &&
-      coverage.some((d) => d.observed !== d.expected && (mode !== 'hour' || d.key === state.date))
+      coverage.some((d) => d.observed !== d.expected && (mode !== 'hour' || d === selectedDay))
     ) {
       add(options.gapNote)
     }
@@ -185,6 +213,7 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
   }
 
   function draw() {
+    if (state.yearly) return
     const mode = state.resolution
     const rows =
       mode === 'month'
@@ -216,6 +245,6 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     })
   }
 
-  change(state.resolution)
+  change(options.annual && (state.yearly || !supported(series, 'month')) ? 'year' : state.resolution)
   return draw
 }

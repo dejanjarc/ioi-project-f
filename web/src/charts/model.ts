@@ -8,6 +8,7 @@ export class ChartState {
   readonly series: Series
   comparison: Comparison
   resolution: Resolution = 'month'
+  yearly = false
   month = ''
   date = ''
 

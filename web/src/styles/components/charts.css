@@ -17,6 +17,20 @@ section.production,
 .production .controls {
   gap: 7px;
 }
+.production .resolution-tabs button {
+  flex-direction: column;
+  gap: 2px;
+}
+.production .resolution-tabs button:disabled {
+  color: var(--muted);
+  opacity: 1;
+}
+.resolution-status {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
 .production .year {
   margin-right: 8px;
   font-variant-numeric: tabular-nums;

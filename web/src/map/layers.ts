@@ -56,12 +56,19 @@ interface Exchange {
 }
 
 /** Keep site measurements separate when reporting boundaries differ. */
-export function annualOutput(data: Pick<Dataset, 'monthsFor'>, plant: Plant, year: number) {
+export function annualOutput(
+  data: Pick<Dataset, 'monthsFor' | 'annualFor'>,
+  plant: Plant,
+  year: number,
+) {
   const months = data.monthsFor(plant.plant_id, year)
   let value = 0
   let partial = false
   for (const month of months) {
-    if (month.value === null) return null
+    if (month.value === null) {
+      const reported = data.annualFor(plant.plant_id, year)?.value
+      return reported == null ? null : { plant, value: reported, partial: false }
+    }
     value += month.value
     if (month.expected !== month.observed) partial = true
   }
@@ -84,13 +91,15 @@ export function productionHeat(data: Dataset, state: State, legend: HTMLElement)
   }
 
   const peak = max(highest.values(), (d) => Math.abs(d.value)) ?? 0
+  const energy = (value: number) =>
+    number(value, { minimumFractionDigits: 1, maximumFractionDigits: 3 })
   const ramp = scaleSequentialSqrt((v) => interpolateYlOrRd(0.18 + 0.7 * v)).domain([0, peak || 1])
   if (state.heat) {
     if (highest.size) {
       const scale = el('div', 'heat-scale')
       const stripe = el('i')
       stripe.style.background = `linear-gradient(90deg, ${ramp(0)}, ${ramp(peak / 2)}, ${ramp(peak)})`
-      scale.append(el('span', '', number(0)), stripe, el('span', '', number(peak)))
+      scale.append(el('span', '', energy(0)), stripe, el('span', '', energy(peak)))
       legend.append(el('strong', '', t('map.heatKey')), scale)
       if (Array.from(highest.values()).some((d) => d.value < 0))
         legend.append(el('span', '', t('map.withdrawals')))
@@ -108,7 +117,7 @@ export function productionHeat(data: Dataset, state: State, legend: HTMLElement)
       const output = highest.get(id)
       if (!output) return t('map.noAnnual')
       const { plant, value, partial } = output
-      return `${plant.label} (${state.year}): ${number(value)} GWh${partial ? `, ${t('chart.partial')}` : ''}`
+      return `${plant.label} (${state.year}): ${energy(value)} GWh${partial ? `, ${t('chart.partial')}` : ''}`
     },
   }
 }

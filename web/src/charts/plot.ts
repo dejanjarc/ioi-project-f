@@ -22,6 +22,13 @@ export function period(key: string, mode: Resolution) {
   return `${date(key, { hour: '2-digit', minute: '2-digit' })} UTC${key.slice(-6)}`
 }
 
+export function dailyTotalUnavailable(row?: Observation) {
+  if (!row || row.value !== null) return
+  const { observed, expected } = row
+  if (observed === null || expected === null || observed >= expected) return
+  return t('chart.dailyTotalUnavailable', { observed, expected })
+}
+
 /** Draw just the visible period. The caller owns the scale bounds and drill-down behavior. */
 export function drawPlot(plot: HTMLElement, options: PlotOptions) {
   const { rows, mode, domain, color, tip, annotations, canDrill, onDrill } = options
@@ -120,11 +127,10 @@ export function drawPlot(plot: HTMLElement, options: PlotOptions) {
     .attr('transform', (d) => `translate(${center(d.key)},0)`)
 
   function details(d: Observation) {
-    const lines = [
-      period(d.key, mode),
-      d.value === null ? t('chart.missing') : `${number(d.value)} ${unit}`,
-    ]
-    if (d.observed !== d.expected) {
+    const unavailable = mode === 'day' ? dailyTotalUnavailable(d) : undefined
+    const value = d.value === null ? unavailable ?? t('chart.missing') : `${number(d.value)} ${unit}`
+    const lines = [period(d.key, mode), value]
+    if (!unavailable && d.observed !== d.expected) {
       lines.push(
         t('chart.partial'),
         t('chart.coverage', { observed: d.observed ?? '', expected: d.expected ?? '' }),

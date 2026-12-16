@@ -4,7 +4,7 @@ import type { Plant } from './data.ts'
 import { date, t } from './i18n.ts'
 import { el, icon } from './ui.ts'
 
-type Site = Pick<Plant, 'plant_id' | 'label' | 'location_source'>
+type Site = Pick<Plant, 'plant_id' | 'label' | 'location_source' | 'profile_source'>
 
 interface PlantReferences {
   report?: string
@@ -127,6 +127,7 @@ function groupedLinks(year: number, plants: Site[]) {
     const { notice } = referencesFor(plant, year)
     if (notice) group('operators').addLink(t('ui.references.notice', { plant: plant.label }), notice)
     if (plant.location_source) group('locations').addLink(plant.label, plant.location_source)
+    if (plant.profile_source) group('history').addLink(plant.label, plant.profile_source)
   }
   return groups
 }
@@ -194,6 +195,7 @@ export function plantLinks(year: number, plant: Plant, providers: Set<string>) {
   for (const note of group.notes) section.append(el('p', '', t(note)))
   list.append(...group.links.values())
   if (plant.location_source) list.append(link(t('ui.location'), plant.location_source))
+  if (plant.profile_source) list.append(link(t('details.profileSource'), plant.profile_source))
   if (report.notice) list.append(link(t('details.notice'), report.notice))
   section.append(list)
   return section

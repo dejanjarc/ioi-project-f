@@ -1,1 +1,873 @@
-{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"plant_id":"nek","name":"Nuklearna elektrarna Krško","label":"NEK","source_type":"nuclear","fuel_or_resource":"Uranium","construction_start":1975,"milestone_year":1983,"milestone":"Commercial operation","municipality_id":"054","municipality":"Krško","finest_resolution":"hour","context":"Full plant output includes Croatia’s share. Compare September and October with November after the refuelling outage.","location_source":"https://sl.wikipedia.org/wiki/Nuklearna_elektrarna_Krško","capacity_mw":"700","capacity_basis":"net","profile_source":"https://agen-rs.si/documents/54870/68629/Report%2Bon%2Bthe%2Benergy%2Bsituation%2Bin%2BSlovenia%2B2025/43cae97c-e179-411e-86ed-7fc1f1964ebb"},"geometry":{"type":"Point","coordinates":[15.51556,45.93833]}},{"type":"Feature","properties":{"plant_id":"tes","name":"Termoelektrarna Šoštanj","label":"TEŠ","source_type":"thermal","fuel_or_resource":"Lignite and natural gas","construction_start":1947,"milestone_year":1956,"milestone":"First units","municipality_id":"126","municipality":"Šoštanj","finest_resolution":"month","context":"The site supplies district heat. Compare the heating season with the lower summer output in 2025.","location_source":"https://sl.wikipedia.org/wiki/Termoelektrarna_Šoštanj","capacity_mw":"1029","capacity_basis":"installed","profile_source":"https://www.te-sostanj.si/podjetje/o-podjetju/"},"geometry":{"type":"Point","coordinates":[15.051431,46.374044]}},{"type":"Feature","properties":{"plant_id":"avce","name":"Črpalna hidroelektrarna Avče","label":"ČHE Avče","source_type":"pumped_storage","fuel_or_resource":"Stored water above the Soča","construction_start":2005,"milestone_year":2010,"milestone":"Commercial operation","municipality_id":"044","municipality":"Kanal","finest_resolution":"hour","context":"Electricity pumps water uphill for later generation. The chart shows generation only. Zero output does not tell us whether the plant was pumping.","location_source":"https://mapcarta.com/W689751423","capacity_mw":"185","capacity_basis":"installed","profile_source":"https://seng.si/sl/nase-elektrarne/crpalna-hidroelektrarna/"},"geometry":{"type":"Point","coordinates":[13.67073,46.10258]}},{"type":"Feature","properties":{"plant_id":"te_tol","name":"Termoelektrarna Toplarna Ljubljana","label":"TE-TOL","source_type":"thermal","fuel_or_resource":"Natural gas, coal and wood biomass","construction_start":1963,"milestone_year":1966,"milestone":"First unit","municipality_id":"061","municipality":"Ljubljana","finest_resolution":"month","context":"This plant produces electricity and district heat together. Compare electricity supplied in August and December. Heat is excluded.","location_source":"https://sl.wikipedia.org/wiki/Termoelektrarna_Toplarna_Ljubljana","capacity_mw":"","capacity_basis":"","profile_source":"https://www.energetika.si/o-druzbi/kaj-delamo/proizvodnja-energije/pomembnejsi-mejniki-v-proizvodnji"},"geometry":{"type":"Point","coordinates":[14.54556,46.0575]}},{"type":"Feature","properties":{"plant_id":"teb","name":"Termoelektrarna Brestanica","label":"TEB","source_type":"thermal","fuel_or_resource":"Natural gas and diesel","construction_start":1939,"milestone_year":1943,"milestone":"First unit at site","municipality_id":"054","municipality":"Krško","finest_resolution":"month","context":"Gas turbines can provide reserve power. March shows a small net withdrawal from the grid.","location_source":"https://sl.wikipedia.org/wiki/Termoelektrarna_Brestanica","capacity_mw":"406","capacity_basis":"installed","profile_source":"https://teb.si/si/o-druzbi"},"geometry":{"type":"Point","coordinates":[15.47778,45.99722]}},{"type":"Feature","properties":{"plant_id":"vrhovo","name":"Hidroelektrarna Vrhovo","label":"HE Vrhovo","source_type":"hydro","fuel_or_resource":"Water, Sava","construction_start":1989,"milestone_year":1993,"milestone":"Operation","municipality_id":"099","municipality":"Radeče","finest_resolution":"month","context":"Compare March and August at the first plant in the lower Sava chain. Monthly output varies with flow and operation.","location_source":"https://www.dsz.si/index.php/sl/aed/585-aed-hidroelektrarna-vrhovo","capacity_mw":"34","capacity_basis":"net","profile_source":"https://sel.si/proizvodni-objekti/"},"geometry":{"type":"Point","coordinates":[15.223487,46.043703]}},{"type":"Feature","properties":{"plant_id":"medvode","name":"Hidroelektrarna Medvode","label":"HE Medvode","source_type":"hydro","fuel_or_resource":"Water, Sava","construction_start":1947,"milestone_year":1953,"milestone":"Dam and plant built","municipality_id":"071","municipality":"Medvode","finest_resolution":"month","context":"The dam created Lake Zbilje. Compare the summer decline with the upstream plant at Mavčiče.","location_source":"https://sl.wikipedia.org/wiki/Hidroelektrarna_Medvode","capacity_mw":"25","capacity_basis":"net","profile_source":"https://sel.si/proizvodni-objekti/"},"geometry":{"type":"Point","coordinates":[14.4143736,46.1459606]}},{"type":"Feature","properties":{"plant_id":"mavcice","name":"Hidroelektrarna Mavčiče","label":"HE Mavčiče","source_type":"hydro","fuel_or_resource":"Water, Sava","construction_start":1981,"milestone_year":1986,"milestone":"First operation","municipality_id":"052","municipality":"Kranj","finest_resolution":"month","context":"Water continues downstream to Medvode. Look for months when the two plants rise or fall together.","location_source":"https://sl.wikipedia.org/wiki/Hidroelektrarna_Mavčiče","capacity_mw":"38","capacity_basis":"net","profile_source":"https://sel.si/proizvodni-objekti/"},"geometry":{"type":"Point","coordinates":[14.408565,46.183933]}},{"type":"Feature","properties":{"plant_id":"moste","name":"Hidroelektrarna Moste","label":"HE Moste","source_type":"hydro","fuel_or_resource":"Water, Sava Dolinka","construction_start":1946,"milestone_year":1952,"milestone":"First units","municipality_id":"192","municipality":"Žirovnica","finest_resolution":"month","context":"Reservoir storage allows generation to shift in time. Compare the monthly pattern with Vrhovo farther downstream.","location_source":"https://sl.wikipedia.org/wiki/Hidroelektrarna_Moste","capacity_mw":"21","capacity_basis":"net","profile_source":"https://www.sel.si/proizvodni-objekti/"},"geometry":{"type":"Point","coordinates":[14.126561,46.410879]}},{"type":"Feature","properties":{"plant_id":"bostanj","name":"Hidroelektrarna Boštanj","label":"HE Boštanj","source_type":"hydro","fuel_or_resource":"Water, Sava","construction_start":null,"milestone_year":2006,"milestone":"First operation","municipality_id":"110","municipality":"Sevnica","finest_resolution":"year","context":"The plant uses river flow and a reservoir on the lower Sava.","location_source":"https://www.openstreetmap.org/way/965129575","capacity_mw":"32.5","capacity_basis":"installed","profile_source":"https://he-ss.si/projekti/hidroelektrarne/he-bostanj/"},"geometry":{"type":"Point","coordinates":[15.281197,46.01712]}},{"type":"Feature","properties":{"plant_id":"arto_blanca","name":"Hidroelektrarna Arto–Blanca","label":"HE Arto–Blanca","source_type":"hydro","fuel_or_resource":"Water, Sava","construction_start":null,"milestone_year":2009,"milestone":"First operation","municipality_id":"110","municipality":"Sevnica","finest_resolution":"year","context":"The plant is downstream of Boštanj on the lower Sava.","location_source":"https://www.openstreetmap.org/way/325991561","capacity_mw":"39.12","capacity_basis":"installed","profile_source":"https://he-ss.si/projekti/hidroelektrarne/he-arto-blanca/"},"geometry":{"type":"Point","coordinates":[15.38142,45.989924]}},{"type":"Feature","properties":{"plant_id":"he_krsko","name":"Hidroelektrarna Krško","label":"HE Krško","source_type":"hydro","fuel_or_resource":"Water, Sava","construction_start":null,"milestone_year":2013,"milestone":"First operation","municipality_id":"054","municipality":"Krško","finest_resolution":"year","context":"This hydro plant is a separate site from the Krško nuclear power plant.","location_source":"https://www.openstreetmap.org/way/651093189","capacity_mw":"39.12","capacity_basis":"installed","profile_source":"https://he-ss.si/projekti/hidroelektrarne/he-krsko/"},"geometry":{"type":"Point","coordinates":[15.481543,45.974846]}},{"type":"Feature","properties":{"plant_id":"he_brezice","name":"Hidroelektrarna Brežice","label":"HE Brežice","source_type":"hydro","fuel_or_resource":"Water, Sava","construction_start":null,"milestone_year":2017,"milestone":"First operation","municipality_id":"009","municipality":"Brežice","finest_resolution":"year","context":"The reported hydro output excludes the solar installation connected to the same switchyard.","location_source":"https://www.openstreetmap.org/way/651103001","capacity_mw":"47.4","capacity_basis":"installed","profile_source":"https://he-ss.si/projekti/hidroelektrarne/he-brezice/"},"geometry":{"type":"Point","coordinates":[15.588237,45.899094]}},{"type":"Feature","properties":{"plant_id":"se_siska","name":"Sončna elektrarna Šiška","label":"SE Šiška","source_type":"solar","fuel_or_resource":"Sunlight","construction_start":null,"milestone_year":2009,"milestone":"Installation completed","municipality_id":"061","municipality":"Ljubljana","finest_resolution":"year","context":"The panels are on the roof at Verovškova ulica 62.","location_source":"https://www.openstreetmap.org/way/319846581","capacity_mw":"0.07728","capacity_basis":"peak","profile_source":"https://www.ljubljana.si/sl/vizija-ljubljane/projekti-mol/vsi-projekti/energetika-ljubljana"},"geometry":{"type":"Point","coordinates":[14.501322,46.076188]}},{"type":"Feature","properties":{"plant_id":"spte_siska","name":"Soproizvodnja toplote in električne energije Šiška","label":"SPTE Šiška","source_type":"thermal","fuel_or_resource":"Natural gas","construction_start":null,"milestone_year":2023,"milestone":"Regular operation of the new turbine","municipality_id":"061","municipality":"Ljubljana","finest_resolution":"year","context":"The gas turbine supplies electricity and heat. The figure excludes heat and rooftop solar generation.","location_source":"https://www.openstreetmap.org/relation/15822842","capacity_mw":"","capacity_basis":"","profile_source":"https://www.energetika.si/sites/www.jhl.si/files/dokumenti/energetika_ljubljana_lp_2023.pdf"},"geometry":{"type":"Point","coordinates":[14.501069,46.076199]}},{"type":"Feature","properties":{"plant_id":"dravograd","name":"Hidroelektrarna Dravograd","label":"HE Dravograd","source_type":"hydro","fuel_or_resource":"Water, Drava","construction_start":null,"milestone_year":1943,"milestone":"First operation","municipality_id":"025","municipality":"Dravograd","finest_resolution":"","context":"First plant in the Slovenian Drava chain.","location_source":"https://www.openstreetmap.org/way/279132104","capacity_mw":"26.2","capacity_basis":"net","profile_source":"https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090409143306"},"geometry":{"type":"Point","coordinates":[15.01861,46.586598]}},{"type":"Feature","properties":{"plant_id":"vuzenica","name":"Hidroelektrarna Vuzenica","label":"HE Vuzenica","source_type":"hydro","fuel_or_resource":"Water, Drava","construction_start":null,"milestone_year":1953,"milestone":"First operation","municipality_id":"141","municipality":"Vuzenica","finest_resolution":"","context":"Second plant in the Slovenian Drava chain.","location_source":"https://www.openstreetmap.org/way/917990759","capacity_mw":"55.6","capacity_basis":"net","profile_source":"https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090410121219"},"geometry":{"type":"Point","coordinates":[15.15231,46.593301]}},{"type":"Feature","properties":{"plant_id":"vuhred","name":"Hidroelektrarna Vuhred","label":"HE Vuhred","source_type":"hydro","fuel_or_resource":"Water, Drava","construction_start":null,"milestone_year":1956,"milestone":"First operation","municipality_id":"101","municipality":"Radlje ob Dravi","finest_resolution":"","context":"Run-of-river plant in the Drava riverbed.","location_source":"https://www.openstreetmap.org/way/422536532","capacity_mw":"72.3","capacity_basis":"net","profile_source":"https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090409033163"},"geometry":{"type":"Point","coordinates":[15.275795,46.587269]}},{"type":"Feature","properties":{"plant_id":"ozbalt","name":"Hidroelektrarna Ožbalt","label":"HE Ožbalt","source_type":"hydro","fuel_or_resource":"Water, Drava","construction_start":null,"milestone_year":1960,"milestone":"First operation","municipality_id":"093","municipality":"Podvelka","finest_resolution":"","context":"Run-of-river plant downstream of Vuhred.","location_source":"https://www.openstreetmap.org/way/422536531","capacity_mw":"73.2","capacity_basis":"net","profile_source":"https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090508562836"},"geometry":{"type":"Point","coordinates":[15.405457,46.577012]}},{"type":"Feature","properties":{"plant_id":"fala","name":"Hidroelektrarna Fala","label":"HE Fala","source_type":"hydro","fuel_or_resource":"Water, Drava","construction_start":null,"milestone_year":1918,"milestone":"First operation","municipality_id":"178","municipality":"Selnica ob Dravi","finest_resolution":"","context":"The first large plant built on the Drava. The original machinery is now part of a museum.","location_source":"https://www.openstreetmap.org/way/274580340","capacity_mw":"58","capacity_basis":"net","profile_source":"https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090508594266"},"geometry":{"type":"Point","coordinates":[15.456211,46.558512]}},{"type":"Feature","properties":{"plant_id":"mariborski_otok","name":"Hidroelektrarna Mariborski otok","label":"HE Mariborski otok","source_type":"hydro","fuel_or_resource":"Water, Drava","construction_start":null,"milestone_year":1948,"milestone":"First operation","municipality_id":"070","municipality":"Maribor","finest_resolution":"","context":"Run-of-river plant west of central Maribor.","location_source":"https://www.openstreetmap.org/way/171247395","capacity_mw":"60","capacity_basis":"net","profile_source":"https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090508592311"},"geometry":{"type":"Point","coordinates":[15.603552,46.568639]}},{"type":"Feature","properties":{"plant_id":"zlatolicje","name":"Hidroelektrarna Zlatoličje","label":"HE Zlatoličje","source_type":"hydro","fuel_or_resource":"Water, Drava","construction_start":null,"milestone_year":1969,"milestone":"First operation","municipality_id":"115","municipality":"Starše","finest_resolution":"","context":"A canal diverts water from the Drava to the powerhouse.","location_source":"https://www.openstreetmap.org/way/170978399","capacity_mw":"126","capacity_basis":"net","profile_source":"https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090508585647"},"geometry":{"type":"Point","coordinates":[15.786633,46.448073]}},{"type":"Feature","properties":{"plant_id":"formin","name":"Hidroelektrarna Formin","label":"HE Formin","source_type":"hydro","fuel_or_resource":"Water, Drava","construction_start":null,"milestone_year":1978,"milestone":"First operation","municipality_id":"028","municipality":"Gorišnica","finest_resolution":"","context":"Canal-fed plant at the downstream end of the Slovenian Drava chain.","location_source":"https://www.openstreetmap.org/way/171223453","capacity_mw":"116","capacity_basis":"net","profile_source":"https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090508583024"},"geometry":{"type":"Point","coordinates":[16.033629,46.402698]}},{"type":"Feature","properties":{"plant_id":"doblar","name":"Hidroelektrarna Doblar","label":"HE Doblar","source_type":"hydro","fuel_or_resource":"Water, Soča","construction_start":null,"milestone_year":1939,"milestone":"First operation","municipality_id":"044","municipality":"Kanal","finest_resolution":"","context":"The marker represents Doblar I and Doblar II. Their reported net capacities are 30 MW and 40 MW.","location_source":"https://www.openstreetmap.org/way/1171270599","capacity_mw":"70","capacity_basis":"net","profile_source":"https://www.seng.si/file/10484466316211873_seng-lp-web.pdf"},"geometry":{"type":"Point","coordinates":[13.688802,46.114741]}},{"type":"Feature","properties":{"plant_id":"plave","name":"Hidroelektrarna Plave","label":"HE Plave","source_type":"hydro","fuel_or_resource":"Water, Soča","construction_start":null,"milestone_year":1940,"milestone":"First operation","municipality_id":"044","municipality":"Kanal","finest_resolution":"","context":"The marker represents Plave I and Plave II. Their reported net capacities are 15 MW and 20 MW.","location_source":"https://www.openstreetmap.org/way/1277784708","capacity_mw":"35","capacity_basis":"net","profile_source":"https://www.seng.si/file/10484466316211873_seng-lp-web.pdf"},"geometry":{"type":"Point","coordinates":[13.595493,46.050888]}},{"type":"Feature","properties":{"plant_id":"solkan","name":"Hidroelektrarna Solkan","label":"HE Solkan","source_type":"hydro","fuel_or_resource":"Water, Soča","construction_start":null,"milestone_year":1984,"milestone":"First operation","municipality_id":"084","municipality":"Nova Gorica","finest_resolution":"","context":"Run-of-river plant in the lower Soča valley.","location_source":"https://www.openstreetmap.org/way/427961750","capacity_mw":"33","capacity_basis":"net","profile_source":"https://www.seng.si/file/10484466316211873_seng-lp-web.pdf"},"geometry":{"type":"Point","coordinates":[13.654795,45.984358]}},{"type":"Feature","properties":{"plant_id":"dolenja_vas","name":"Vetrna elektrarna Dolenja vas","label":"VE Dolenja vas","source_type":"wind","fuel_or_resource":"Wind","construction_start":null,"milestone_year":2013,"milestone":"First operation","municipality_id":"019","municipality":"Divača","finest_resolution":"","context":"One wind turbine on Griško polje near Dolenja vas.","location_source":"https://www.openstreetmap.org/node/1933393812","capacity_mw":"2.3","capacity_basis":"installed","profile_source":"https://www.thewindpower.net/windfarm_en_20704_dolenja-vas.php"},"geometry":{"type":"Point","coordinates":[13.99478,45.73218]}},{"type":"Feature","properties":{"plant_id":"razdrto","name":"Vetrna elektrarna Razdrto","label":"VE Razdrto","source_type":"wind","fuel_or_resource":"Wind","construction_start":null,"milestone_year":null,"milestone":"Operation","municipality_id":"094","municipality":"Postojna","finest_resolution":"","context":"The marker is at the larger of the two turbines.","location_source":"https://www.thewindpower.net/windfarm_en_22348_razdrto.php","capacity_mw":"1.15","capacity_basis":"installed","profile_source":"https://www.thewindpower.net/windfarm_en_41272_razdrto.php"},"geometry":{"type":"Point","coordinates":[14.06333,45.76058]}},{"type":"Feature","properties":{"plant_id":"prapretno","name":"Sončna elektrarna Prapretno","label":"SE Prapretno","source_type":"solar","fuel_or_resource":"Sunlight","construction_start":null,"milestone_year":2022,"milestone":"First operation","municipality_id":"034","municipality":"Hrastnik","finest_resolution":"","context":"The capacity is for phase 1 operating in 2025.","location_source":"https://www.openstreetmap.org/way/1050419054","capacity_mw":"3.036","capacity_basis":"peak","profile_source":"https://www.hse.si/en/hse-projects/solar-power-plant"},"geometry":{"type":"Point","coordinates":[15.067984,46.134541]}},{"type":"Feature","properties":{"plant_id":"kanalski_vrh","name":"Sončna elektrarna Kanalski Vrh 1","label":"SE Kanalski Vrh","source_type":"solar","fuel_or_resource":"Sunlight","construction_start":null,"milestone_year":2025,"milestone":"First operation","municipality_id":"044","municipality":"Kanal","finest_resolution":"","context":"The first phase stands beside the upper reservoir of ČHE Avče.","location_source":"https://www.gem.wiki/Kanalski_Vrh_solar_farm","capacity_mw":"2.9","capacity_basis":"peak","profile_source":"https://www.nas-stik.si/novice/podrobnosti-novice/najvecje-soncne-elektrarne-v-sloveniji"},"geometry":{"type":"Point","coordinates":[13.6679,46.0822]}},{"type":"Feature","properties":{"plant_id":"se_zlatolicje","name":"Sončna elektrarna Zlatoličje – segment 5","label":"SE Zlatoličje 5","source_type":"solar","fuel_or_resource":"Sunlight","construction_start":null,"milestone_year":2022,"milestone":"First operation","municipality_id":"159","municipality":"Hajdina","finest_resolution":"","context":"This site is the operating fifth segment beside the Zlatoličje canal.","location_source":"https://www.openstreetmap.org/way/1169422547","capacity_mw":"2.5","capacity_basis":"peak","profile_source":"https://www.hse.si/en/dravske-elektrarne-maribor-begins-construction-of-a-new-solar-power-plant-en-translation"},"geometry":{"type":"Point","coordinates":[15.800919,46.447716]}}]}
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "nek",
+        "name": "Nuklearna elektrarna Krško",
+        "label": "NEK",
+        "source_type": "nuclear",
+        "fuel_or_resource": "Uranium",
+        "construction_start": 1975,
+        "milestone_year": 1983,
+        "milestone": "Commercial operation",
+        "municipality_id": "054",
+        "municipality": "Krško",
+        "finest_resolution": "hour",
+        "context": "Full plant output includes Croatia’s share. Compare September and October with November after the refuelling outage.",
+        "location_source": "https://sl.wikipedia.org/wiki/Nuklearna_elektrarna_Krško",
+        "capacity_mw": 700.0,
+        "capacity_basis": "net",
+        "profile_source": "https://agen-rs.si/documents/54870/68629/Report%2Bon%2Bthe%2Benergy%2Bsituation%2Bin%2BSlovenia%2B2025/43cae97c-e179-411e-86ed-7fc1f1964ebb"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.51556,
+          45.93833
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "tes",
+        "name": "Termoelektrarna Šoštanj",
+        "label": "TEŠ",
+        "source_type": "thermal",
+        "fuel_or_resource": "Lignite and natural gas",
+        "construction_start": 1947,
+        "milestone_year": 1956,
+        "milestone": "First units",
+        "municipality_id": "126",
+        "municipality": "Šoštanj",
+        "finest_resolution": "month",
+        "context": "The site supplies district heat. Compare the heating season with the lower summer output in 2025.",
+        "location_source": "https://sl.wikipedia.org/wiki/Termoelektrarna_Šoštanj",
+        "capacity_mw": 1029.0,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.te-sostanj.si/podjetje/o-podjetju/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.051431,
+          46.374044
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "avce",
+        "name": "Črpalna hidroelektrarna Avče",
+        "label": "ČHE Avče",
+        "source_type": "pumped_storage",
+        "fuel_or_resource": "Stored water above the Soča",
+        "construction_start": 2005,
+        "milestone_year": 2010,
+        "milestone": "Commercial operation",
+        "municipality_id": "044",
+        "municipality": "Kanal",
+        "finest_resolution": "hour",
+        "context": "Electricity pumps water uphill for later generation. The chart shows generation only. Zero output does not tell us whether the plant was pumping.",
+        "location_source": "https://mapcarta.com/W689751423",
+        "capacity_mw": 185.0,
+        "capacity_basis": "installed",
+        "profile_source": "https://seng.si/sl/nase-elektrarne/crpalna-hidroelektrarna/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.67073,
+          46.10258
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "te_tol",
+        "name": "Termoelektrarna Toplarna Ljubljana",
+        "label": "TE-TOL",
+        "source_type": "thermal",
+        "fuel_or_resource": "Natural gas, coal and wood biomass",
+        "construction_start": 1963,
+        "milestone_year": 1966,
+        "milestone": "First unit",
+        "municipality_id": "061",
+        "municipality": "Ljubljana",
+        "finest_resolution": "month",
+        "context": "This plant produces electricity and district heat together. Compare electricity supplied in August and December. Heat is excluded.",
+        "location_source": "https://sl.wikipedia.org/wiki/Termoelektrarna_Toplarna_Ljubljana",
+        "capacity_mw": null,
+        "capacity_basis": "",
+        "profile_source": "https://www.energetika.si/o-druzbi/kaj-delamo/proizvodnja-energije/pomembnejsi-mejniki-v-proizvodnji"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.54556,
+          46.0575
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "teb",
+        "name": "Termoelektrarna Brestanica",
+        "label": "TEB",
+        "source_type": "thermal",
+        "fuel_or_resource": "Natural gas and diesel",
+        "construction_start": 1939,
+        "milestone_year": 1943,
+        "milestone": "First unit at site",
+        "municipality_id": "054",
+        "municipality": "Krško",
+        "finest_resolution": "month",
+        "context": "Gas turbines can provide reserve power. March shows a small net withdrawal from the grid.",
+        "location_source": "https://sl.wikipedia.org/wiki/Termoelektrarna_Brestanica",
+        "capacity_mw": 406.0,
+        "capacity_basis": "installed",
+        "profile_source": "https://teb.si/si/o-druzbi"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.47778,
+          45.99722
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "vrhovo",
+        "name": "Hidroelektrarna Vrhovo",
+        "label": "HE Vrhovo",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Sava",
+        "construction_start": 1989,
+        "milestone_year": 1993,
+        "milestone": "Operation",
+        "municipality_id": "099",
+        "municipality": "Radeče",
+        "finest_resolution": "month",
+        "context": "Compare March and August at the first plant in the lower Sava chain. Monthly output varies with flow and operation.",
+        "location_source": "https://www.dsz.si/index.php/sl/aed/585-aed-hidroelektrarna-vrhovo",
+        "capacity_mw": 34.0,
+        "capacity_basis": "net",
+        "profile_source": "https://sel.si/proizvodni-objekti/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.223487,
+          46.043703
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "medvode",
+        "name": "Hidroelektrarna Medvode",
+        "label": "HE Medvode",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Sava",
+        "construction_start": 1947,
+        "milestone_year": 1953,
+        "milestone": "Dam and plant built",
+        "municipality_id": "071",
+        "municipality": "Medvode",
+        "finest_resolution": "month",
+        "context": "The dam created Lake Zbilje. Compare the summer decline with the upstream plant at Mavčiče.",
+        "location_source": "https://sl.wikipedia.org/wiki/Hidroelektrarna_Medvode",
+        "capacity_mw": 25.0,
+        "capacity_basis": "net",
+        "profile_source": "https://sel.si/proizvodni-objekti/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.4143736,
+          46.1459606
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "mavcice",
+        "name": "Hidroelektrarna Mavčiče",
+        "label": "HE Mavčiče",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Sava",
+        "construction_start": 1981,
+        "milestone_year": 1986,
+        "milestone": "First operation",
+        "municipality_id": "052",
+        "municipality": "Kranj",
+        "finest_resolution": "month",
+        "context": "Water continues downstream to Medvode. Look for months when the two plants rise or fall together.",
+        "location_source": "https://sl.wikipedia.org/wiki/Hidroelektrarna_Mavčiče",
+        "capacity_mw": 38.0,
+        "capacity_basis": "net",
+        "profile_source": "https://sel.si/proizvodni-objekti/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.408565,
+          46.183933
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "moste",
+        "name": "Hidroelektrarna Moste",
+        "label": "HE Moste",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Sava Dolinka",
+        "construction_start": 1946,
+        "milestone_year": 1952,
+        "milestone": "First units",
+        "municipality_id": "192",
+        "municipality": "Žirovnica",
+        "finest_resolution": "month",
+        "context": "Reservoir storage allows generation to shift in time. Compare the monthly pattern with Vrhovo farther downstream.",
+        "location_source": "https://sl.wikipedia.org/wiki/Hidroelektrarna_Moste",
+        "capacity_mw": 21.0,
+        "capacity_basis": "net",
+        "profile_source": "https://www.sel.si/proizvodni-objekti/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.126561,
+          46.410879
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "bostanj",
+        "name": "Hidroelektrarna Boštanj",
+        "label": "HE Boštanj",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Sava",
+        "construction_start": null,
+        "milestone_year": 2006,
+        "milestone": "First operation",
+        "municipality_id": "110",
+        "municipality": "Sevnica",
+        "finest_resolution": "year",
+        "context": "The plant uses river flow and a reservoir on the lower Sava.",
+        "location_source": "https://www.openstreetmap.org/way/965129575",
+        "capacity_mw": 32.5,
+        "capacity_basis": "installed",
+        "profile_source": "https://he-ss.si/projekti/hidroelektrarne/he-bostanj/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.281197,
+          46.01712
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "arto_blanca",
+        "name": "Hidroelektrarna Arto–Blanca",
+        "label": "HE Arto–Blanca",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Sava",
+        "construction_start": null,
+        "milestone_year": 2009,
+        "milestone": "First operation",
+        "municipality_id": "110",
+        "municipality": "Sevnica",
+        "finest_resolution": "year",
+        "context": "The plant is downstream of Boštanj on the lower Sava.",
+        "location_source": "https://www.openstreetmap.org/way/325991561",
+        "capacity_mw": 39.12,
+        "capacity_basis": "installed",
+        "profile_source": "https://he-ss.si/projekti/hidroelektrarne/he-arto-blanca/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.38142,
+          45.989924
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "he_krsko",
+        "name": "Hidroelektrarna Krško",
+        "label": "HE Krško",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Sava",
+        "construction_start": null,
+        "milestone_year": 2013,
+        "milestone": "First operation",
+        "municipality_id": "054",
+        "municipality": "Krško",
+        "finest_resolution": "year",
+        "context": "This hydro plant is a separate site from the Krško nuclear power plant.",
+        "location_source": "https://www.openstreetmap.org/way/651093189",
+        "capacity_mw": 39.12,
+        "capacity_basis": "installed",
+        "profile_source": "https://he-ss.si/projekti/hidroelektrarne/he-krsko/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.481543,
+          45.974846
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "he_brezice",
+        "name": "Hidroelektrarna Brežice",
+        "label": "HE Brežice",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Sava",
+        "construction_start": null,
+        "milestone_year": 2017,
+        "milestone": "First operation",
+        "municipality_id": "009",
+        "municipality": "Brežice",
+        "finest_resolution": "year",
+        "context": "The reported hydro output excludes the solar installation connected to the same switchyard.",
+        "location_source": "https://www.openstreetmap.org/way/651103001",
+        "capacity_mw": 47.4,
+        "capacity_basis": "installed",
+        "profile_source": "https://he-ss.si/projekti/hidroelektrarne/he-brezice/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.588237,
+          45.899094
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "se_siska",
+        "name": "Sončna elektrarna Šiška",
+        "label": "SE Šiška",
+        "source_type": "solar",
+        "fuel_or_resource": "Sunlight",
+        "construction_start": null,
+        "milestone_year": 2009,
+        "milestone": "Installation completed",
+        "municipality_id": "061",
+        "municipality": "Ljubljana",
+        "finest_resolution": "year",
+        "context": "The panels are on the roof at Verovškova ulica 62.",
+        "location_source": "https://www.openstreetmap.org/way/319846581",
+        "capacity_mw": 0.07728,
+        "capacity_basis": "peak",
+        "profile_source": "https://www.ljubljana.si/sl/vizija-ljubljane/projekti-mol/vsi-projekti/energetika-ljubljana"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.501322,
+          46.076188
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "spte_siska",
+        "name": "Soproizvodnja toplote in električne energije Šiška",
+        "label": "SPTE Šiška",
+        "source_type": "thermal",
+        "fuel_or_resource": "Natural gas",
+        "construction_start": null,
+        "milestone_year": 2023,
+        "milestone": "Regular operation of the new turbine",
+        "municipality_id": "061",
+        "municipality": "Ljubljana",
+        "finest_resolution": "year",
+        "context": "The gas turbine supplies electricity and heat. The figure excludes heat and rooftop solar generation.",
+        "location_source": "https://www.openstreetmap.org/relation/15822842",
+        "capacity_mw": null,
+        "capacity_basis": "",
+        "profile_source": "https://www.energetika.si/sites/www.jhl.si/files/dokumenti/energetika_ljubljana_lp_2023.pdf"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.501069,
+          46.076199
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "dravograd",
+        "name": "Hidroelektrarna Dravograd",
+        "label": "HE Dravograd",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Drava",
+        "construction_start": null,
+        "milestone_year": 1943,
+        "milestone": "First operation",
+        "municipality_id": "025",
+        "municipality": "Dravograd",
+        "finest_resolution": "",
+        "context": "First plant in the Slovenian Drava chain.",
+        "location_source": "https://www.openstreetmap.org/way/279132104",
+        "capacity_mw": 26.2,
+        "capacity_basis": "net",
+        "profile_source": "https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090409143306"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.01861,
+          46.586598
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "vuzenica",
+        "name": "Hidroelektrarna Vuzenica",
+        "label": "HE Vuzenica",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Drava",
+        "construction_start": null,
+        "milestone_year": 1953,
+        "milestone": "First operation",
+        "municipality_id": "141",
+        "municipality": "Vuzenica",
+        "finest_resolution": "",
+        "context": "Second plant in the Slovenian Drava chain.",
+        "location_source": "https://www.openstreetmap.org/way/917990759",
+        "capacity_mw": 55.6,
+        "capacity_basis": "net",
+        "profile_source": "https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090410121219"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.15231,
+          46.593301
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "vuhred",
+        "name": "Hidroelektrarna Vuhred",
+        "label": "HE Vuhred",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Drava",
+        "construction_start": null,
+        "milestone_year": 1956,
+        "milestone": "First operation",
+        "municipality_id": "101",
+        "municipality": "Radlje ob Dravi",
+        "finest_resolution": "",
+        "context": "Run-of-river plant in the Drava riverbed.",
+        "location_source": "https://www.openstreetmap.org/way/422536532",
+        "capacity_mw": 72.3,
+        "capacity_basis": "net",
+        "profile_source": "https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090409033163"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.275795,
+          46.587269
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "ozbalt",
+        "name": "Hidroelektrarna Ožbalt",
+        "label": "HE Ožbalt",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Drava",
+        "construction_start": null,
+        "milestone_year": 1960,
+        "milestone": "First operation",
+        "municipality_id": "093",
+        "municipality": "Podvelka",
+        "finest_resolution": "",
+        "context": "Run-of-river plant downstream of Vuhred.",
+        "location_source": "https://www.openstreetmap.org/way/422536531",
+        "capacity_mw": 73.2,
+        "capacity_basis": "net",
+        "profile_source": "https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090508562836"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.405457,
+          46.577012
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "fala",
+        "name": "Hidroelektrarna Fala",
+        "label": "HE Fala",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Drava",
+        "construction_start": null,
+        "milestone_year": 1918,
+        "milestone": "First operation",
+        "municipality_id": "178",
+        "municipality": "Selnica ob Dravi",
+        "finest_resolution": "",
+        "context": "The first large plant built on the Drava. The original machinery is now part of a museum.",
+        "location_source": "https://www.openstreetmap.org/way/274580340",
+        "capacity_mw": 58.0,
+        "capacity_basis": "net",
+        "profile_source": "https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090508594266"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.456211,
+          46.558512
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "mariborski_otok",
+        "name": "Hidroelektrarna Mariborski otok",
+        "label": "HE Mariborski otok",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Drava",
+        "construction_start": null,
+        "milestone_year": 1948,
+        "milestone": "First operation",
+        "municipality_id": "070",
+        "municipality": "Maribor",
+        "finest_resolution": "",
+        "context": "Run-of-river plant west of central Maribor.",
+        "location_source": "https://www.openstreetmap.org/way/171247395",
+        "capacity_mw": 60.0,
+        "capacity_basis": "net",
+        "profile_source": "https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090508592311"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.603552,
+          46.568639
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "zlatolicje",
+        "name": "Hidroelektrarna Zlatoličje",
+        "label": "HE Zlatoličje",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Drava",
+        "construction_start": null,
+        "milestone_year": 1969,
+        "milestone": "First operation",
+        "municipality_id": "115",
+        "municipality": "Starše",
+        "finest_resolution": "",
+        "context": "A canal diverts water from the Drava to the powerhouse.",
+        "location_source": "https://www.openstreetmap.org/way/170978399",
+        "capacity_mw": 126.0,
+        "capacity_basis": "net",
+        "profile_source": "https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090508585647"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.786633,
+          46.448073
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "formin",
+        "name": "Hidroelektrarna Formin",
+        "label": "HE Formin",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Drava",
+        "construction_start": null,
+        "milestone_year": 1978,
+        "milestone": "First operation",
+        "municipality_id": "028",
+        "municipality": "Gorišnica",
+        "finest_resolution": "",
+        "context": "Canal-fed plant at the downstream end of the Slovenian Drava chain.",
+        "location_source": "https://www.openstreetmap.org/way/171223453",
+        "capacity_mw": 116.0,
+        "capacity_basis": "net",
+        "profile_source": "https://www.dem.si/sl/elektrarne-in-proizvodnja/elektrarne/?id=2019090508583024"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.033629,
+          46.402698
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "doblar",
+        "name": "Hidroelektrarna Doblar",
+        "label": "HE Doblar",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Soča",
+        "construction_start": null,
+        "milestone_year": 1939,
+        "milestone": "First operation",
+        "municipality_id": "044",
+        "municipality": "Kanal",
+        "finest_resolution": "",
+        "context": "The marker represents Doblar I and Doblar II. Their reported net capacities are 30 MW and 40 MW.",
+        "location_source": "https://www.openstreetmap.org/way/1171270599",
+        "capacity_mw": 70.0,
+        "capacity_basis": "net",
+        "profile_source": "https://www.seng.si/file/10484466316211873_seng-lp-web.pdf"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.688802,
+          46.114741
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "plave",
+        "name": "Hidroelektrarna Plave",
+        "label": "HE Plave",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Soča",
+        "construction_start": null,
+        "milestone_year": 1940,
+        "milestone": "First operation",
+        "municipality_id": "044",
+        "municipality": "Kanal",
+        "finest_resolution": "",
+        "context": "The marker represents Plave I and Plave II. Their reported net capacities are 15 MW and 20 MW.",
+        "location_source": "https://www.openstreetmap.org/way/1277784708",
+        "capacity_mw": 35.0,
+        "capacity_basis": "net",
+        "profile_source": "https://www.seng.si/file/10484466316211873_seng-lp-web.pdf"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.595493,
+          46.050888
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "solkan",
+        "name": "Hidroelektrarna Solkan",
+        "label": "HE Solkan",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Soča",
+        "construction_start": null,
+        "milestone_year": 1984,
+        "milestone": "First operation",
+        "municipality_id": "084",
+        "municipality": "Nova Gorica",
+        "finest_resolution": "",
+        "context": "Run-of-river plant in the lower Soča valley.",
+        "location_source": "https://www.openstreetmap.org/way/427961750",
+        "capacity_mw": 33.0,
+        "capacity_basis": "net",
+        "profile_source": "https://www.seng.si/file/10484466316211873_seng-lp-web.pdf"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.654795,
+          45.984358
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "dolenja_vas",
+        "name": "Vetrna elektrarna Dolenja vas",
+        "label": "VE Dolenja vas",
+        "source_type": "wind",
+        "fuel_or_resource": "Wind",
+        "construction_start": null,
+        "milestone_year": 2013,
+        "milestone": "First operation",
+        "municipality_id": "019",
+        "municipality": "Divača",
+        "finest_resolution": "",
+        "context": "One wind turbine on Griško polje near Dolenja vas.",
+        "location_source": "https://www.openstreetmap.org/node/1933393812",
+        "capacity_mw": 2.3,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.thewindpower.net/windfarm_en_20704_dolenja-vas.php"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.99478,
+          45.73218
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "razdrto",
+        "name": "Vetrna elektrarna Razdrto",
+        "label": "VE Razdrto",
+        "source_type": "wind",
+        "fuel_or_resource": "Wind",
+        "construction_start": null,
+        "milestone_year": null,
+        "milestone": "Operation",
+        "municipality_id": "094",
+        "municipality": "Postojna",
+        "finest_resolution": "",
+        "context": "The marker is at the larger of the two turbines.",
+        "location_source": "https://www.thewindpower.net/windfarm_en_22348_razdrto.php",
+        "capacity_mw": 1.15,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.thewindpower.net/windfarm_en_41272_razdrto.php"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.06333,
+          45.76058
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "prapretno",
+        "name": "Sončna elektrarna Prapretno",
+        "label": "SE Prapretno",
+        "source_type": "solar",
+        "fuel_or_resource": "Sunlight",
+        "construction_start": null,
+        "milestone_year": 2022,
+        "milestone": "First operation",
+        "municipality_id": "034",
+        "municipality": "Hrastnik",
+        "finest_resolution": "",
+        "context": "The capacity is for phase 1 operating in 2025.",
+        "location_source": "https://www.openstreetmap.org/way/1050419054",
+        "capacity_mw": 3.036,
+        "capacity_basis": "peak",
+        "profile_source": "https://www.hse.si/en/hse-projects/solar-power-plant"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.067984,
+          46.134541
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "kanalski_vrh",
+        "name": "Sončna elektrarna Kanalski Vrh 1",
+        "label": "SE Kanalski Vrh",
+        "source_type": "solar",
+        "fuel_or_resource": "Sunlight",
+        "construction_start": null,
+        "milestone_year": 2025,
+        "milestone": "First operation",
+        "municipality_id": "044",
+        "municipality": "Kanal",
+        "finest_resolution": "",
+        "context": "The first phase stands beside the upper reservoir of ČHE Avče.",
+        "location_source": "https://www.gem.wiki/Kanalski_Vrh_solar_farm",
+        "capacity_mw": 2.9,
+        "capacity_basis": "peak",
+        "profile_source": "https://www.nas-stik.si/novice/podrobnosti-novice/najvecje-soncne-elektrarne-v-sloveniji"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.6679,
+          46.0822
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "se_zlatolicje",
+        "name": "Sončna elektrarna Zlatoličje – segment 5",
+        "label": "SE Zlatoličje 5",
+        "source_type": "solar",
+        "fuel_or_resource": "Sunlight",
+        "construction_start": null,
+        "milestone_year": 2022,
+        "milestone": "First operation",
+        "municipality_id": "159",
+        "municipality": "Hajdina",
+        "finest_resolution": "",
+        "context": "This site is the operating fifth segment beside the Zlatoličje canal.",
+        "location_source": "https://www.openstreetmap.org/way/1169422547",
+        "capacity_mw": 2.5,
+        "capacity_basis": "peak",
+        "profile_source": "https://www.hse.si/en/dravske-elektrarne-maribor-begins-construction-of-a-new-solar-power-plant-en-translation"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          15.800919,
+          46.447716
+        ]
+      }
+    }
+  ]
+}

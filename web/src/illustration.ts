@@ -14,6 +14,9 @@ const station = {
     '<path d="M30 50h92v15H30Zm14 15v20h55V65m-10 20 64 46h72v-28h-53v15l-73-53M43 40h66m36 102h91m-78 7h68M150 76V35l-9 10m9-10 9 10m20-10v42l-9-10m9 10 9-10"/>',
   solar: '',
   wind: '',
+  biomass: '',
+  biogas: '',
+  waste: '',
 }
 
 export function illustration(plant: Plant) {

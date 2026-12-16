@@ -12,7 +12,7 @@ const topics = {
   thermal: ['tesHistory', 'Energetika Ljubljana', 'tebFuels'],
   solar: ['solarCells', 'agenElectricity'],
   wind: ['windTurbines', 'agenElectricity'],
-} satisfies Record<Source, string[]>
+} satisfies Partial<Record<Source, string[]>>
 
 export const productionGuide: DialogView = {
   title: () => t('map.book'),

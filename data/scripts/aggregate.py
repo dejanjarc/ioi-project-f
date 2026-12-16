@@ -29,7 +29,7 @@ def update(name, text):
 
 def write(name, columns, rows):
     output = StringIO(newline="")
-    writer = csv.writer(output)
+    writer = csv.writer(output, lineterminator="\n")
     writer.writerow(columns.split())
     writer.writerows(rows)
     update(name, output.getvalue())
@@ -63,6 +63,14 @@ def plant_points():
 
         for key in ("construction_start", "milestone_year"):
             plant[key] = int(plant[key]) if plant[key] else None
+        capacity = number(plant["capacity_mw"])
+        if capacity is not None and (
+            capacity <= 0
+            or plant["capacity_basis"] not in {"net", "installed", "peak"}
+            or not plant["profile_source"]
+        ):
+            raise ValueError(f"Invalid capacity or missing capacity source for {site}")
+        plant["capacity_mw"] = capacity
         points[site] = {
             "type": "Feature",
             "properties": plant,
@@ -189,9 +197,18 @@ def aggregate(points):
 
 def main():
     points = plant_points()
+    references = json.loads((DATA / "references.json").read_text(encoding="utf-8"))
+    for site, year, row in measurements("reported_annual.csv", "year", points):
+        publication = references["publications"].get(row["source"])
+        if not (
+            len(year) == 4 and year.isascii() and year.isdecimal()
+            and number(row["energy_gwh"]) is not None
+            and publication and publication.get("year", int(year)) == int(year)
+        ):
+            raise ValueError(f"Invalid annual report row for {site} {year}")
     daily, monthly = aggregate(points)
     geojson = {"type": "FeatureCollection", "features": list(points.values())}
-    update("plants.geojson", json.dumps(geojson, ensure_ascii=False, separators=(",", ":")))
+    update("plants.geojson", json.dumps(geojson, ensure_ascii=False, indent=2))
     write("daily.csv", "plant_id date avg_mw energy_mwh observed_hours expected_hours", daily)
     write("monthly.csv", "plant_id month energy_gwh source observed_hours expected_hours", monthly)
     print(f"Prepared {len(points)} plants, {len(daily)} days and {len(monthly)} months")

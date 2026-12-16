@@ -15,6 +15,9 @@ export const colors = {
   thermal: '#a66b42',
   solar: '#e9b824',
   wind: '#269e9a',
+  biomass: '#52773a',
+  biogas: '#946395',
+  waste: '#5e6975',
 }
 
 export type Source = keyof typeof colors
@@ -32,6 +35,9 @@ export interface Plant {
   construction_start: number | null
   milestone_year: number | null
   location_source: string
+  capacity_mw: number | null
+  capacity_basis: 'net' | 'installed' | 'peak' | ''
+  profile_source: string
   coordinates: [number, number]
   image?: string
 }

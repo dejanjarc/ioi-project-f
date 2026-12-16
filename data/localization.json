@@ -94,7 +94,7 @@
         "first": "Choose a year and filter the pins by generation type.",
         "second": "Drag to move the map. Use the wheel, pinch or zoom controls to look closer.",
         "third": "Select a region to list mapped plants. Open a pin to explore its charts by month, day or hour.",
-        "fourth": "The heatmap compares the highest annual output of a visible plant in each region. It excludes sites missing entire months. It does not show regional totals.",
+        "fourth": "Each region shows the largest annual output of a visible plant. The map uses the sum of 12 monthly values or, if unavailable, the reported annual figure.",
         "fifth": "Arrows show contracted exchanges with Slovenia. Wider arrows mean more energy. Hover, tap or focus an arrow for both amounts."
       }
     },
@@ -103,8 +103,14 @@
       "type": "Generation type",
       "fuel": "Fuel or energy source",
       "construction": "Construction started",
+      "capacity": {
+        "installed": "Installed electrical capacity",
+        "net": "Net electrical capacity",
+        "peak": "Peak solar capacity"
+      },
       "annualOutput": "Annual electricity production, {year}",
       "annualOnly": "Only the annual total is available for {year}.",
+      "profileSource": "Plant profile",
       "resolution": "Available data",
       "image": "Photo of {plant}",
       "noImage": "Photo unavailable",
@@ -137,6 +143,7 @@
       "samples": "Observation count",
       "coverage": "Hours with data: {observed} of {expected}",
       "missing": "Missing measurement",
+      "noData": "No data",
       "partial": "Incomplete data",
       "unavailable": "Data for this plant is unavailable at the selected resolution.",
       "attributed": "Hourly values come from a national category with one domestic plant.",
@@ -155,6 +162,7 @@
       "maintenance": "Outage",
       "measured": "Energy at the plant boundary",
       "gap": "Missing measurements. Incomplete days have no total. Monthly sums include only available data.",
+      "dailyTotalUnavailable": "Daily total unavailable — {observed} of {expected} hours recorded.",
       "monthTitle": "Monthly production",
       "dayTitle": "Daily production",
       "hourTitle": "Hourly production",
@@ -193,9 +201,31 @@
       "wind": {
         "name": "Wind",
         "description": "Wind generation depends on wind speed."
+      },
+      "biomass": {
+        "name": "Biomass",
+        "description": "This plant generates electricity from wood."
+      },
+      "biogas": {
+        "name": "Biogas",
+        "description": "Organic waste breaks down to produce gas for electricity generation."
+      },
+      "waste": {
+        "name": "Waste",
+        "description": "Heat from waste treatment drives a turbine to generate electricity."
       }
     },
     "plants": {
+      "se_siska": {
+        "fuel_or_resource": "Sunlight",
+        "milestone": "Installation completed",
+        "context": "The panels are on the roof at Verovškova ulica 62."
+      },
+      "spte_siska": {
+        "fuel_or_resource": "Natural gas",
+        "milestone": "Regular operation of the new turbine",
+        "context": "The gas turbine supplies electricity and heat. The figure excludes heat and rooftop solar generation."
+      },
       "nek": {
         "fuel_or_resource": "Uranium",
         "milestone": "Commercial operation",
@@ -373,7 +403,7 @@
         "first": "Izberite leto in filtrirajte elektrarne po vrsti proizvodnje.",
         "second": "Zemljevid premikate z vlečenjem. Približajte ga s kolescem, prstoma ali drsnikom.",
         "third": "Izberite regijo za seznam elektrarn. Odprite žebljiček za prikaz po mesecih, dnevih ali urah.",
-        "fourth": "Barva regije prikazuje največjo letno proizvodnjo posamezne vidne elektrarne s podatki za vse mesece. Ne prikazuje vsote regije.",
+        "fourth": "Barva regije prikazuje največjo letno proizvodnjo posamezne vidne elektrarne. Zemljevid uporabi vsoto 12 mesečnih vrednosti. Če te niso na voljo, uporabi podatek iz letnega poročila.",
         "fifth": "Puščice prikazujejo pogodbene prenose s Slovenijo. Širša puščica pomeni več energije. Za količine se dotaknite puščice ali jo označite z miško ali tipkovnico."
       }
     },
@@ -382,8 +412,14 @@
       "type": "Vrsta proizvodnje",
       "fuel": "Gorivo ali vir energije",
       "construction": "Začetek gradnje",
+      "capacity": {
+        "installed": "Inštalirana električna moč",
+        "net": "Električna moč na pragu",
+        "peak": "Konična moč sončnih modulov"
+      },
       "annualOutput": "Letna proizvodnja električne energije, {year}",
       "annualOnly": "Za leto {year} je na voljo samo letna vsota.",
+      "profileSource": "Podatki o elektrarni",
       "resolution": "Razpoložljivi podatki",
       "image": "Fotografija elektrarne {plant}",
       "noImage": "Fotografija ni na voljo",
@@ -416,6 +452,7 @@
       "samples": "Število meritev",
       "coverage": "Število ur s podatki: {observed} od {expected}",
       "missing": "Meritev manjka",
+      "noData": "Ni podatkov",
       "partial": "Nepopolni podatki",
       "unavailable": "Za to elektrarno ni podatkov v izbrani časovni ločljivosti.",
       "attributed": "Urne vrednosti izhajajo iz podatkov za celotno Slovenijo, saj je v tej kategoriji le ena domača elektrarna.",
@@ -434,6 +471,7 @@
       "maintenance": "Remont",
       "measured": "Energija na pragu elektrarne",
       "gap": "Nekatere meritve manjkajo. Za nepopolne dneve ni vsote. Mesečne vsote vključujejo le razpoložljive podatke.",
+      "dailyTotalUnavailable": "Dnevna vsota ni na voljo — podatki so na voljo za {observed} od {expected} ur.",
       "monthTitle": "Mesečna proizvodnja",
       "dayTitle": "Dnevna proizvodnja",
       "hourTitle": "Urna proizvodnja",
@@ -472,9 +510,31 @@
       "wind": {
         "name": "Vetrna energija",
         "description": "Proizvodnja vetrnih elektrarn je odvisna od hitrosti vetra."
+      },
+      "biomass": {
+        "name": "Biomasa",
+        "description": "Elektrarna proizvaja električno energijo iz lesa."
+      },
+      "biogas": {
+        "name": "Bioplin",
+        "description": "Pri razgradnji organskih odpadkov nastaja plin za proizvodnjo električne energije."
+      },
+      "waste": {
+        "name": "Odpadki",
+        "description": "Toplota iz obdelave odpadkov poganja turbino za proizvodnjo električne energije."
       }
     },
     "plants": {
+      "se_siska": {
+        "fuel_or_resource": "Sončna svetloba",
+        "milestone": "Zaključek postavitve",
+        "context": "Sončni moduli so na strehi objekta na Verovškovi ulici 62."
+      },
+      "spte_siska": {
+        "fuel_or_resource": "Zemeljski plin",
+        "milestone": "Začetek rednega obratovanja nove turbine",
+        "context": "Plinska turbina proizvaja elektriko in toploto. Podatek vključuje le elektriko iz soproizvodnje. Proizvodnja sončne elektrarne je prikazana ločeno."
+      },
       "nek": {
         "fuel_or_resource": "Uran",
         "milestone": "Začetek komercialnega obratovanja",

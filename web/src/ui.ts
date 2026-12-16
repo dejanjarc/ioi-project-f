@@ -46,6 +46,9 @@ const icons = {
   pumped_storage: 'M7 14V3m-4 4 4-4 4 4M17 3v11m-4-4 4 4 4-4M2 19q2.5-3 5 0t5 0 5 0 5 0',
   solar: 'M12 2v2m0 16v2M2 12h2m16 0h2M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0',
   wind: 'M2 9h12a3 3 0 1 0-3-3M2 14h16a3 3 0 1 1-3 3',
+  biomass: 'M4 20 17 7M7 17C1 12 7 3 21 3c0 12-6 18-14 14Z',
+  biogas: 'M3 21V12a9 9 0 0 1 18 0v9ZM3 12h18M10 21v-5h4v5',
+  waste: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
 }
 
 export function icon(name: keyof typeof icons) {
