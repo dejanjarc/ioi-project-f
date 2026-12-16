@@ -50,6 +50,8 @@ export interface Dataset extends TimeSeriesDataset<Plant['plant_id']> {
   regions: Regions
   neighbors: FeatureCollection<Polygon | MultiPolygon, { key: string }>
   monthsFor(id: string, year: number): Observation[]
+  annualFor(id: string, year: number): Observation | undefined
+  hasProduction(id: string, year: number): boolean
   byRegion: Map<string, Plant[]>
 }
 
@@ -85,6 +87,7 @@ export function normalize(
   daily: string,
   hourly: string,
   neighbors: Dataset['neighbors'] = { type: 'FeatureCollection', features: [] },
+  annual = '',
 ): Dataset {
   const membership = new Map<string, string>()
   for (const { properties } of regions.features) {
@@ -100,8 +103,23 @@ export function normalize(
   const months = parse(monthly, 'month', 'energy_gwh')
   const days = parse(daily, 'date', 'energy_mwh')
   const hours = parse(hourly, 'start_local', 'avg_mw')
-  const available = new Set([...months.keys(), ...days.keys(), ...hours.keys()])
+  const annualReports = parse(annual, 'year', 'energy_gwh')
+  const available = new Set([
+    ...months.keys(),
+    ...days.keys(),
+    ...hours.keys(),
+    ...annualReports.keys(),
+  ])
   const years = [...available].sort((a, b) => b - a)
+  const measured = new Map(years.map((year) => [year, new Set<string>()]))
+  for (const reports of [months, days, hours, annualReports]) {
+    for (const [year, sites] of reports) {
+      for (const [id, observations] of sites) {
+        if (Array.from(observations.values()).some((row) => row.value !== null))
+          measured.get(year)?.add(id)
+      }
+    }
+  }
   const cache = new Map<string, Series>()
 
   function seriesFor(id: string, year: number): Series {
@@ -126,6 +144,12 @@ export function normalize(
     seriesFor,
     monthsFor(id, year) {
       return cache.get(`${year}/${id}`)?.months ?? calendarMonths(year, months.get(year)?.get(id))
+    },
+    annualFor(id, year) {
+      return annualReports.get(year)?.get(id)?.get(String(year))
+    },
+    hasProduction(id, year) {
+      return measured.get(year)?.has(id) ?? false
     },
     byRegion: group(plants, (plant) => {
       const region = membership.get(plant.municipality_id)

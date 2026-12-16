@@ -24,6 +24,17 @@ export function createMap(
   const hint = get('#hint', main)
   const scale = get('#scale', main)
   const compass = get('#compass', main)
+  const unmeasured = get('#unmeasured', main)
+  const showUnmeasured = get<HTMLInputElement>('input', unmeasured)
+  showUnmeasured.checked = state.showUnmeasured
+  showUnmeasured.addEventListener(
+    'change',
+    () => {
+      state.showUnmeasured = showUnmeasured.checked
+      refreshFilters()
+    },
+    { signal },
+  )
 
   // The fit transform changes with the viewport. The projection stays fixed.
   const projection = geoMercator().fitSize([1000, 1000], data.regions)
@@ -41,7 +52,13 @@ export function createMap(
   const [[west, north], [east, south]] = path.bounds(data.regions)
   let fit = zoomIdentity
   let obstacles: Box[] | undefined
-  let nearby = nearestPins([...projected.values()])
+  let nearby = visibleNeighbors()
+
+  function visibleNeighbors() {
+    return nearestPins(
+      data.plants.filter((p) => state.visible(p)).flatMap((p) => projected.get(p.plant_id) ?? []),
+    )
+  }
 
   const features = new Map(data.regions.features.map((f) => [f.properties.region_id, f]))
   const types = Object.keys(colors).filter((key) =>
@@ -237,7 +254,7 @@ export function createMap(
     hint.hidden = !!feature
     if (!feature) return
     const { name, region_id } = feature.properties
-    const all = data.byRegion.get(region_id) ?? []
+    const all = (data.byRegion.get(region_id) ?? []).filter((p) => state.included(p))
     const visible = all.filter((p) => state.visible(p))
     card.replaceChildren(
       button(t('map.clear'), () => choose(null), 'dismiss', 'close'),
@@ -314,9 +331,7 @@ export function createMap(
 
   function refreshFilters(source?: string) {
     highlight(null)
-    nearby = nearestPins(
-      data.plants.filter((p) => state.visible(p)).flatMap((p) => projected.get(p.plant_id) ?? []),
-    )
+    nearby = visibleNeighbors()
     layers()
     filterPanel()
     renderCard()
@@ -419,7 +434,7 @@ export function createMap(
   /** Read layout only when controls move, before writing any SVG attributes. */
   function measureControls(): Box[] {
     const top = main.getBoundingClientRect().top
-    return [filters, card, nav, hint, compass, legend]
+    return [filters, card, nav, hint, compass, legend, unmeasured]
       .filter((n) => !n.hidden)
       .map((n) => {
         const rect = n.getBoundingClientRect()
@@ -455,16 +470,38 @@ export function createMap(
       const visible = state.visible(p) && x >= 0 && x <= width && y >= 0 && y <= height
       const group = select(this).attr('display', visible ? null : 'none')
       if (!visible) return
-      // Lean only nearby heads apart. The pin tip stays at the projected position.
+      // Try other angles when several plants share a small area. Keep each tip at its site.
       const pair = nearby.get(p.plant_id)
-      const angle = pair
+      const preferred = pair
         ? pair.direction * Math.max(0, 39 - ((pair.distance * transform.k) / size) * 0.65)
         : 0
+      const headAt = (angle: number): [number, number] => {
+        const radians = (angle * Math.PI) / 180
+        return [x + 30 * size * Math.sin(radians), y - 30 * size * Math.cos(radians)]
+      }
+      let angle = preferred
+      let bestClearance = -1
+      for (const candidate of [preferred, 0, -40, 40, -75, 75, -110, 110, -145, 145, 180]) {
+        const [hx, hy] = headAt(candidate)
+        if (hx < 0 || hx > width || hy < 0 || hy > height) continue
+        let clearance = Infinity
+        for (const [px, py] of positions.values())
+          clearance = Math.min(clearance, Math.hypot(px - hx, py - hy))
+        if (clearance > bestClearance) {
+          angle = candidate
+          bestClearance = clearance
+        }
+        if (clearance >= 26 * size) break
+      }
       group.attr('transform', `translate(${x},${y}) scale(${size}) rotate(${angle})`)
-      const hx = x + 30 * size * Math.sin((angle * Math.PI) / 180)
-      const hy = y - 30 * size * Math.cos((angle * Math.PI) / 180)
+      const [hx, hy] = headAt(angle)
       positions.set(p.plant_id, [hx, hy])
-      occupied.push({ x: Math.min(hx, x) - 15, y: hy - 16, w: Math.abs(hx - x) + 30, h: y - hy + 20 })
+      occupied.push({
+        x: Math.min(hx, x) - 15,
+        y: Math.min(hy - 16, y),
+        w: Math.abs(hx - x) + 30,
+        h: Math.max(hy + 16, y + 4) - Math.min(hy - 16, y),
+      })
     })
 
     labels.each(function (p) {
@@ -505,14 +542,15 @@ export function createMap(
   }
 
   function translate() {
-    layers()
-    highlight(null)
     svg.select('title').text(t('map.title'))
     regions.attr('aria-label', (d) => d.properties.name)
-    pins.attr(
-      'aria-label',
-      (p) => `${t('map.open', { plant: p.name })}, ${t(`sources.${p.source_type}.name`)}`,
-    )
+    pins.attr('aria-label', (p) => {
+      const label = `${t('map.open', { plant: p.name })}, ${t(`sources.${p.source_type}.name`)}`
+      return data.hasProduction(p.plant_id, state.year)
+        ? label
+        : `${label}. ${t('chart.noYear', { year: state.year })}`
+    })
+    get('span', unmeasured).textContent = t('map.showUnmeasured')
     neighbors.text((d) => t(`map.${d.key}`))
     compass.replaceChildren(el('strong', '', t('map.north')), el('i'))
     slider.setAttribute('aria-label', t('map.zoom'))
@@ -557,11 +595,7 @@ export function createMap(
     chooser.className = 'keyboard-select'
     main.querySelector('.keyboard-select')?.remove()
     main.prepend(chooser)
-    if (width) {
-      filterPanel()
-      renderCard()
-      draw()
-    }
+    if (width) refreshFilters()
   }
 
   renderCard()

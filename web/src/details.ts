@@ -2,14 +2,14 @@ import type { DialogView } from './app/dialog.ts'
 import { colors, type Dataset, type Plant } from './data.ts'
 import { supported, type Series } from './charts/series.ts'
 import { ChartState } from './charts/model.ts'
-import { t } from './i18n.ts'
+import { number, t } from './i18n.ts'
 import { el, icon, tooltip } from './ui.ts'
 import { illustration } from './illustration.ts'
 import { production } from './charts/production.ts'
 import { comparison } from './charts/comparison.ts'
-import { plantLinks, measurementBasis, referencesFor } from './sources.ts'
+import { plantLinks, measurementBasis, referenceLinks, referencesFor } from './sources.ts'
 
-function overview(p: Plant, series: Series) {
+function overview(p: Plant, series: Series, hasAnnual: boolean) {
   const hero = el('section', 'overview')
   const content = el('div', 'facts')
   const type = el('strong', 'type', t(`sources.${p.source_type}.name`))
@@ -19,6 +19,7 @@ function overview(p: Plant, series: Series) {
 
   const facts = el('dl')
   const text = (key: 'fuel_or_resource' | 'milestone') => t(`plants.${p.plant_id}.${key}`, {}, p[key])
+  const resolutions = (['month', 'day', 'hour'] as const).filter((r) => supported(series, r))
   const rows = [
     [t('map.municipality'), p.municipality],
     [t('details.fuel'), text('fuel_or_resource')],
@@ -26,10 +27,7 @@ function overview(p: Plant, series: Series) {
     [text('milestone'), String(p.milestone_year ?? '')],
     [
       t('details.resolution'),
-      (['month', 'day', 'hour'] as const)
-        .filter((r) => supported(series, r))
-        .map((r) => t(`resolution.${r}`))
-        .join(', '),
+      [...(hasAnnual ? ['year'] : []), ...resolutions].map((r) => t(`resolution.${r}`)).join(', '),
     ],
   ]
   for (const [label, value] of rows) {
@@ -45,6 +43,7 @@ function overview(p: Plant, series: Series) {
 
 export function plantDetails(data: Dataset, year: number, plant: Plant): DialogView {
   const series = data.seriesFor(plant.plant_id, year)
+  const annual = data.annualFor(plant.plant_id, year)
   const state = new ChartState(series, plant.source_type === 'pumped_storage' ? 'hours' : 'seasons')
   const { events } = referencesFor(plant, year)
 
@@ -63,14 +62,31 @@ export function plantDetails(data: Dataset, year: number, plant: Plant): DialogV
       const info = el('div', 'context')
 
       const providers = new Set(series.months.flatMap((d) => (d.source ? [d.source] : [])))
+      const citations = new Set(providers)
+      if (annual?.source) citations.add(annual.source)
       info.append(
         el('strong', '', t(`sources.${plant.source_type}.description`)),
         el('p', '', t(`plants.${plant.plant_id}.context`, {}, plant.context)),
       )
-      container.append(overview(plant, series), main, info, extra, plantLinks(year, plant, providers))
+      container.append(overview(plant, series, annual?.value != null))
+
+      if (annual?.value != null) {
+        const summary = el('section', 'production')
+        const value = number(annual.value, { maximumFractionDigits: 6 })
+        summary.append(
+          el('h2', '', t('details.annualOutput', { year })),
+          el('p', 'annual-output', `${value} GWh`),
+        )
+        const annualBasis = measurementBasis(new Set(annual.source ? [annual.source] : []))
+        if (annualBasis) summary.append(el('p', 'muted basis', annualBasis))
+        if (annual.source) summary.append(...referenceLinks([annual.source]))
+        container.append(summary)
+      }
+      container.append(main, info, extra, plantLinks(year, plant, citations))
 
       if (!supported(series, 'month')) {
-        main.append(el('p', 'muted', t('chart.noYear', { year })))
+        const coverage = annual?.value != null ? 'details.annualOnly' : 'chart.noYear'
+        main.append(el('p', 'muted', t(coverage, { year })))
         extra.remove()
         return
       }

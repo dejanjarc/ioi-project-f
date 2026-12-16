@@ -41,8 +41,8 @@ export function t(path: string, values: Record<string, string | number> = {}, fa
   )
 }
 
-export function number(value: number) {
-  return numberFormat.format(value)
+export function number(value: number, options?: Intl.NumberFormatOptions) {
+  return (options ? new Intl.NumberFormat(locale(), options) : numberFormat).format(value)
 }
 
 /** Keep calendar dates at local noon and use explicit offsets for hourly samples. */

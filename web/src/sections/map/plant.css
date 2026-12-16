@@ -63,6 +63,14 @@
   font-weight: 600;
 }
 
+.plant-details .annual-output {
+  margin: 4px 0 8px;
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  font-weight: 750;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 980px) {
   .plant-details .illustration {
     width: 29%;

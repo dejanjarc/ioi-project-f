@@ -272,7 +272,6 @@
 :where(.map-page) #hint {
   display: flex;
   align-items: center;
-  bottom: 30px;
   left: 50%;
   transform: translateX(-50%);
   padding: 13px 20px;
@@ -307,7 +306,6 @@
 }
 :where(.map-page) #scale {
   position: absolute;
-  bottom: 38px;
   left: clamp(20px, 2.4vw, 48px);
   font-size: 12px;
   font-weight: 600;
@@ -327,7 +325,6 @@
 
 /* Region details */
 :where(.map-page) #selection {
-  bottom: 28px;
   left: 28px;
   padding: 20px;
   width: min(330px, 90vw);
@@ -431,7 +428,6 @@
     margin-left: auto;
   }
   :where(.map-page) #hint {
-    bottom: 22px;
     padding: 11px;
     font-size: 12px;
     width: max-content;
@@ -443,7 +439,6 @@
     right: 9px;
   }
   :where(.map-page) #scale {
-    bottom: 90px;
     left: 16px;
   }
   :where(.map-page) #navigation {
@@ -461,7 +456,6 @@
   :where(.map-page) #selection {
     left: 12px;
     right: auto;
-    bottom: 12px;
     width: calc(100% - 70px);
     max-height: 34dvh;
     padding: 14px;
@@ -479,9 +473,6 @@
   :where(.map-page) #navigation {
     top: 68px;
     gap: 6px;
-  }
-  :where(.map-page) #hint {
-    bottom: 8px;
   }
   :where(.map-page) .zoom input {
     height: 65px;
@@ -646,7 +637,6 @@ main:has(.fullscreen) #national {
 .map-page .heat-legend:not([hidden]) {
   display: grid;
   gap: 4px;
-  bottom: 15px;
   left: 50%;
   transform: translateX(-50%);
   padding: 10px 16px;
@@ -713,7 +703,6 @@ main:has(.fullscreen) #national {
   }
   .map-page.selected #selection {
     max-height: 48%;
-    bottom: 12px;
   }
   .map-page.selected .heat-legend {
     left: 68%;
@@ -756,5 +745,37 @@ main:has(.fullscreen) #national {
     direction: ltr;
     width: 80px;
     height: 24px;
+  }
+}
+
+.map-page #unmeasured {
+  bottom: 12px;
+  left: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.map-page #unmeasured input {
+  margin: 0;
+  accent-color: var(--teal);
+}
+.map-page :is(#selection, #hint, #scale, .heat-legend:not([hidden])) {
+  bottom: 68px;
+}
+.map-page.selected #scale {
+  display: none;
+}
+@media (max-width: 699px) {
+  .map-page #unmeasured {
+    left: 12px;
+  }
+  .map-page #scale {
+    bottom: 132px;
   }
 }

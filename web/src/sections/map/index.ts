@@ -14,7 +14,7 @@ import { State } from '../../state.ts'
 import template from './view.html?raw'
 
 export default async function prepareMap(): Promise<Section> {
-  const [points, regions, monthly, daily, hourly, neighbors, csv] = await Promise.all([
+  const [points, regions, monthly, daily, hourly, neighbors, csv, annual] = await Promise.all([
     loadRegister(),
     readAsset(new URL('../../../../data/regions.geojson', import.meta.url)),
     readAsset(new URL('../../../../data/monthly.csv', import.meta.url)),
@@ -22,9 +22,18 @@ export default async function prepareMap(): Promise<Section> {
     readAsset(new URL('../../../../data/hourly.csv', import.meta.url)),
     readAsset(new URL('../../../../data/neighbors.geojson', import.meta.url)),
     readAsset(new URL('../../../../data/exchanges.csv', import.meta.url)),
+    readAsset(new URL('../../../../data/reported_annual.csv', import.meta.url)),
   ])
-  const data = normalize(points, JSON.parse(regions), monthly, daily, hourly, JSON.parse(neighbors))
-  const state = new State(data.plants, data.years[0])
+  const data = normalize(
+    points,
+    JSON.parse(regions),
+    monthly,
+    daily,
+    hourly,
+    JSON.parse(neighbors),
+    annual,
+  )
+  const state = new State(data, data.years[0])
 
   const trade = exchanges(csv)
   return {

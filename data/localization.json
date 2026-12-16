@@ -63,6 +63,7 @@
       "filtered": "No plants match the selected filters.",
       "open": "Show details for {plant}",
       "filters": "Filter by generation type",
+      "showUnmeasured": "Show plants without data",
       "all": "Show all",
       "coverage": "The map shows selected plants only.",
       "legend": "Generation type",
@@ -102,6 +103,8 @@
       "type": "Generation type",
       "fuel": "Fuel or energy source",
       "construction": "Construction started",
+      "annualOutput": "Annual electricity production, {year}",
+      "annualOnly": "Only the annual total is available for {year}.",
       "resolution": "Available data",
       "image": "Photo of {plant}",
       "noImage": "Photo unavailable",
@@ -163,6 +166,7 @@
       "noHeat": "Hourly patterns require hourly measurements.",
       "partialSeason": "Marked totals exclude missing measurements.",
       "noYear": "No measurements for {year}.",
+      "mosteAnnualBasis": "The operator reports electricity production, including electricity used on site. Where available, the monthly chart shows net deliveries to the grid.",
       "daysOnly": "Hourly measurements are unavailable."
     },
     "sources": {
@@ -338,6 +342,7 @@
       "filtered": "Izbranim filtrom ne ustreza nobena elektrarna.",
       "open": "Prikaži podrobnosti za {plant}",
       "filters": "Filtriraj po vrsti proizvodnje",
+      "showUnmeasured": "Prikaži elektrarne brez podatkov",
       "all": "Prikaži vse",
       "coverage": "Na zemljevidu so prikazane le izbrane elektrarne.",
       "legend": "Vrsta proizvodnje",
@@ -377,6 +382,8 @@
       "type": "Vrsta proizvodnje",
       "fuel": "Gorivo ali vir energije",
       "construction": "Začetek gradnje",
+      "annualOutput": "Letna proizvodnja električne energije, {year}",
+      "annualOnly": "Za leto {year} je na voljo samo letna vsota.",
       "resolution": "Razpoložljivi podatki",
       "image": "Fotografija elektrarne {plant}",
       "noImage": "Fotografija ni na voljo",
@@ -438,6 +445,7 @@
       "noHeat": "Za prikaz urnih vzorcev potrebujemo urne meritve.",
       "partialSeason": "Označene vsote ne vključujejo manjkajočih meritev.",
       "noYear": "Za leto {year} ni meritev.",
+      "mosteAnnualBasis": "Upravljavec v proizvodnjo vključuje lastno rabo. Kjer so na voljo mesečni podatki, graf prikazuje neto oddajo v omrežje.",
       "daysOnly": "Urne meritve niso na voljo."
     },
     "sources": {
