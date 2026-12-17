@@ -231,8 +231,9 @@ The public [ELES hourly reports](https://www.eles.si/porocila-o-obratovanju) gro
 
 ### Run locally
 
-Install Node.js 22.18 or later with npm and Python 3.10 or later as `python3`. Python needs the Europe/Ljubljana time
-zone database. Install `tzdata` if your system lacks it.
+Use Node.js 24 LTS with its bundled npm. The minimum supported Node.js version is 22.18.
+Install Python 3.10 or later as `python3`. Python needs the Europe/Ljubljana time zone database.
+Install `tzdata` if your system lacks it.
 
 Run these commands from the repository root and open the local URL printed by Vite.
 
