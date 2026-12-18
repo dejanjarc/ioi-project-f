@@ -4,6 +4,7 @@ import type { Dataset, Plant } from '../data.ts'
 import { t } from '../i18n.ts'
 import type { State } from '../state.ts'
 import { el, get, icon, tooltip } from '../ui.ts'
+import { regionPicker } from './region-picker.ts'
 import { plantLayer } from './plants.ts'
 import { mapNavigation } from './navigation.ts'
 import { basemap } from './basemap.ts'
@@ -100,6 +101,39 @@ export function createMap(
     })
     .on('click', (_, d) => toggleRegion(d.properties.region_id))
 
+  // The first click can put a plant label under the pointer before the second click.
+  function regionAt(target: EventTarget | null) {
+    return target instanceof Element
+      ? (target.closest('.region')?.getAttribute('data-id') ?? null)
+      : null
+  }
+
+  let firstRegion: string | null = null
+  root.addEventListener(
+    'click',
+    (event) => {
+      if (event.detail === 2 && firstRegion) {
+        event.stopPropagation()
+        return
+      }
+      firstRegion = regionAt(event.target)
+    },
+    { capture: true, signal },
+  )
+  root.addEventListener(
+    'dblclick',
+    (event) => {
+      const id = firstRegion ?? regionAt(event.target)
+      firstRegion = null
+      if (!id) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      if (!state.regions.has(id)) toggleRegion(id)
+      focusRegions([id])
+    },
+    { capture: true, signal },
+  )
+
   const hover = terrain.append('path').attr('class', 'hover-outline')
   const lifted = terrain.append('path').attr('class', 'lifted').attr('pointer-events', 'none')
 
@@ -108,6 +142,15 @@ export function createMap(
   const background = basemap(main, terrainNode, projection)
   const chooser = el('select', 'keyboard-select')
   filters.append(chooser)
+  const updatePicker = regionPicker(
+    filters,
+    signal,
+    new Map(Array.from(features, ([id, feature]) => [id, feature.properties.name])),
+    state.regions,
+    toggleRegion,
+    () => choose(null),
+    () => focusRegions([...state.regions]),
+  )
   chooser.onchange = () => {
     choose(chooser.value || null)
     if (chooser.value) focusRegions([chooser.value])
@@ -143,7 +186,12 @@ export function createMap(
   }
 
   function toggleRegion(id: string) {
-    choose(state.regions.has(id) ? null : id)
+    if (!state.heat && state.regions.size < 2) {
+      choose(state.regions.has(id) ? null : id)
+      return
+    }
+    if (!state.regions.delete(id)) state.regions.add(id)
+    selectionChanged()
   }
 
   function choose(id: string | null) {
@@ -187,11 +235,13 @@ export function createMap(
   }
 
   function updateChooser() {
+    chooser.hidden = state.heat || state.regions.size > 1
     const available = Array.from(features)
       .filter(
         ([id]) => state.regions.has(id) || data.byRegion.get(id)?.some((p) => state.visible(p)),
       )
       .sort(([, a], [, b]) => a.properties.name.localeCompare(b.properties.name, 'sl'))
+    updatePicker(chooser.hidden, new Set(available.map(([id]) => id)))
     chooser.replaceChildren(
       new Option(t('map.allRegions'), ''),
       ...available.map(([id, feature]) => new Option(feature.properties.name, id)),

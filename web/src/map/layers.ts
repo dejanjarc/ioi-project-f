@@ -79,18 +79,21 @@ export function productionHeat(data: Dataset, state: State, legend: HTMLElement)
   legend.replaceChildren()
   legend.hidden = !state.heat
   const highest = new Map<string, NonNullable<ReturnType<typeof annualOutput>>>()
+  let peak = 0
   if (state.heat) {
     for (const [region, sites] of data.byRegion) {
+      const included = !state.regions.size || state.regions.has(region)
+      if (!included && state.regions.size > 1) continue
       for (const site of sites) {
         if (!state.visible(site)) continue
         const output = annualOutput(data, site, state.year)
-        if (output && output.value > (highest.get(region)?.value ?? -Infinity))
+        if (output) peak = Math.max(peak, output.value)
+        if (included && output && output.value > (highest.get(region)?.value ?? -Infinity))
           highest.set(region, output)
       }
     }
   }
 
-  const peak = max(highest.values(), (d) => Math.abs(d.value)) ?? 0
   const ramp = scaleSequentialSqrt((v) => interpolateYlOrRd(0.18 + 0.7 * v)).domain([0, peak || 1])
   if (state.heat) {
     if (highest.size) {

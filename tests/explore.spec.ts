@@ -473,3 +473,19 @@ test('Data sources follows new publications, category order and reporting years 
   await expect(directory).toBeVisible()
   expect(requests).toBe(1)
 })
+
+test('Double-click focuses a region and keeps the heatmap comparison', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#show-heat').check()
+  await page.locator('[data-id=SI043]').dispatchEvent('click')
+  const point = await pointIn(page, 'SI036')
+  await page.mouse.dblclick(point.x, point.y)
+  await expect(page.locator('dialog')).not.toBeVisible()
+  await expect(page.locator('.region-picker summary')).toHaveText('Regions (2)')
+  await expect
+    .poll(async () => Number(await page.locator('.zoom input').inputValue()))
+    .toBeGreaterThan(2)
+  await expect(page.locator('[data-plant="nek"]')).toBeVisible()
+  await page.getByRole('button', { name: 'Reset map' }).click()
+  await expect(page.locator('.region-picker summary')).toHaveText('All regions')
+})

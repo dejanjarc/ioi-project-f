@@ -162,7 +162,9 @@
       },
       "allRegions": "All regions",
       "allTypes": "All types",
-      "cluster": "{source}, plants: {count}. Zoom in"
+      "cluster": "{source}, plants: {count}. Zoom in",
+      "focus": "Focus selection",
+      "regionCount": "Regions ({count})"
     },
     "details": {
       "title": "About the plant",
@@ -637,7 +639,9 @@
       },
       "allRegions": "Vse regije",
       "allTypes": "Vse vrste",
-      "cluster": "{source}, število elektrarn: {count}. Približaj"
+      "cluster": "{source}, število elektrarn: {count}. Približaj",
+      "focus": "Približaj izbor",
+      "regionCount": "Regije ({count})"
     },
     "details": {
       "title": "O elektrarni",
