@@ -3,7 +3,7 @@ import { geoMercator, geoPath, select, zoomIdentity } from 'd3'
 import type { Dataset, Plant } from '../data.ts'
 import { t } from '../i18n.ts'
 import type { State } from '../state.ts'
-import { el, get, icon, tooltip } from '../ui.ts'
+import { button, el, get, icon, tooltip } from '../ui.ts'
 import { regionPicker } from './region-picker.ts'
 import { plantLayer } from './plants.ts'
 import { mapNavigation } from './navigation.ts'
@@ -70,14 +70,41 @@ export function createMap(
     .attr('class', 'country')
     .attr('d', outline ? path(outline) : null)
 
-  const legend = el('div', 'heat-legend panel')
+  const legend = el('div', 'heat-legend')
+  const legendPanel = el('div', 'heat-content panel')
+  legendPanel.id = 'heatmap-legend'
+  const legendButton = button(
+    '',
+    () => toggleLegend(!legend.classList.contains('expanded')),
+    'heat-toggle',
+  )
+  const legendLabel = el('span')
+  legendButton.append(legendLabel, icon('down'))
+  legendButton.setAttribute('aria-controls', legendPanel.id)
+  legendButton.setAttribute('aria-expanded', 'false')
+  function toggleLegend(open: boolean) {
+    legend.classList.toggle('expanded', open)
+    legendButton.setAttribute('aria-expanded', String(open))
+  }
+  legend.onkeydown = (event) => {
+    if (
+      event.key === 'Escape' &&
+      legend.classList.contains('expanded') &&
+      legendButton.offsetWidth
+    ) {
+      event.preventDefault()
+      toggleLegend(false)
+      legendButton.focus({ preventScroll: true })
+    }
+  }
   const heatInfo = el('div', 'heat-info')
   const sync = el('label', 'heat-follow')
   const follow = el('input')
   follow.type = 'checkbox'
   const followText = el('span')
   sync.append(follow, followText)
-  legend.append(sync, heatInfo)
+  legendPanel.append(sync, heatInfo)
+  legend.append(legendButton, legendPanel)
   const keys = get('.map-keys', main)
   keys.prepend(legend)
   let cursor: HeatPeriod | undefined
@@ -183,6 +210,7 @@ export function createMap(
   const flow = flowLayer(root, projection, tip)
   function updateHeat() {
     legend.hidden = !state.heat
+    if (!state.heat) toggleLegend(false)
     follow.disabled = !cursor
     followText.textContent = t('map.follow')
     heat = renderHeat(follow.checked ? cursor : undefined)
@@ -305,8 +333,8 @@ export function createMap(
     const y0 = fit.applyY(Math.min(...boxes.map((b) => b[0][1])))
     const y1 = fit.applyY(Math.max(...boxes.map((b) => b[1][1])))
     const left = panelWidth || 12
-    const right = width - (panelWidth ? 90 : 12)
-    const top = panelWidth ? 72 : Math.max(filterBar.offsetTop + filterBar.offsetHeight, nav.offsetTop + nav.offsetHeight)
+    const right = width - (panelWidth ? 90 : 54)
+    const top = panelWidth ? 72 : filterBar.offsetTop + filterBar.offsetHeight
     const bottom = keys.offsetTop
     const k = Math.max(
       1,
@@ -342,13 +370,13 @@ export function createMap(
     width = main.clientWidth
     height = main.clientHeight
     const small = width < 900
-    const pad = small ? 29 : Math.max(80, Math.min(width * 0.085, 145))
+    const pad = small ? 54 : Math.max(80, Math.min(width * 0.085, 145))
     panelWidth = small ? 0 : get('#national', main).offsetWidth + 44
-    const left = small ? pad : panelWidth
+    const left = small ? 16 : panelWidth
     const top = small
-      ? Math.max(filterBar.offsetTop + filterBar.offsetHeight, nav.offsetTop + nav.offsetHeight) + 12
+      ? filterBar.offsetTop + filterBar.offsetHeight + 20
       : Math.max(76, height * 0.09)
-    const bottom = small ? (width < 610 ? 175 : 118) : Math.max(100, height * 0.12)
+    const bottom = small ? 92 : Math.max(100, height * 0.12)
     const availableWidth = Math.max(1, width - left - pad)
     const availableHeight = Math.max(80, height - top - bottom)
     const k = Math.min(availableWidth / (east - west), availableHeight / (south - north))
@@ -378,7 +406,8 @@ export function createMap(
       nav,
       hint,
       compass,
-      legend,
+      legendButton,
+      legendPanel,
       main.querySelector('.map-credit'),
       scale,
       get('.flow-key', main),
@@ -422,6 +451,7 @@ export function createMap(
     get('span', unmeasured).textContent = t('map.showUnmeasured')
     neighbors.text((d) => t(`map.${d.key}`))
     compass.replaceChildren(el('strong', '', t('map.north')), el('i'))
+    legendLabel.textContent = t('map.heatLegend')
     navigation.translate()
     chooser.setAttribute('aria-label', t('map.choose'))
     if (width) refreshFilters()
@@ -434,6 +464,7 @@ export function createMap(
   observer.observe(main)
   observer.observe(nav)
   observer.observe(keys)
+  observer.observe(legendPanel)
   observer.observe(filterBar)
   signal.addEventListener('abort', () => observer.disconnect(), { once: true })
   return { translate, setPeriod }

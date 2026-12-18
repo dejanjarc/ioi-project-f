@@ -368,7 +368,7 @@ export default async function prepareNational(
         heading.textContent = t('national.heading')
         sourceLabel.textContent = t('national.scope')
         clearPlant.textContent = t('national.clearPlant')
-        jump.textContent = `${t('national.heading')} ↓`
+        jump.textContent = `${t('national.chartLink')} ↓`
         back.textContent = `${t('national.back')} ↑`
         chartSource.replaceChildren(...sourceOptions(false))
         chartSource.value = state.filter

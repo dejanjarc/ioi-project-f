@@ -9,7 +9,7 @@ import {
   type ZoomTransform,
 } from 'd3'
 import { numeric, type Dataset, type Plant } from '../data.ts'
-import { date, number, t } from '../i18n.ts'
+import { date, language, number, t, type Language } from '../i18n.ts'
 import type { Observation, Resolution, Series } from '../charts/series.ts'
 import type { State } from '../state.ts'
 import { el, type tooltip } from '../ui.ts'
@@ -121,14 +121,21 @@ export function productionHeat(data: Dataset, state: State, legend: HTMLElement)
   const title = el('strong')
   const timeLabel = el('span', 'heat-time')
   const scale = el('div', 'heat-scale')
-  const stripe = el('i')
-  const minimum = el('span')
-  const maximum = el('span')
+  const stripe = el('div', 'heat-ramp')
+  stripe.setAttribute('aria-hidden', 'true')
+  const axis = el('div', 'heat-ticks')
+  const ticks = Array.from({ length: 5 }, (_, i) => {
+    const tick = el('span', 'heat-tick')
+    tick.style.left = `${i * 25}%`
+    axis.append(tick)
+    return tick
+  })
   const withdrawals = el('span')
   const missingNote = el('span')
-  scale.append(minimum, stripe, maximum)
+  scale.append(stripe, axis)
   legend.append(title, timeLabel, scale, withdrawals, missingNote)
-  let lastGradient = ''
+  let lastPeak: number | undefined
+  let lastLanguage: Language | undefined
 
   return (period?: HeatPeriod) => {
     const highest = new Map<string, NonNullable<ReturnType<typeof annualOutput>>>()
@@ -168,14 +175,23 @@ export function productionHeat(data: Dataset, state: State, legend: HTMLElement)
     title.textContent = t('map.heatKey', { unit })
     timeLabel.textContent = time
     scale.hidden = highest.size === 0
-    if (highest.size) {
-      minimum.textContent = number(0)
-      maximum.textContent = number(peak)
-      const gradient = `linear-gradient(90deg, ${ramp(0)}, ${ramp(peak / 2)}, ${ramp(peak)})`
-      if (gradient !== lastGradient) {
-        stripe.style.background = gradient
-        lastGradient = gradient
+    if (highest.size && (peak !== lastPeak || language !== lastLanguage)) {
+      // Sample the map's colour scale at regular intervals of the measured value.
+      if (peak !== lastPeak) {
+        const colors = Array.from({ length: 17 }, (_, i) => ramp((i / 16) * peak))
+        stripe.style.background = `linear-gradient(90deg, ${colors.join(', ')})`
       }
+      const maxLabel = number(peak)
+      let previous = ''
+      for (const [i, tick] of ticks.entries()) {
+        const label = number((i / (ticks.length - 1)) * peak)
+        const interior = i > 0 && i < ticks.length - 1
+        tick.hidden = interior ? label === previous || label === maxLabel : label === previous
+        tick.textContent = label
+        if (!tick.hidden) previous = label
+      }
+      lastPeak = peak
+      lastLanguage = language
     }
     withdrawals.hidden = !Array.from(highest.values()).some((d) => d.value < 0)
     withdrawals.textContent = t('map.withdrawals')

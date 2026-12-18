@@ -2,9 +2,11 @@
   "en": {
     "national": {
       "heading": "Production by source",
+      "chartLink": "Production chart",
       "title": "Electricity generation in Slovenia",
       "intro": "Domestic generation only. Hourly values are average power. Daily and monthly values sum hourly energy in local time.",
       "scope": "Generation source",
+      "mapOnly": "{source} (map only)",
       "clearPlant": "Clear plant selection",
       "country": "Slovenia — all sources",
       "sourceTitle": "{source} in Slovenia",
@@ -57,10 +59,10 @@
       "period": "Selected period",
       "latest": "Go to latest period",
       "slovenia": "Slovenia",
-      "coverage": "Coverage: {observed} of {expected} hours.",
-      "mapOnly": "{source} (map only)"
+      "coverage": "Coverage: {observed} of {expected} hours."
     },
     "ui": {
+      "group": "Group F",
       "title": "Electricity in Slovenia",
       "language": "Language",
       "close": "Close",
@@ -110,8 +112,7 @@
           "HSE solar plant catalogue": "HSE solar plant catalogue",
           "Energetika Ljubljana annual report": "Energetika Ljubljana annual report"
         }
-      },
-      "group": "Group F"
+      }
     },
     "map": {
       "title": "Power plants in Slovenia",
@@ -122,6 +123,7 @@
       "reset": "Reset map",
       "clear": "Clear selection",
       "municipality": "Municipality",
+      "cluster": "{source}, plants: {count}. Zoom in",
       "count": "Mapped plants",
       "empty": "No plants in the current dataset.",
       "filtered": "No plants match the selected filters.",
@@ -145,6 +147,7 @@
       "guide": "Guide",
       "book": "Electricity generation",
       "heat": "Production heatmap",
+      "heatLegend": "Legend",
       "flows": "Imports and exports",
       "contracts": "Contracted exchanges",
       "imports": "Imports",
@@ -162,10 +165,9 @@
       },
       "allRegions": "All regions",
       "allTypes": "All types",
-      "cluster": "{source}, plants: {count}. Zoom in",
+      "follow": "Follow chart",
       "focus": "Focus selection",
       "regionCount": "Regions ({count})",
-      "follow": "Follow chart",
       "noPeriod": "Unshaded regions have no matching readings."
     },
     "details": {
@@ -481,9 +483,11 @@
   "sl": {
     "national": {
       "heading": "Proizvodnja po virih",
+      "chartLink": "Graf proizvodnje",
       "title": "Proizvodnja elektrike v Sloveniji",
       "intro": "Prikazana je proizvodnja v Sloveniji. Urne vrednosti so povprečna moč. Dnevne in mesečne vrednosti so vsote urne energije po lokalnem času.",
       "scope": "Vir proizvodnje",
+      "mapOnly": "{source} (samo zemljevid)",
       "clearPlant": "Počisti izbor elektrarne",
       "country": "Slovenija — vsi viri",
       "sourceTitle": "{source} v Sloveniji",
@@ -536,10 +540,10 @@
       "period": "Izbrano obdobje",
       "latest": "Na zadnje obdobje",
       "slovenia": "Slovenija",
-      "coverage": "Pokritost: {observed} od {expected} ur.",
-      "mapOnly": "{source} (samo zemljevid)"
+      "coverage": "Pokritost: {observed} od {expected} ur."
     },
     "ui": {
+      "group": "Skupina F",
       "title": "Električna energija v Sloveniji",
       "language": "Jezik",
       "close": "Zapri",
@@ -589,8 +593,7 @@
           "HSE solar plant catalogue": "Pregled sončnih elektrarn HSE",
           "Energetika Ljubljana annual report": "Letno poročilo Energetike Ljubljana"
         }
-      },
-      "group": "Skupina F"
+      }
     },
     "map": {
       "title": "Elektrarne v Sloveniji",
@@ -601,6 +604,7 @@
       "reset": "Ponastavi zemljevid",
       "clear": "Počisti izbiro",
       "municipality": "Občina",
+      "cluster": "{source}, število elektrarn: {count}. Približaj",
       "count": "Prikazane elektrarne",
       "empty": "V tej regiji ni elektrarn iz trenutnega nabora.",
       "filtered": "Izbranim filtrom ne ustreza nobena elektrarna.",
@@ -624,6 +628,7 @@
       "guide": "Navodila",
       "book": "Proizvodnja elektrike",
       "heat": "Toplotni zemljevid",
+      "heatLegend": "Legenda",
       "flows": "Uvoz in izvoz",
       "contracts": "Pogodbeni prenosi",
       "imports": "Uvoz",
@@ -641,10 +646,9 @@
       },
       "allRegions": "Vse regije",
       "allTypes": "Vse vrste",
-      "cluster": "{source}, število elektrarn: {count}. Približaj",
+      "follow": "Sledi grafu",
       "focus": "Približaj izbor",
       "regionCount": "Regije ({count})",
-      "follow": "Sledi grafu",
       "noPeriod": "Neobarvane regije nimajo meritev za izbrano obdobje."
     },
     "details": {

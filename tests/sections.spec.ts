@@ -559,6 +559,43 @@ test.describe('Phone exploration', () => {
       )
       .toBe(false)
   })
+
+  test('Mobile heatmap legend opens on demand and shows intermediate values', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/')
+    await page.locator('#show-heat').check()
+    const toggle = page.getByRole('button', { name: 'Legend', exact: true })
+    const panel = page.locator('#heatmap-legend')
+    const slider = page.getByRole('slider', { name: 'Map zoom' })
+    const zoomBox = await slider.boundingBox()
+    const compass = await page.locator('#compass').boundingBox()
+    if (!zoomBox || !compass) throw Error('Missing map navigation')
+    expect(zoomBox.height).toBeGreaterThan(zoomBox.width)
+    expect(zoomBox.y).toBeGreaterThan(compass.y + compass.height)
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(panel).toBeHidden()
+    await toggle.tap()
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    await expect(panel).toBeVisible()
+    const labels = await panel.locator('.heat-tick:visible').allTextContents()
+    expect(labels).toHaveLength(5)
+    const values = labels.map((label) => Number(label.replaceAll(',', '')))
+    // Both the maximum and its intermediate ticks are rounded for display.
+    for (const [i, value] of values.entries()) {
+      expect(Math.abs(value - (i * values[4]) / 4)).toBeLessThan(0.1)
+    }
+    expect(values[1]).toBeGreaterThan(0)
+    expect(values[3]).toBeLessThan(values[4])
+    await panel.getByLabel('Follow chart').check()
+    await expect(panel).toContainText('MWh')
+    await toggle.tap()
+    await expect(panel).toBeHidden()
+    await toggle.tap()
+    await expect(panel.getByLabel('Follow chart')).toBeChecked()
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(toggle).toBeFocused()
+  })
 })
 
 test('Heatmap comparisons preserve a reference scale and follow the chart on request', async ({

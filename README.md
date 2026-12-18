@@ -71,6 +71,7 @@ shows production reported by the operator. An incomplete coverage warning flags 
 - Select regions on the map or tick them in the region menu. **Focus selection** fits them in view.
 - One selected region keeps the national colour scale for the active filters. Multiple regions share a scale based on their highest matching plant output.
 - The annual view uses all 12 monthly values when available, otherwise the reported annual figure.
+- Read intermediate values from the ticks below the colour scale. On phones, tap **Legend** to open or close it.
 - Enable **Follow chart** to explore the month, day or hour under the chart cursor. The scale stays fixed across periods at the same resolution. Regions without matching measurements remain unshaded.
 - Disable **Follow chart** to return to the annual view.
 
