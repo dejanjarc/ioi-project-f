@@ -68,8 +68,14 @@
 .source-category summary svg {
   color: var(--teal);
 }
-.source-category details[open] summary svg {
+.source-category details[open] > summary svg {
   transform: rotate(180deg);
+}
+.source-year {
+  margin-inline-start: 16px;
+}
+.source-category .source-year > summary {
+  font-variant-numeric: tabular-nums;
 }
 .source-category .muted {
   margin: 0 0 6px;

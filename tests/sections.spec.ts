@@ -312,9 +312,9 @@ test('The mix switches time scales and units and reports incomplete local days',
   await page.getByRole('button', { name: 'Data sources' }).click()
   const methods = page.locator('[data-group=production-mix]')
   await methods.locator('summary').click()
-  await expect(methods.getByText('National data:', { exact: false })).toBeVisible()
+  await expect(methods.getByText('Hatched periods', { exact: false })).toBeVisible()
   await expect(methods.getByText('Domestic generation only.', { exact: false })).toBeVisible()
-  await expect(methods.getByText('ENTSO-E monthly total', { exact: false })).toBeVisible()
+  await expect(methods.getByText('monthly totals from ENTSO-E', { exact: false })).toBeVisible()
 })
 
 test('Source groups expand and region output follows the same filters as the dots', async ({

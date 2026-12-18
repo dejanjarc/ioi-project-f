@@ -43,7 +43,8 @@ export function referencesFor(plant: Site, year: number): PlantReferences {
 
 export function measurementBasis(providers: Set<string>) {
   const [provider] = providers
-  if (providers.size === 1 && catalogue.basis[provider]) return t(`chart.${catalogue.basis[provider]}`)
+  if (providers.size === 1 && catalogue.basis[provider])
+    return t(`chart.${catalogue.basis[provider]}`)
 }
 
 function link(text: string, href: string) {
@@ -56,7 +57,9 @@ function link(text: string, href: string) {
 }
 
 function publications(year: number) {
-  return Object.entries(catalogue.publications).filter(([, item]) => !item.year || item.year === year)
+  return Object.entries(catalogue.publications).filter(
+    ([, item]) => !item.year || item.year === year,
+  )
 }
 
 function publicationLink(key: string, item: Publication) {
@@ -104,13 +107,13 @@ function addReports(group: SourceGroup, year: number) {
     const months = Object.entries(report.monthlyReports ?? {})
     months.sort(([a], [b]) => Number(a) - Number(b))
     for (const [month, url] of months) {
-      const label = date(`${year}-${month}`, { month: 'long' })
+      const label = date(`${year}-${month.padStart(2, '0')}`, { month: 'long' })
       group.months.push(link(`${provider} ${label}`, url))
     }
   }
 }
 
-/** Combine the publication index with reports for this year and individual site credits. */
+/** Keep general publications and plant credits tied to the active reporting year. */
 function groupedLinks(year: number, plants: Site[]) {
   const groups = new Map<string, SourceGroup>()
 
@@ -120,12 +123,14 @@ function groupedLinks(year: number, plants: Site[]) {
     return section
   }
 
-  for (const [key, item] of publications(year)) group(item.group).addPublication(key, item)
-  addReports(group('reports'), year)
+  for (const [key, item] of publications(year)) {
+    if (item.group !== 'reports') group(item.group).addPublication(key, item)
+  }
 
   for (const plant of plants) {
     const { notice } = referencesFor(plant, year)
-    if (notice) group('operators').addLink(t('ui.references.notice', { plant: plant.label }), notice)
+    if (notice)
+      group('operators').addLink(t('ui.references.notice', { plant: plant.label }), notice)
     if (plant.location_source) group('locations').addLink(plant.label, plant.location_source)
     if (plant.profile_source) group('history').addLink(plant.label, plant.profile_source)
   }
@@ -142,6 +147,61 @@ function linkList(anchors: Iterable<HTMLAnchorElement>) {
   return list
 }
 
+function disclosure(key: string, title: string, expanded: Set<string>) {
+  const row = el('details')
+  row.dataset.group = key
+  row.open = expanded.has(key)
+  row.ontoggle = () => {
+    if (!row.isConnected) return
+    if (row.open) expanded.add(key)
+    else expanded.delete(key)
+  }
+  const summary = el('summary', '', title)
+  summary.append(icon('down'))
+  row.append(summary)
+  return row
+}
+
+function appendGroup(row: HTMLElement, group: SourceGroup) {
+  for (const note of group.notes) row.append(el('p', 'muted', t(note)))
+  if (group.links.size) row.append(linkList(group.links.values()))
+  if (group.months.length) row.append(linkList(group.months))
+}
+
+/** List each year with operating reports in the catalogue. */
+function operatingReports(expanded: Set<string>) {
+  const reports = disclosure('reports', t('ui.references.reports'), expanded)
+  const years = new Set(
+    Object.keys(catalogue.provenance)
+      .filter((key) => /^\d{4}$/.test(key))
+      .map(Number),
+  )
+  const dated = new Map<number, SourceGroup>()
+  const undated = new SourceGroup()
+  for (const [key, item] of Object.entries(catalogue.publications)) {
+    if (item.group !== 'reports') continue
+    if (!item.year) {
+      undated.addPublication(key, item)
+      continue
+    }
+    years.add(item.year)
+    const group = dated.get(item.year) ?? new SourceGroup()
+    group.addPublication(key, item)
+    dated.set(item.year, group)
+  }
+  appendGroup(reports, undated)
+  for (const year of [...years].sort((a, b) => b - a)) {
+    const group = dated.get(year) ?? new SourceGroup()
+    addReports(group, year)
+    if (!group.links.size && !group.months.length) continue
+    const row = disclosure(`reports-${year}`, String(year), expanded)
+    row.className = 'source-year'
+    appendGroup(row, group)
+    reports.append(row)
+  }
+  if (reports.childElementCount > 1) return reports
+}
+
 function sourceDirectory(year: number, plants: Site[], expanded: Set<string>) {
   const directory = el('div', 'source-directory')
   const groups = groupedLinks(year, plants)
@@ -154,17 +214,7 @@ function sourceDirectory(year: number, plants: Site[], expanded: Set<string>) {
     section.append(heading)
 
     if (category === 'electricity') {
-      const mix = el('details')
-      mix.dataset.group = 'production-mix'
-      mix.open = expanded.has('production-mix')
-      mix.ontoggle = () => {
-        if (!mix.isConnected) return
-        if (mix.open) expanded.add('production-mix')
-        else expanded.delete('production-mix')
-      }
-      const summary = el('summary', '', t('national.heading'))
-      summary.append(icon('down'))
-      mix.append(summary)
+      const mix = disclosure('production-mix', t('national.heading'), expanded)
       for (const note of ['credit', 'intro', 'oilEstimate', 'nekScope']) {
         mix.append(el('p', 'muted', t(`national.${note}`)))
       }
@@ -172,24 +222,16 @@ function sourceDirectory(year: number, plants: Site[], expanded: Set<string>) {
     }
 
     for (const key of keys) {
+      if (key === 'reports') {
+        const reports = operatingReports(expanded)
+        if (reports) section.append(reports)
+        continue
+      }
       const group = groups.get(key)
       if (!group || (!group.links.size && !group.months.length)) continue
 
-      const title = t(`ui.references.${key}`, { year }, key)
-      const row = el('details')
-      row.dataset.group = key
-      row.open = expanded.has(key)
-      row.ontoggle = () => {
-        if (!row.isConnected) return
-        if (row.open) expanded.add(key)
-        else expanded.delete(key)
-      }
-      const summary = el('summary', '', title)
-      summary.append(icon('down'))
-      row.append(summary)
-      for (const note of group.notes) row.append(el('p', 'muted', t(note)))
-      if (group.links.size) row.append(linkList(group.links.values()))
-      if (group.months.length) row.append(linkList(group.months))
+      const row = disclosure(key, t(`ui.references.${key}`, {}, key), expanded)
+      appendGroup(row, group)
       section.append(row)
     }
     if (section.querySelector('details')) directory.append(section)

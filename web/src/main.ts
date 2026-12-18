@@ -6,7 +6,7 @@ import { prepareSources } from './sources.ts'
 import { init, setLanguage, t, type Language } from './i18n.ts'
 import prepareMap from './sections/map/index.ts'
 import prepareNational from './sections/national/index.ts'
-import { button, el, get } from './ui.ts'
+import { button, el, get, icon } from './ui.ts'
 
 async function start() {
   try {
@@ -58,9 +58,12 @@ async function start() {
     controller.signal,
   )
   const views = [updateMap, updateNational]
+  const projectLink = get('.project-link')
+  projectLink.prepend(icon('github'))
 
   function refresh() {
     get('footer strong').textContent = t('ui.group')
+    projectLink.setAttribute('aria-label', t('ui.projectLink'))
     for (const update of views) update(year)
   }
   refresh()

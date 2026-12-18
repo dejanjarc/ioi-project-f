@@ -20,8 +20,8 @@
       "noDay": "No hourly plant measurements for this date.",
       "noYear": "National hourly data are unavailable for {year}.",
       "nekScope": "NEK Krško plant output includes Croatia’s share. The two series use separate reporting scopes.",
-      "oilEstimate": "The CSV derives the oil entry from an ENTSO-E monthly total.",
-      "credit": "National data: 2025_production_by_source.csv. Plant data: hourly.csv. Hatched periods sum only the hours with data for all sources. Missing hours are not estimated.",
+      "oilEstimate": "Oil generation estimates use monthly totals from ENTSO-E.",
+      "credit": "Hatched periods sum only the hours with data for all sources. Missing hours are not estimated.",
       "sources": {
         "jedrska": "Nuclear generation",
         "pretocne_he": "Run-of-river hydro generation",
@@ -63,6 +63,7 @@
     },
     "ui": {
       "group": "Group F",
+      "projectLink": "Project on GitHub",
       "title": "Electricity in Slovenia",
       "language": "Language",
       "close": "Close",
@@ -83,7 +84,7 @@
         "electricity": "Electricity and plant information",
         "geography": "Geography and attribution",
         "generation": "Generation and grid deliveries",
-        "reports": "Operating reports for {year}",
+        "reports": "Operating reports",
         "operators": "Operator reports and notices",
         "history": "Plant profiles and history",
         "maps": "Boundaries and coastlines",
@@ -93,7 +94,6 @@
         "coverage": "{provider} reporting scope",
         "notice": "{plant} reconnection notice",
         "titles": {
-          "naturalEarthGeoJSON": "Country GeoJSON",
           "nekHistory": "NEK history",
           "tesHistory": "TEŠ history",
           "tebFuels": "TEB fuels",
@@ -501,8 +501,8 @@
       "noDay": "Za ta datum ni urnih meritev elektrarne.",
       "noYear": "Državni urni podatki za leto {year} niso na voljo.",
       "nekScope": "Proizvodnja NEK Krško vključuje hrvaški delež. Niza podatkov imata različen obseg poročanja.",
-      "oilEstimate": "Podatek za nafto v CSV-ju izhaja iz mesečne vsote ENTSO-E.",
-      "credit": "Podatki za Slovenijo: 2025_production_by_source.csv. Podatki za elektrarne: hourly.csv. Šrafirana obdobja prikazujejo vsoto samo za ure s podatki za vse vire. Manjkajočih ur ne ocenjujemo.",
+      "oilEstimate": "Ocene proizvodnje iz nafte temeljijo na mesečnih vsotah ENTSO-E.",
+      "credit": "Šrafirana obdobja prikazujejo vsoto samo za ure s podatki za vse vire. Manjkajočih ur ne ocenjujemo.",
       "sources": {
         "jedrska": "Jedrska proizvodnja",
         "pretocne_he": "Proizvodnja pretočnih HE",
@@ -544,6 +544,7 @@
     },
     "ui": {
       "group": "Skupina F",
+      "projectLink": "Projekt na GitHubu",
       "title": "Električna energija v Sloveniji",
       "language": "Jezik",
       "close": "Zapri",
@@ -564,7 +565,7 @@
         "electricity": "Električna energija in elektrarne",
         "geography": "Geografski podatki in avtorstvo",
         "generation": "Proizvodnja in oddaja v omrežje",
-        "reports": "Poročila o obratovanju za leto {year}",
+        "reports": "Poročila o obratovanju",
         "operators": "Poročila in obvestila upravljavcev",
         "history": "Predstavitve in zgodovina elektrarn",
         "maps": "Meje in obale",
@@ -574,7 +575,6 @@
         "coverage": "Obseg podatkov {provider}",
         "notice": "Obvestilo o ponovnem priklopu {plant}",
         "titles": {
-          "naturalEarthGeoJSON": "GeoJSON držav",
           "nekHistory": "Zgodovina NEK",
           "tesHistory": "Zgodovina TEŠ",
           "tebFuels": "Goriva TEB",

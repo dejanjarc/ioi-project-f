@@ -102,3 +102,15 @@ footer strong {
   white-space: nowrap;
   color: var(--teal);
 }
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 4px;
+  color: var(--teal);
+  text-underline-offset: 3px;
+}
+.project-link .icon {
+  width: 15px;
+  height: 15px;
+}

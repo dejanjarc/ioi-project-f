@@ -292,8 +292,9 @@ python3 data/scripts/validate_localization.py
 - **References.** Edit [references.json](data/references.json) to change the source directory. The order of `categories`
   and their groups controls the popup. Each publication uses a `group` and `url`. Set `year` for dated sources and
   `provider` when the publication key differs from the measurement provider. Use `note` for an attribution key in the
-  translation dictionary and `licence` for a related publication key. The popup also reads annual and monthly links from
-  `provenance`, notices from `plants` and location credits from the register.
+  translation dictionary and `licence` for a related publication key. **Operating reports** lists each year with annual,
+  coverage or monthly links in `provenance` or dated publications in the `reports` group. Notices come from `plants`
+  and location credits from the register.
 - **Translations.** Keep keys and placeholders consistent across languages. Use `plants[plant_id]` and
   `sources[source_type]` for descriptions. Preserve official names, IDs and units.
 

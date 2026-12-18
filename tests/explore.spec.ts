@@ -411,7 +411,8 @@ test('Data sources groups the local catalogue and retains open sections across l
     if (plant.location_source) expect(urls).toContain(plant.location_source)
   }
   const reports = directory.locator('[data-group="reports"]')
-  await reports.locator('summary').press('Enter')
+  await reports.getByText('Operating reports', { exact: true }).press('Enter')
+  await reports.getByText(year, { exact: true }).press('Enter')
   const monthly = catalogue.provenance[year].ELES.monthlyReports
   const sorted = Object.keys(monthly)
     .sort()
@@ -428,6 +429,7 @@ test('Data sources groups the local catalogue and retains open sections across l
     'Geografski podatki in avtorstvo',
   ])
   await expect(reports.getByRole('link', { name: 'ELES januar' })).toBeVisible()
+  await expect(directory).not.toContainText(/\.(csv|geojson|json)\b/i)
   await expect(directory).not.toContainText('ui.references.')
   await expect(directory.locator('a:not([rel="noopener noreferrer"])')).toHaveCount(0)
   await page.keyboard.press('Escape')
@@ -437,7 +439,9 @@ test('Data sources groups the local catalogue and retains open sections across l
   await expect(directory).toBeVisible()
   await inspect(page, 'sources-mobile')
   for (const row of await directory.locator('details').all()) {
-    if (!(await row.evaluate((el) => el.hasAttribute('open')))) await row.locator('summary').click()
+    if (!(await row.evaluate((el) => el.hasAttribute('open')))) {
+      await row.locator(':scope > summary').click()
+    }
   }
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
@@ -452,6 +456,9 @@ test('Data sources follows new publications, category order and reporting years 
     group: 'history',
     url: 'https://example.org/older',
     year: 1990,
+  }
+  modified.provenance['2024'] = {
+    ELES: { annual: 'https://example.org/2024-report' },
   }
   let requests = 0
   await page.route('**/data/references.json', (route) => {
@@ -468,6 +475,14 @@ test('Data sources follows new publications, category order and reporting years 
     'https://example.org/report',
   )
   await expect(directory.locator('a[href="https://example.org/older"]')).toHaveCount(0)
+  await directory.getByText('Operating reports', { exact: true }).click()
+  const years = directory.locator('.source-year > summary')
+  await expect(years).toHaveText(['2025', '2024'])
+  await directory.locator('[data-group="reports-2024"] > summary').click()
+  await expect(directory.getByRole('link', { name: 'ELES annual report' })).toHaveAttribute(
+    'href',
+    'https://example.org/2024-report',
+  )
   await page.keyboard.press('Escape')
   await page.locator('.sources').click()
   await expect(directory).toBeVisible()
