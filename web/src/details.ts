@@ -27,7 +27,7 @@ function overview(p: Plant, series: Series, hasAnnual: boolean) {
     [t('details.fuel'), text('fuel_or_resource')],
     [
       p.capacity_basis ? t(`details.capacity.${p.capacity_basis}`) : '',
-      p.capacity_mw != null ? `${number(p.capacity_mw, { maximumFractionDigits: 5 })} ${capacityUnit}` : '',
+      p.capacity_mw != null ? `${number(p.capacity_mw)} ${capacityUnit}` : '',
     ],
     [t('details.construction'), String(p.construction_start ?? '')],
     [text('milestone'), String(p.milestone_year ?? '')],
@@ -54,6 +54,7 @@ export function plantDetails(data: Dataset, year: number, plant: Plant): DialogV
   const annual = reported?.value ?? calculated?.value
   const hasMonthly = supported(series, 'month')
   const state = new ChartState(series, plant.source_type === 'pumped_storage' ? 'hours' : 'seasons')
+  state.yearly = annual != null
   const { events } = referencesFor(plant, year)
 
   return {
@@ -82,8 +83,7 @@ export function plantDetails(data: Dataset, year: number, plant: Plant): DialogV
       let summary: HTMLElement | undefined
       if (annual != null) {
         summary = el('div')
-        const value = number(annual, { maximumFractionDigits: 6 })
-        summary.append(el('p', 'annual-output', `${value} GWh`))
+        summary.append(el('p', 'annual-output', `${number(annual)} GWh`))
         if (calculated?.partial) summary.append(el('p', 'muted', t('chart.partial')))
         const annualBasis = measurementBasis(annualSources)
         if (annualBasis) summary.append(el('p', 'muted basis', annualBasis))
@@ -105,7 +105,7 @@ export function plantDetails(data: Dataset, year: number, plant: Plant): DialogV
         ]),
       )
       const charts = { state, color, tip }
-      const redrawComparison = hasMonthly ? comparison(extra, charts) : undefined
+      let redrawComparison: (() => void) | undefined
       const basis = measurementBasis(providers)
       const redraw = production(main, {
         ...charts,
@@ -113,7 +113,10 @@ export function plantDetails(data: Dataset, year: number, plant: Plant): DialogV
         monthlyBasis: basis ? el('p', 'muted basis', basis) : undefined,
         onYearlyChange(yearly) {
           extra.hidden = yearly
-          if (!yearly) redrawComparison?.()
+          if (!yearly && hasMonthly) {
+            if (redrawComparison) redrawComparison()
+            else redrawComparison = comparison(extra, charts)
+          }
         },
         annotations,
         monthlyOnly: t('chart.monthlyOnly'),
