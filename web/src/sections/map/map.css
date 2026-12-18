@@ -5,17 +5,19 @@
   position: relative;
   overflow: hidden;
   background: var(--water);
-  --water: #cde5f2;
-  --land: #e9edef;
-  --austria: #e4ede7;
-  --italy: #f0ece3;
-  --croatia: #e9e9f2;
-  --hungary: #f3e8e4;
-  --outline: #a7b8bf;
-  --region: #fcfdfc;
-  --line: #bcced5;
-  --highlight: #d7eae9;
-  --selected: #bde1de;
+  --water: #c8e5f4;
+  --land: #efe7d9;
+  --austria: #e7ead9;
+  --italy: #f3e7d2;
+  --croatia: #efdfd3;
+  --hungary: #eee2eb;
+  --outline: #a49e90;
+  --country-line: #537f79;
+  --region: #b5d7cf;
+  --line: #789f98;
+  --highlight: #95cec3;
+  --selected: #80c4b8;
+  --label-highlight: 52%;
 }
 [data-theme="dark"] .map-page {
   --water: #112937;
@@ -25,10 +27,12 @@
   --croatia: #31364a;
   --hungary: #42353c;
   --outline: #536674;
+  --country-line: #75929f;
   --region: #314c60;
   --line: #587284;
   --highlight: #426b78;
   --selected: #336d70;
+  --label-highlight: 33%;
 }
 
 /* Geography */
@@ -65,7 +69,7 @@
 }
 :where(.map-page) .country {
   fill: #8da7b4;
-  stroke: #75929f;
+  stroke: var(--country-line);
   stroke-width: 2.7;
   vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
@@ -132,13 +136,13 @@
   stroke-width: 1.5;
 }
 :where(.map-page) .label rect {
-  fill: var(--surface);
-  stroke: var(--border);
-  stroke-width: 0.8;
+  fill: color-mix(in srgb, var(--source) 15%, var(--surface));
+  stroke: var(--source);
+  stroke-width: 1.25;
   filter: drop-shadow(0 1px 2px #14314c21);
 }
 :where(.map-page) .label line {
-  stroke: #8297a4;
+  stroke: var(--source);
   stroke-width: 1.1;
 }
 :where(.map-page) .label text {
@@ -146,15 +150,12 @@
   font-size: 12.5px;
   font-weight: 680;
 }
-:where(.map-page) .chosen rect,
-:where(.map-page) .chosen line,
-:where(.map-page) .label.active rect,
-:where(.map-page) .label.active line {
-  stroke: var(--source);
-  stroke-width: 1.5;
+:where(.map-page) .label:is(.active, .chosen) rect {
+  fill: color-mix(in srgb, var(--source) var(--label-highlight), var(--surface));
+  stroke-width: 2;
 }
-:where(.map-page) .label.active line {
-  stroke-width: 2.8;
+:where(.map-page) .label:is(.active, .chosen) line {
+  stroke-width: 2;
 }
 
 /* Map panels and source filters */
@@ -605,7 +606,7 @@
   stroke: white;
   stroke-width: 3px;
 }
-.map-page .surroundings {
+[data-theme="dark"] .map-page .surroundings {
   filter: grayscale(1);
 }
 @media (min-width: 900px) {

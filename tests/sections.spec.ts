@@ -185,9 +185,7 @@ test('Electricity generation guide has navigable articles in both languages', as
   ).toBeFocused()
 })
 
-test('The grayscale map labels rivers and lists regions matching the active filters', async ({
-  page,
-}) => {
+test('The map labels rivers and lists regions matching the active filters', async ({ page }) => {
   await page.goto('/')
   const regions = page.locator('.keyboard-select')
   await expect(regions.locator('option:not([hidden])')).toHaveText([
@@ -655,4 +653,21 @@ test('Heatmap comparisons preserve a reference scale and follow the chart on req
   await west.dispatchEvent('click')
   await expect(trigger).toHaveText('Posavska')
   expect(await plot?.evaluate((node) => node.isConnected)).toBe(true)
+})
+
+test('Plant labels show their source colour in both themes and intensify on focus', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.locator('#national-chart-source').selectOption('jedrska')
+  const label = page.locator('[data-label="nek"] rect')
+  const pin = page.locator('[data-plant="nek"]')
+  for (const theme of ['light', 'dark']) {
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    const fill = await label.evaluate((node) => getComputedStyle(node).fill)
+    await expect(label).toHaveCSS('stroke', 'rgb(38, 150, 83)')
+    await pin.focus()
+    await expect(label).not.toHaveCSS('fill', fill)
+    await page.locator('header .theme').click()
+  }
 })

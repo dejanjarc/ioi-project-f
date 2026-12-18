@@ -49,8 +49,13 @@ export function plantLayer(
 
   function open(plant: Plant) {
     state.selected = plant
-    pins.classed('chosen', (p) => p === plant)
+    markSelected()
     onOpen(plant)
+  }
+
+  function markSelected() {
+    pins.classed('chosen', (p) => p === state.selected)
+    labels.classed('chosen', (p) => p === state.selected)
   }
 
   function highlight(id: string | null) {
@@ -109,7 +114,7 @@ export function plantLayer(
   function filter() {
     visiblePlants = data.plants.filter((p) => state.matchesRegion(p))
     clusterCache = undefined
-    pins.classed('chosen', (p) => p === state.selected)
+    markSelected()
     highlight(null)
   }
 
@@ -203,7 +208,7 @@ export function plantLayer(
       }
       rect ??= centeredBox(x, y, labelWidth(label), 26, width, height)
       occupied.push(rect)
-      group.attr('display', null).classed('chosen', !!selected)
+      group.attr('display', null)
       group
         .select('line')
         .attr('x1', x)
