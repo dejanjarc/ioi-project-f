@@ -149,22 +149,24 @@
       "contracts": "Contracted exchanges",
       "imports": "Imports",
       "exports": "Exports",
-      "heatKey": "Largest visible plant output (GWh)",
-      "noAnnual": "Unshaded: no annual data in this selection.",
+      "heatKey": "Largest plant output ({unit})",
+      "noAnnual": "Unshaded regions have no matching annual data.",
       "withdrawals": "Blue indicates net withdrawals.",
       "noTrade": "No exchanges reported for this year",
       "guideText": {
-        "first": "Choose a year and filter the pins by generation type.",
-        "second": "Drag to move the map. Use the wheel, pinch or zoom controls to look closer.",
-        "third": "Select a region to show its plants on the map. Open a pin to explore its charts by month, day or hour.",
-        "fourth": "Each region shows the largest annual output of a visible plant. The map uses the sum of 12 monthly values or, if unavailable, the reported annual figure.",
+        "first": "Choose a generation source to filter the map. On a phone, drag across the chart to change the time or tap a source row to select it.",
+        "second": "Select a numbered group to zoom in. Pinch or use the zoom controls, then drag to move the map.",
+        "third": "Select a region to see its plants. Double-click to zoom to the region. Open a dot or label for plant details.",
+        "fourth": "With the heatmap on, select several regions on the map or in the region menu. Colours show the largest matching plant output in each region. Turn on Follow chart to compare the period under the chart cursor.",
         "fifth": "Arrows show contracted exchanges with Slovenia. Wider arrows mean more energy. Hover, tap or focus an arrow for both amounts."
       },
       "allRegions": "All regions",
       "allTypes": "All types",
       "cluster": "{source}, plants: {count}. Zoom in",
       "focus": "Focus selection",
-      "regionCount": "Regions ({count})"
+      "regionCount": "Regions ({count})",
+      "follow": "Follow chart",
+      "noPeriod": "Unshaded regions have no matching readings."
     },
     "details": {
       "title": "About the plant",
@@ -626,22 +628,24 @@
       "contracts": "Pogodbeni prenosi",
       "imports": "Uvoz",
       "exports": "Izvoz",
-      "heatKey": "Največja proizvodnja vidne elektrarne (GWh)",
-      "noAnnual": "Brez barve: ni letnih podatkov za izbor.",
+      "heatKey": "Največja proizvodnja elektrarne ({unit})",
+      "noAnnual": "Neobarvane regije nimajo ustreznih letnih podatkov.",
       "withdrawals": "Modra označuje neto odjem.",
       "noTrade": "Za to leto ni podatkov o prenosih",
       "guideText": {
-        "first": "Izberite leto in filtrirajte elektrarne po vrsti proizvodnje.",
-        "second": "Zemljevid premikate z vlečenjem. Približajte ga s kolescem, prstoma ali drsnikom.",
-        "third": "Izberite regijo za prikaz njenih elektrarn na zemljevidu. Odprite žebljiček za prikaz po mesecih, dnevih ali urah.",
-        "fourth": "Barva regije prikazuje največjo letno proizvodnjo posamezne vidne elektrarne. Zemljevid uporabi vsoto 12 mesečnih vrednosti. Če te niso na voljo, uporabi podatek iz letnega poročila.",
+        "first": "Izberite vir proizvodnje za filtriranje elektrarn. Na telefonu s potegom po grafu izberete čas, z dotikom vrstice pod grafom pa vir.",
+        "second": "Zemljevid povečate z dotikom oštevilčene skupine, z dvema prstoma ali z drsnikom. Povečan zemljevid premikate z vlečenjem.",
+        "third": "Izberite regijo za prikaz elektrarn. Z dvoklikom približate regijo. Za podrobnosti izberite piko ali ime elektrarne.",
+        "fourth": "Na toplotnem zemljevidu lahko izberete več regij na zemljevidu ali v meniju. Barva prikazuje največjo proizvodnjo posamezne elektrarne v regiji glede na filtre. Z možnostjo »Sledi grafu« primerjate podatke za izbrano obdobje na grafu.",
         "fifth": "Puščice prikazujejo pogodbene prenose s Slovenijo. Širša puščica pomeni več energije. Za količine se dotaknite puščice ali jo označite z miško ali tipkovnico."
       },
       "allRegions": "Vse regije",
       "allTypes": "Vse vrste",
       "cluster": "{source}, število elektrarn: {count}. Približaj",
       "focus": "Približaj izbor",
-      "regionCount": "Regije ({count})"
+      "regionCount": "Regije ({count})",
+      "follow": "Sledi grafu",
+      "noPeriod": "Neobarvane regije nimajo meritev za izbrano obdobje."
     },
     "details": {
       "title": "O elektrarni",

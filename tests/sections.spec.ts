@@ -31,12 +31,14 @@ test('Sections, dialogs and regional layers share the same selection', async ({ 
   await page.locator('#national-chart-source').selectOption('veter')
   expect(await area.evaluate((node) => getComputedStyle(node).fill)).not.toBe(color)
   await page.locator('#national-chart-source').selectOption('')
-  await page.locator('.keyboard-select').selectOption('SI036')
+  await page.locator('.region-picker summary').click()
+  await page.locator('.region-menu input[value=SI036]').check()
+  await button('Focus selection').click()
   await expect(page.locator('.pin:visible')).toHaveCount(7)
   await expect(button('Expand map')).toHaveCount(0)
   await expect(page.locator('header .theme')).toBeVisible()
-  await expect(page.locator('.keyboard-select')).toHaveValue('SI036')
-  await expect(page.locator('.zoom input')).toHaveValue('3')
+  await expect(page.locator('.region-picker summary')).toHaveText('Posavska')
+  expect(Number(await page.locator('.zoom input').inputValue())).toBeGreaterThan(1)
   await page.locator('header').getByText('SL', { exact: true }).click()
   await expect(page.locator('[data-country=austria]')).toHaveAttribute(
     'aria-label',
@@ -134,7 +136,7 @@ test('National, source and plant views keep the same local hour', async ({ page 
   await expect(page.locator('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.locator('[data-plant=razdrto]')).toHaveClass(/chosen/)
-  await expect(national.locator('aside')).toContainText('1.15 MW')
+  await expect(national.locator('aside')).toContainText('1.2 MW')
   await expect(national.locator('aside')).toContainText(
     'Hourly data for this turbine are unavailable.',
   )
@@ -183,7 +185,7 @@ test('Electricity generation guide has navigable articles in both languages', as
   ).toBeFocused()
 })
 
-test('The grayscale map labels rivers and lists only regions with measurements', async ({
+test('The grayscale map labels rivers and lists regions matching the active filters', async ({
   page,
 }) => {
   await page.goto('/')
@@ -197,7 +199,7 @@ test('The grayscale map labels rivers and lists only regions with measurements',
     'Savinjska',
   ])
   await page.locator('#show-unmeasured').check()
-  await expect(regions.locator('option:not([hidden])')).toHaveCount(6)
+  await expect(regions.locator('option[value=SI032]')).toHaveText('Podravska')
   await expect(page.locator('.river-labels text:visible')).toContainText(['Soča', 'Sava', 'Drava'])
   await expect(page.locator('#map image')).toHaveCount(0)
   await regions.selectOption('SI036')
@@ -286,6 +288,7 @@ test('The mix switches time scales and units and reports incomplete local days',
   await expect(slider).toHaveAttribute('aria-valuetext', '31 December 2025')
   await expect(mix.locator('.national-values li')).toHaveCount(10)
   await expect(mix.locator('.national-values li').first()).toContainText('16.9 GWh')
+  await expect(mix.locator('.national-grid text').first()).toHaveText('0.0')
   await mix.getByRole('button', { name: 'Share of national generation' }).click()
   await expect(mix.locator('.national-values li').first()).toContainText('%')
   await date.fill('2025-10-26')
@@ -314,4 +317,299 @@ test('The mix switches time scales and units and reports incomplete local days',
   await expect(methods.getByText('National data:', { exact: false })).toBeVisible()
   await expect(methods.getByText('Domestic generation only.', { exact: false })).toBeVisible()
   await expect(methods.getByText('ENTSO-E monthly total', { exact: false })).toBeVisible()
+})
+
+test('Source groups expand and region output follows the same filters as the dots', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const region = page.locator('[data-id=SI032]')
+  const tooltip = page.locator('main .tooltip')
+  const hover = () => region.dispatchEvent('pointerenter', { pointerType: 'mouse' })
+  await hover()
+  await expect(tooltip).toContainText('No plants match')
+  await page.locator('#show-unmeasured').check()
+  await hover()
+  await expect(tooltip).toContainText('Mapped plants 5')
+  const cluster = page.locator('.cluster:visible').first()
+  await expect(cluster).toHaveAccessibleName(/plants: \d+/)
+  await expect(cluster.locator('svg')).toBeVisible()
+  await cluster.press('Enter')
+  await expect(page.locator('.zoom input')).toHaveValue('2.5')
+  await page.getByRole('button', { name: 'Reset map' }).click()
+  await page.locator('#show-heat').check()
+  await page.locator('#national-chart-source').selectOption('jedrska')
+  await expect(page.locator('.cluster')).toHaveCount(0)
+  await expect(page.locator('.region[style*="fill"]')).toHaveCount(1)
+  await page.locator('[data-id=SI036]').dispatchEvent('pointerenter', { pointerType: 'mouse' })
+  await expect(tooltip).toContainText('Mapped plants 1')
+  await expect(tooltip).toContainText('NEK')
+  await page.locator('[data-id=SI037]').dispatchEvent('click')
+  await expect(page.locator('.heat-scale')).toBeHidden()
+})
+
+test('Zoomed layouts keep controls separate and leave browser zoom available', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#show-heat').check()
+  await page.locator('#show-flows').check()
+  await page.locator('#show-unmeasured').check()
+  await page.locator('header').getByText('SL', { exact: true }).click()
+  for (const [width, height] of [
+    [1920, 1080],
+    [1024, 576],
+    [900, 500],
+    [768, 432],
+    [610, 380],
+    [390, 740],
+    [320, 520],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const collisions = await page.evaluate(() => {
+      const controls = [
+        ...document.querySelectorAll(
+          '.map-options, #filters, .map-source, #navigation, #compass, .heat-legend, .flow-key, .chart-link, .sources, .map-credit',
+        ),
+      ]
+      const boxes = controls.map((el) => el.getBoundingClientRect())
+      return controls
+        .filter((_, i) => {
+          const a = boxes[i]
+          if (!a.width) return false
+          return (
+            a.left < 0 ||
+            a.right > innerWidth ||
+            boxes.some(
+              (b, j) =>
+                i !== j &&
+                b.width &&
+                a.left < b.right &&
+                b.left < a.right &&
+                a.top < b.bottom &&
+                b.top < a.bottom,
+            )
+          )
+        })
+        .map((el) => el.id || el.className)
+    })
+    expect(collisions, String(width)).toEqual([])
+    expect(
+      await page.locator('main').evaluate((el) => el.scrollWidth <= el.clientWidth),
+      String(width),
+    ).toBe(true)
+  }
+  const allowed = await page
+    .locator('#map')
+    .evaluate((el) =>
+      el.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -120, cancelable: true })),
+    )
+  expect(allowed).toBe(true)
+})
+
+test.describe('Phone exploration', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } })
+
+  test('Every individual marker has a label and both wind plants have Slovenian details', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await page.locator('#show-unmeasured').check()
+    for (const width of [320, 375, 768, 1366]) {
+      await page.setViewportSize({ width, height: 812 })
+      await expect
+        .poll(async () =>
+          page.locator('#map').evaluate((map) => {
+            const ids = (selector: string, key: string) =>
+              Array.from(map.querySelectorAll(selector))
+                .filter((node) => node.getClientRects().length)
+                .map((node) => node.getAttribute(key))
+            const labels = new Set(ids('.label', 'data-label'))
+            return ids('.pin', 'data-plant').filter((id) => !labels.has(id))
+          }),
+        )
+        .toEqual([])
+    }
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.locator('header').getByText('SL', { exact: true }).tap()
+    await page.locator('.map-source').selectOption('veter')
+    await expect(page.locator('#national-chart-source')).toHaveValue('veter')
+    for (const id of ['razdrto', 'dolenja_vas']) {
+      await page.locator(`[data-label="${id}"] text`).tap()
+      await expect(page.locator('dialog dd').getByText('Veter', { exact: true })).toBeVisible()
+      await expect(page.locator('dialog')).not.toContainText(/Wind|First operation|The marker/)
+      await page.locator('dialog .dismiss').tap()
+    }
+  })
+
+  test('One finger scrolls the overview and a pinch zooms the map', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.pin:visible').first()).toBeVisible()
+    const client = await page.context().newCDPSession(page)
+    for (const y of [500, 460, 420, 380, 340]) {
+      await client.send('Input.dispatchTouchEvent', {
+        type: y === 500 ? 'touchStart' : 'touchMove',
+        touchPoints: [{ x: 180, y }],
+      })
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect.poll(() => page.locator('main').evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+    await page.locator('main').evaluate((el) => (el.scrollTop = 0))
+    for (const span of [40, 60, 80, 100]) {
+      await client.send('Input.dispatchTouchEvent', {
+        type: span === 40 ? 'touchStart' : 'touchMove',
+        touchPoints: [
+          { x: 180 - span, y: 380 },
+          { x: 180 + span, y: 380 },
+        ],
+      })
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect
+      .poll(async () => Number(await page.locator('.zoom input').inputValue()))
+      .toBeGreaterThan(1)
+  })
+
+  test('Scrubbing and stepping change the period without filtering the source', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await page.locator('.chart-link').tap()
+    const slider = page.locator('.mix-slider')
+    const last = Number(await slider.inputValue())
+    await page.getByRole('button', { name: 'Previous period' }).tap()
+    await expect(slider).toHaveValue(String(last - 1))
+    const chart = page.locator('.mix-plot svg')
+    const box = await chart.boundingBox()
+    if (!box) throw Error('Missing chart')
+    const client = await page.context().newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number) =>
+      client.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x: box.x + x, y: box.y + 120 }],
+      })
+    await touch('touchStart', 40)
+    const start = await page.locator('.national-time').textContent()
+    for (let x = 50; x <= 180; x += 10) await touch('touchMove', x)
+    await touch('touchEnd', 180)
+    await expect(page.locator('.national-time')).not.toHaveText(start ?? '')
+    await expect(page.locator('#national-chart-source')).toHaveValue('')
+  })
+
+  test('Tapping a source value filters the chart and map', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('.chart-link').tap()
+    const chart = page.locator('.mix-plot svg')
+    const row = page.locator('.national-values li').filter({ hasText: 'Wind' })
+    await row.tap({ position: { x: 240, y: 24 } })
+    await expect(page.locator('.map-source')).toHaveValue('veter')
+    await expect(chart).toBeInViewport()
+    await expect(page.locator('.mix-current')).toContainText('MWh')
+    await page.locator('.map-link').tap()
+    await expect(page.locator('.map-source')).toBeInViewport()
+  })
+
+  test('Day buttons cross chart windows and preserve the local hour', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('.chart-link').tap()
+    const scale = page.locator('.mix-scale')
+    const calendar = page.locator('.mix-date input')
+    const slider = page.locator('.mix-slider')
+    const previous = page.getByRole('button', { name: 'Previous period' })
+    const next = page.getByRole('button', { name: 'Next period' })
+    await scale.selectOption('hour')
+    await calendar.fill('2025-03-29')
+    await slider.press('Home')
+    for (let i = 0; i < 14; i += 1) await slider.press('ArrowRight')
+    await scale.selectOption('day')
+    await next.tap()
+    await expect(calendar).toHaveValue('2025-03-30')
+    await scale.selectOption('hour')
+    await expect(slider).toHaveAttribute('aria-valuetext', '14:00 UTC+02:00')
+    await scale.selectOption('day')
+    await next.tap()
+    await expect(calendar).toHaveValue('2025-03-31')
+    await next.tap()
+    await expect(calendar).toHaveValue('2025-04-01')
+    await previous.tap()
+    await expect(calendar).toHaveValue('2025-03-31')
+  })
+
+  test('Labels and dots stay separate on a narrow phone with all layers enabled', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/')
+    for (const id of ['show-unmeasured', 'show-heat', 'show-flows']) {
+      await page.locator(`#${id}`).check()
+    }
+    const labelsAndDots = page.locator(
+      '.label:visible rect, .pin:visible circle, .cluster:visible rect',
+    )
+    await expect
+      .poll(() =>
+        labelsAndDots.evaluateAll((elements) => {
+          const boxes = elements.map((node) => node.getBoundingClientRect())
+          return boxes.some((a, i) =>
+            boxes
+              .slice(i + 1)
+              .some(
+                (b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top,
+              ),
+          )
+        }),
+      )
+      .toBe(false)
+  })
+})
+
+test('Heatmap comparisons preserve a reference scale and follow the chart on request', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.locator('#show-heat').check()
+  const west = page.locator('[data-id=SI043]')
+  const east = page.locator('[data-id=SI036]')
+  const trigger = page.locator('.region-picker summary')
+  const color = () => west.evaluate((node: SVGPathElement) => node.style.fill)
+  const initial = await color()
+  expect(initial).not.toBe('')
+  await west.dispatchEvent('click')
+  expect(await color()).toBe(initial)
+  await expect(trigger).toHaveText('Goriška')
+  await trigger.click()
+  await page.locator('.region-menu input[value=SI036]').check()
+  await expect(trigger).toHaveText('Regions (2)')
+  await page.keyboard.press('Escape')
+  await expect(trigger).toHaveText('Regions (2)')
+  await expect(page.locator('.region[style*="fill"]')).toHaveCount(2)
+  await page.getByLabel('Follow chart').check()
+  const legend = page.locator('.heat-legend')
+  await expect(legend).toContainText('MWh')
+  const date = page.locator('.heat-time')
+  const latest = await date.textContent()
+  await page.locator('.mix-plot svg').hover({ position: { x: 120, y: 80 } })
+  await expect(date).not.toHaveText(latest ?? '')
+  const day = await page.locator('.mix-date input').inputValue()
+  await expect(date).toHaveText(
+    new Date(day).toLocaleDateString('en-GB', {
+      dateStyle: 'medium',
+      timeZone: 'Europe/Ljubljana',
+    }),
+  )
+  await page.locator('.mix-date input').fill('2025-01-01')
+  await east.dispatchEvent('pointerenter', { pointerType: 'mouse' })
+  await expect(page.locator('main .tooltip')).toContainText('16,848.6 MWh')
+  const first = await date.textContent()
+  await page.locator('.mix-slider').press('ArrowRight')
+  await expect(date).not.toHaveText(first ?? '')
+  await page.locator('.mix-scale').selectOption('month')
+  await expect(legend).toContainText('January 2025')
+  await expect(legend).toContainText('(GWh)')
+  await page.locator('.mix-scale').selectOption('hour')
+  await expect(legend).toContainText('(MW)')
+  await expect(legend).toContainText('UTC+01:00')
+  await page.getByLabel('Follow chart').uncheck()
+  await expect(date).toHaveText('2025')
+  await expect(trigger).toHaveText('Regions (2)')
+  await west.dispatchEvent('click')
+  await expect(trigger).toHaveText('Posavska')
 })

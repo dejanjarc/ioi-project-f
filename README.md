@@ -47,7 +47,7 @@ statistical region or power plant on the map, then use the charts to compare pro
 
 ### Explore the map
 
-Use **All regions** to select a region with at least one reported plant value for the selected year.
+Use **All regions** to filter the map. Double-click a region to zoom to its boundaries.
 The source dropdown in **Production by source** filters map markers and the chart. Use the chart to inspect hourly power or daily and monthly energy. Open a plant on the map
 to compare its available hourly observations with the national series. Changing a plant or source keeps the local date and hour. The national
 series covers Slovenia even when the map shows only a subset of plants.
@@ -64,11 +64,15 @@ series covers Slovenia even when the map shows only a subset of plants.
 6. **Compare periods** with the slider or step buttons. The vertical scale stays fixed for each plant, year and
    resolution. Use the back arrow or **Full year** to return to a broader view.
 
-**Production heatmap** compares the highest annual output of a visible mapped plant in each region. Point to a region to
-identify that plant. The map uses all 12 monthly values when available, otherwise the operator’s annual figure.
-For TE-TOL the map uses ELES net deliveries. The profile also shows production reported by the operator.
-An incomplete coverage warning flags missing hours.
-The reporting boundaries differ, so the map avoids adding site values into regional totals.
+**Production heatmap** shows the largest matching plant output in each region. Reporting boundaries differ, so the map
+does not add plant measurements into regional totals. For TE-TOL the map uses ELES net deliveries. The profile also
+shows production reported by the operator. An incomplete coverage warning flags missing hours.
+
+- Select regions on the map or tick them in the region menu. **Focus selection** fits them in view.
+- One selected region keeps the national colour scale for the active filters. Multiple regions share a scale based on their highest matching plant output.
+- The annual view uses all 12 monthly values when available, otherwise the reported annual figure.
+- Enable **Follow chart** to explore the month, day or hour under the chart cursor. The scale stays fixed across periods at the same resolution. Regions without matching measurements remain unshaded.
+- Disable **Follow chart** to return to the annual view.
 
 **Imports and exports** shows contracted cross-border exchanges for the selected year. Wider arrows represent more
 energy. Hover, tap or focus an arrow for both directions in GWh. These are scheduled exchanges, not metered flows.
@@ -268,6 +272,9 @@ any localized annotations and measurement notes. See the [plant view](web/src/de
 
 Both `npm run dev` and `npm run build` run `npm run data:prepare` automatically. After changing inputs during
 development, rerun preparation and refresh the browser.
+
+For each new plant, add the fuel or resource, milestone and context to both language entries in
+[localization.json](data/localization.json).
 
 ```sh
 python3 data/scripts/aggregate.py

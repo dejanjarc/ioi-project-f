@@ -9,7 +9,8 @@ import {
   type ZoomTransform,
 } from 'd3'
 import { numeric, type Dataset, type Plant } from '../data.ts'
-import { number, t } from '../i18n.ts'
+import { date, number, t } from '../i18n.ts'
+import type { Observation, Resolution, Series } from '../charts/series.ts'
 import type { State } from '../state.ts'
 import { el, type tooltip } from '../ui.ts'
 import type { Box } from './labels.ts'
@@ -75,55 +76,132 @@ export function annualOutput(
   return { plant, value, partial }
 }
 
-export function productionHeat(data: Dataset, state: State, legend: HTMLElement) {
-  legend.replaceChildren()
-  legend.hidden = !state.heat
-  const highest = new Map<string, NonNullable<ReturnType<typeof annualOutput>>>()
+export interface HeatPeriod {
+  scale: Resolution
+  key: string
+}
+
+const peaks = new WeakMap<Series, Map<Resolution, number>>()
+
+/** Keep the colour scale constant as the cursor crosses periods of the same length. */
+function seriesPeak(series: Series, scale: Resolution) {
+  const cache = peaks.get(series) ?? new Map<Resolution, number>()
+  const existing = cache.get(scale)
+  if (existing !== undefined) return existing
   let peak = 0
-  if (state.heat) {
-    for (const [region, sites] of data.byRegion) {
-      const included = !state.regions.size || state.regions.has(region)
-      if (!included && state.regions.size > 1) continue
-      for (const site of sites) {
-        if (!state.visible(site)) continue
-        const output = annualOutput(data, site, state.year)
-        if (output) peak = Math.max(peak, output.value)
-        if (included && output && output.value > (highest.get(region)?.value ?? -Infinity))
-          highest.set(region, output)
+  const blocks =
+    scale === 'month'
+      ? [series.months]
+      : scale === 'day'
+        ? series.days.values()
+        : series.hours.values()
+  for (const rows of blocks) {
+    for (const row of rows) if (row.value !== null) peak = Math.max(peak, row.value)
+  }
+  cache.set(scale, peak)
+  peaks.set(series, cache)
+  return peak
+}
+
+export function periodReading(series: Series, { scale, key }: HeatPeriod): Observation | undefined {
+  if (scale === 'month') return series.months.find((row) => row.key === key)
+  if (scale === 'day') return series.days.get(key.slice(0, 7))?.find((row) => row.key === key)
+  // Matching instants distinguishes the two autumn readings at 02:00.
+  const instant = Date.parse(key)
+  return series.hours.get(key.slice(0, 10))?.find((row) => Date.parse(row.key) === instant)
+}
+
+function heatDate({ scale, key }: HeatPeriod) {
+  if (scale === 'month') return date(key, { month: 'long', year: 'numeric' })
+  if (scale === 'day') return date(key, { dateStyle: 'medium' })
+  return `${date(key, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} UTC${key.slice(-6)}`
+}
+
+export function productionHeat(data: Dataset, state: State, legend: HTMLElement) {
+  const title = el('strong')
+  const timeLabel = el('span', 'heat-time')
+  const scale = el('div', 'heat-scale')
+  const stripe = el('i')
+  const minimum = el('span')
+  const maximum = el('span')
+  const withdrawals = el('span')
+  const missingNote = el('span')
+  scale.append(minimum, stripe, maximum)
+  legend.append(title, timeLabel, scale, withdrawals, missingNote)
+  let lastGradient = ''
+
+  return (period?: HeatPeriod) => {
+    const highest = new Map<string, NonNullable<ReturnType<typeof annualOutput>>>()
+    let peak = 0
+    if (state.heat) {
+      for (const [region, sites] of data.byRegion) {
+        const included = !state.regions.size || state.regions.has(region)
+        // One region still needs a country-wide reference. A comparison uses its chosen regions.
+        if (!included && state.regions.size > 1) continue
+        for (const site of sites) {
+          if (!state.visible(site)) continue
+          let output: ReturnType<typeof annualOutput>
+          if (period) {
+            const series = data.seriesFor(site.plant_id, state.year)
+            peak = Math.max(peak, seriesPeak(series, period.scale))
+            const row = periodReading(series, period)
+            if (row?.value == null) continue
+            output = { plant: site, value: row.value, partial: row.observed !== row.expected }
+          } else {
+            output = annualOutput(data, site, state.year)
+            if (!output) continue
+            peak = Math.max(peak, output.value)
+          }
+          if (included && output.value > (highest.get(region)?.value ?? -Infinity))
+            highest.set(region, output)
+        }
       }
     }
-  }
 
-  const ramp = scaleSequentialSqrt((v) => interpolateYlOrRd(0.18 + 0.7 * v)).domain([0, peak || 1])
-  if (state.heat) {
+    const unit = period?.scale === 'hour' ? 'MW' : period?.scale === 'day' ? 'MWh' : 'GWh'
+    const time = period ? heatDate(period) : String(state.year)
+    const missing = t(period ? 'map.noPeriod' : 'map.noAnnual')
+    const ramp = scaleSequentialSqrt((v) => interpolateYlOrRd(0.18 + 0.7 * v)).domain([
+      0,
+      peak || 1,
+    ])
+    title.textContent = t('map.heatKey', { unit })
+    timeLabel.textContent = time
+    scale.hidden = highest.size === 0
     if (highest.size) {
-      const scale = el('div', 'heat-scale')
-      const stripe = el('i')
-      stripe.style.background = `linear-gradient(90deg, ${ramp(0)}, ${ramp(peak / 2)}, ${ramp(peak)})`
-      scale.append(el('span', '', number(0)), stripe, el('span', '', number(peak)))
-      legend.append(el('strong', '', t('map.heatKey')), scale)
-      if (Array.from(highest.values()).some((d) => d.value < 0))
-        legend.append(el('span', '', t('map.withdrawals')))
+      minimum.textContent = number(0)
+      maximum.textContent = number(peak)
+      const gradient = `linear-gradient(90deg, ${ramp(0)}, ${ramp(peak / 2)}, ${ramp(peak)})`
+      if (gradient !== lastGradient) {
+        stripe.style.background = gradient
+        lastGradient = gradient
+      }
     }
-    legend.append(el('span', '', t('map.noAnnual')))
-  }
-  return {
-    color(id: string) {
-      const output = highest.get(id)
-      if (!output) return null
-      return output.value < 0 ? '#758dd3' : ramp(output.value)
-    },
-    description(id: string) {
-      if (!state.heat) return ''
-      const output = highest.get(id)
-      if (!output) return t('map.noAnnual')
-      const { plant, value, partial } = output
-      return `${plant.label} (${state.year}): ${number(value)} GWh${partial ? `, ${t('chart.partial')}` : ''}`
-    },
+    withdrawals.hidden = !Array.from(highest.values()).some((d) => d.value < 0)
+    withdrawals.textContent = t('map.withdrawals')
+    missingNote.textContent = missing
+    return {
+      color(id: string) {
+        const output = highest.get(id)
+        if (!output) return null
+        return output.value < 0 ? '#758dd3' : ramp(output.value)
+      },
+      description(id: string) {
+        if (!state.heat) return ''
+        const output = highest.get(id)
+        if (!output) return missing
+        const { plant, value, partial } = output
+        return `${plant.label} (${time}): ${number(value)} ${unit}${partial ? `, ${t('chart.partial')}` : ''}`
+      },
+    }
   }
 }
 
-export function flowLayer(root: SVGSVGElement, project: GeoProjection, tip: ReturnType<typeof tooltip>) {
+export function flowLayer(
+  root: SVGSVGElement,
+  project: GeoProjection,
+  tip: ReturnType<typeof tooltip>,
+) {
   const layer = select(root).append('g').attr('class', 'exchanges')
   const points = new Map<string, [number, number]>()
   for (const [key, [lon, lat]] of borders) {

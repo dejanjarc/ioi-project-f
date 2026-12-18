@@ -8,7 +8,7 @@ import { csvParse, csvFormat, geoContains } from 'd3'
 import { normalize, numeric } from '../web/src/data.ts'
 import { supported, heatmap } from '../web/src/charts/series.ts'
 import { ChartState } from '../web/src/charts/model.ts'
-import { annualOutput, exchanges } from '../web/src/map/layers.ts'
+import { annualOutput, exchanges, periodReading } from '../web/src/map/layers.ts'
 import { State } from '../web/src/state.ts'
 import { seasons } from '../web/src/charts/comparison.ts'
 import { overlaps, place } from '../web/src/map/labels.ts'
@@ -275,4 +275,19 @@ test('Annual layer values preserve coverage and contracted exchange directions',
   assert.equal(output?.partial, true)
   assert.ok(Math.abs(output.value - 5547.0553) < 1e-6)
   assert.equal(annualOutput(data, site, 1900), null)
+})
+
+test('Heatmap periods distinguish autumn offsets, missing readings and unavailable resolutions', () => {
+  const series = snapshot('nek')
+  for (const offset of ['+02:00', '+01:00']) {
+    const key = `2025-10-26T02:00:00${offset}`
+    assert.equal(periodReading(series, { scale: 'hour', key })?.key, key)
+  }
+  assert.equal(
+    periodReading(series, { scale: 'hour', key: '2025-10-26T02:00:00+02:00' })?.value,
+    null,
+  )
+  assert.equal(periodReading(series, { scale: 'day', key: '2025-01-01' })?.value, 16848.6)
+  assert.equal(periodReading(snapshot('tes'), { scale: 'day', key: '2025-01-01' }), undefined)
+  assert.equal(periodReading(snapshot('avce'), { scale: 'month', key: '2025-01' })?.value, 24.6021)
 })

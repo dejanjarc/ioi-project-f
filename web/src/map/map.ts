@@ -1,4 +1,4 @@
-import { productionHeat, flowLayer, type exchanges } from './layers.ts'
+import { productionHeat, flowLayer, type exchanges, type HeatPeriod } from './layers.ts'
 import { geoMercator, geoPath, select, zoomIdentity } from 'd3'
 import type { Dataset, Plant } from '../data.ts'
 import { t } from '../i18n.ts'
@@ -71,9 +71,19 @@ export function createMap(
     .attr('d', outline ? path(outline) : null)
 
   const legend = el('div', 'heat-legend panel')
+  const heatInfo = el('div', 'heat-info')
+  const sync = el('label', 'heat-follow')
+  const follow = el('input')
+  follow.type = 'checkbox'
+  const followText = el('span')
+  sync.append(follow, followText)
+  legend.append(sync, heatInfo)
   const keys = get('.map-keys', main)
   keys.prepend(legend)
-  let heat = productionHeat(data, state, legend)
+  let cursor: HeatPeriod | undefined
+  const renderHeat = productionHeat(data, state, heatInfo)
+  let heat = renderHeat()
+  follow.onchange = updateHeat
   const regions = terrain
     .append('g')
     .selectAll<SVGPathElement, (typeof data.regions.features)[number]>('path')
@@ -173,8 +183,17 @@ export function createMap(
   const flow = flowLayer(root, projection, tip)
   function updateHeat() {
     legend.hidden = !state.heat
-    heat = productionHeat(data, state, legend)
+    follow.disabled = !cursor
+    followText.textContent = t('map.follow')
+    heat = renderHeat(follow.checked ? cursor : undefined)
     regions.style('fill', (d) => heat.color(d.properties.region_id))
+  }
+
+  function setPeriod(period?: HeatPeriod) {
+    if (period?.scale === cursor?.scale && period?.key === cursor?.key) return
+    cursor = period
+    follow.disabled = !cursor
+    if (state.heat && follow.checked) updateHeat()
   }
 
   function layers() {
@@ -417,5 +436,5 @@ export function createMap(
   observer.observe(keys)
   observer.observe(filterBar)
   signal.addEventListener('abort', () => observer.disconnect(), { once: true })
-  return { translate }
+  return { translate, setPeriod }
 }

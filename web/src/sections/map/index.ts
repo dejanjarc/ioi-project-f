@@ -7,7 +7,7 @@ import type { DialogView } from '../../app/dialog.ts'
 import { t, type Language } from '../../i18n.ts'
 import { createThemeSwitch } from '../../app/header.ts'
 import { button, el, get, icon, languages } from '../../ui.ts'
-import { exchanges } from '../../map/layers.ts'
+import { exchanges, type HeatPeriod } from '../../map/layers.ts'
 import { normalize, type Dataset } from '../../data.ts'
 import { plantDetails } from '../../details.ts'
 import { createMap } from '../../map/map.ts'
@@ -18,6 +18,7 @@ export interface MapSection extends Section {
   data: Dataset
   state: State
   container: HTMLElement
+  setPeriod: (period?: HeatPeriod) => void
 }
 
 export default async function prepareMap(
@@ -49,7 +50,9 @@ export default async function prepareMap(
   const trade = exchanges(csv)
   const container = el('div', 'map-page')
   container.innerHTML = template
+  let map: ReturnType<typeof createMap> | undefined
   return {
+    setPeriod: (period) => map?.setPeriod(period),
     container,
     data,
     state,
@@ -59,7 +62,7 @@ export default async function prepareMap(
       const sources = button('', showSources, 'sources')
       container.append(sources)
       root.append(tools, container)
-      const map = createMap(container, signal, data, state, trade, onChange, (plant) => {
+      map = createMap(container, signal, data, state, trade, onChange, (plant) => {
         onChange()
         showDialog(plantDetails(data, state.year, plant))
       })

@@ -44,7 +44,7 @@ export default async function prepareNational(
   map: Promise<MapSection>,
   updateMap: () => void,
 ): Promise<Section> {
-  const [days, { data, state, container }] = await Promise.all([loadProduction(), map])
+  const [days, { data, state, container, setPeriod }] = await Promise.all([loadProduction(), map])
   const dates = [...days.keys()]
   const years = [...new Set(dates.map((day) => Number(day.slice(0, 4))))]
 
@@ -227,6 +227,7 @@ export default async function prepareNational(
         next.disabled = index >= periods.length - 1
         slider.value = String(cursor)
         const row = rows[cursor]
+        setPeriod(row ? { scale, key: row.key } : undefined)
         if (!row) {
           selectedTime.textContent = currentValue.textContent = ''
           note.textContent = t('national.noYear', { year })
