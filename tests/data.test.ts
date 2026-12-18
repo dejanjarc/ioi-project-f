@@ -25,6 +25,18 @@ const data = normalize(
   read('reported_annual.csv'),
 )
 
+test('Every registered plant has localized details in both languages', () => {
+  const dictionary = JSON.parse(read('localization.json'))
+  for (const { plant_id } of register) {
+    for (const field of ['fuel_or_resource', 'milestone', 'context']) {
+      for (const language of ['en', 'sl']) {
+        const value = dictionary[language].plants[plant_id]?.[field]
+        assert.ok(value?.trim(), `${language}: ${plant_id}.${field}`)
+      }
+    }
+  }
+})
+
 // These regression examples refer to the supplied reporting year.
 const snapshot = (id: string) => data.seriesFor(id, 2025)
 
@@ -191,6 +203,11 @@ test('Preparation accepts extra sites, sparse hours, daily reports and a leap ye
       finest_resolution: 'month',
     }))
     writeFileSync(file('plants.csv'), csvFormat([...register, ...extra]))
+    const dictionary = JSON.parse(readCopy('localization.json'))
+    for (const { plants } of Object.values(dictionary) as (typeof dictionary.en)[]) {
+      for (const plant of extra) plants[plant.plant_id] = plants[register[0].plant_id]
+    }
+    writeFileSync(file('localization.json'), JSON.stringify(dictionary))
     writeFileSync(
       file('reported_monthly.csv'),
       `${read('reported_monthly.csv').trimEnd()}\ntest_0,2024-06,-3,test\n`,

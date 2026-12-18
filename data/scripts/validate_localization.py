@@ -38,9 +38,8 @@ def main():
 
         for plant in plants:
             for field in ("context", "milestone", "fuel_or_resource"):
-                # Newly registered sites can fall back to their English CSV metadata.
-                if not plant[field] and field not in messages["plants"].get(plant["plant_id"], {}):
-                    raise ValueError(f"Missing {field} for {plant['plant_id']}")
+                if field not in messages["plants"].get(plant["plant_id"], {}):
+                    raise ValueError(f"{lang}: missing {field} for {plant['plant_id']}")
             for field in ("name", "description"):
                 if field not in messages["sources"].get(plant["source_type"], {}):
                     raise ValueError(f"Unknown source type: {plant['source_type']}")

@@ -104,7 +104,10 @@
           "agenElectricity": "Energy Agency electricity report",
           "solarCells": "How solar cells work",
           "windTurbines": "How wind turbines work",
-          "pumpedHydro": "Pumped storage hydropower"
+          "pumpedHydro": "Pumped storage hydropower",
+          "DEM plant catalogue": "DEM plant catalogue",
+          "HSE solar plant catalogue": "HSE solar plant catalogue",
+          "Energetika Ljubljana annual report": "Energetika Ljubljana annual report"
         }
       },
       "group": "Group F"
@@ -331,6 +334,106 @@
         "fuel_or_resource": "Water, Sava Dolinka",
         "milestone": "First units",
         "context": "Reservoir storage allows generation to shift in time. Compare the monthly pattern with Vrhovo farther downstream."
+      },
+      "bostanj": {
+        "fuel_or_resource": "Water, Sava",
+        "milestone": "First operation",
+        "context": "The plant uses river flow and a reservoir on the lower Sava."
+      },
+      "arto_blanca": {
+        "fuel_or_resource": "Water, Sava",
+        "milestone": "First operation",
+        "context": "The plant is downstream of Boštanj on the lower Sava."
+      },
+      "he_krsko": {
+        "fuel_or_resource": "Water, Sava",
+        "milestone": "First operation",
+        "context": "This hydro plant is a separate site from the Krško nuclear power plant."
+      },
+      "he_brezice": {
+        "fuel_or_resource": "Water, Sava",
+        "milestone": "First operation",
+        "context": "The reported hydro output excludes the solar installation connected to the same switchyard."
+      },
+      "dravograd": {
+        "fuel_or_resource": "Water, Drava",
+        "milestone": "First operation",
+        "context": "First plant in the Slovenian Drava chain."
+      },
+      "vuzenica": {
+        "fuel_or_resource": "Water, Drava",
+        "milestone": "First operation",
+        "context": "Second plant in the Slovenian Drava chain."
+      },
+      "vuhred": {
+        "fuel_or_resource": "Water, Drava",
+        "milestone": "First operation",
+        "context": "Run-of-river plant in the Drava riverbed."
+      },
+      "ozbalt": {
+        "fuel_or_resource": "Water, Drava",
+        "milestone": "First operation",
+        "context": "Run-of-river plant downstream of Vuhred."
+      },
+      "fala": {
+        "fuel_or_resource": "Water, Drava",
+        "milestone": "First operation",
+        "context": "The first large plant built on the Drava. The original machinery is now part of a museum."
+      },
+      "mariborski_otok": {
+        "fuel_or_resource": "Water, Drava",
+        "milestone": "First operation",
+        "context": "Run-of-river plant west of central Maribor."
+      },
+      "zlatolicje": {
+        "fuel_or_resource": "Water, Drava",
+        "milestone": "First operation",
+        "context": "A canal diverts water from the Drava to the powerhouse."
+      },
+      "formin": {
+        "fuel_or_resource": "Water, Drava",
+        "milestone": "First operation",
+        "context": "Canal-fed plant at the downstream end of the Slovenian Drava chain."
+      },
+      "doblar": {
+        "fuel_or_resource": "Water, Soča",
+        "milestone": "First operation",
+        "context": "The marker represents Doblar I and Doblar II. Their reported net capacities are 30.0 MW and 40.0 MW."
+      },
+      "plave": {
+        "fuel_or_resource": "Water, Soča",
+        "milestone": "First operation",
+        "context": "The marker represents Plave I and Plave II. Their reported net capacities are 15.0 MW and 20.0 MW."
+      },
+      "solkan": {
+        "fuel_or_resource": "Water, Soča",
+        "milestone": "First operation",
+        "context": "Run-of-river plant in the lower Soča valley."
+      },
+      "dolenja_vas": {
+        "fuel_or_resource": "Wind",
+        "milestone": "First operation",
+        "context": "One wind turbine on Griško polje near Dolenja vas."
+      },
+      "razdrto": {
+        "fuel_or_resource": "Wind",
+        "milestone": "Operation",
+        "context": "The marker is at the larger of the two turbines."
+      },
+      "prapretno": {
+        "fuel_or_resource": "Sunlight",
+        "milestone": "First operation",
+        "context": "The capacity is for phase 1 operating in 2025."
+      },
+      "kanalski_vrh": {
+        "fuel_or_resource": "Sunlight",
+        "milestone": "First operation",
+        "context": "The first phase stands beside the upper reservoir of ČHE Avče."
+      },
+      "se_zlatolicje": {
+        "fuel_or_resource": "Sunlight",
+        "milestone": "First operation",
+        "context": "This site is the operating fifth segment beside the Zlatoličje canal."
       }
     },
     "productionGuide": {
@@ -474,7 +577,10 @@
           "agenElectricity": "Poročilo Agencije za energijo o elektriki",
           "solarCells": "Delovanje sončnih celic",
           "windTurbines": "Delovanje vetrnih turbin",
-          "pumpedHydro": "Črpalne hidroelektrarne"
+          "pumpedHydro": "Črpalne hidroelektrarne",
+          "DEM plant catalogue": "Pregled elektrarn DEM",
+          "HSE solar plant catalogue": "Pregled sončnih elektrarn HSE",
+          "Energetika Ljubljana annual report": "Letno poročilo Energetike Ljubljana"
         }
       },
       "group": "Skupina F"
@@ -701,6 +807,106 @@
         "fuel_or_resource": "Voda, Sava Dolinka",
         "milestone": "Začetek obratovanja prvih agregatov",
         "context": "Z zadrževanjem vode v akumulacijskem jezeru lahko elektrarna prilagaja čas proizvodnje. Primerjajte mesečni potek proizvodnje s potekom v elektrarni Vrhovo nižje ob Savi."
+      },
+      "bostanj": {
+        "fuel_or_resource": "Voda, Sava",
+        "milestone": "Začetek obratovanja",
+        "context": "Elektrarna izkorišča pretok spodnje Save in vodo iz akumulacijskega jezera."
+      },
+      "arto_blanca": {
+        "fuel_or_resource": "Voda, Sava",
+        "milestone": "Začetek obratovanja",
+        "context": "Elektrarna leži na spodnji Savi, dolvodno od HE Boštanj."
+      },
+      "he_krsko": {
+        "fuel_or_resource": "Voda, Sava",
+        "milestone": "Začetek obratovanja",
+        "context": "HE Krško in Nuklearna elektrarna Krško sta ločeni elektrarni na različnih lokacijah."
+      },
+      "he_brezice": {
+        "fuel_or_resource": "Voda, Sava",
+        "milestone": "Začetek obratovanja",
+        "context": "Podatek o proizvodnji hidroelektrarne ne vključuje sončne elektrarne, priključene na isto stikališče."
+      },
+      "dravograd": {
+        "fuel_or_resource": "Voda, Drava",
+        "milestone": "Začetek obratovanja",
+        "context": "To je prva elektrarna v verigi hidroelektrarn na slovenskem delu Drave."
+      },
+      "vuzenica": {
+        "fuel_or_resource": "Voda, Drava",
+        "milestone": "Začetek obratovanja",
+        "context": "To je druga elektrarna v verigi hidroelektrarn na slovenskem delu Drave."
+      },
+      "vuhred": {
+        "fuel_or_resource": "Voda, Drava",
+        "milestone": "Začetek obratovanja",
+        "context": "Elektrarna je pretočna in stoji v strugi Drave."
+      },
+      "ozbalt": {
+        "fuel_or_resource": "Voda, Drava",
+        "milestone": "Začetek obratovanja",
+        "context": "Pretočna elektrarna leži dolvodno od HE Vuhred."
+      },
+      "fala": {
+        "fuel_or_resource": "Voda, Drava",
+        "milestone": "Začetek obratovanja",
+        "context": "HE Fala je bila prva večja elektrarna na Dravi. Prvotne stroje si je danes mogoče ogledati v muzeju."
+      },
+      "mariborski_otok": {
+        "fuel_or_resource": "Voda, Drava",
+        "milestone": "Začetek obratovanja",
+        "context": "Pretočna elektrarna leži zahodno od središča Maribora."
+      },
+      "zlatolicje": {
+        "fuel_or_resource": "Voda, Drava",
+        "milestone": "Začetek obratovanja",
+        "context": "Voda iz Drave priteče do strojnice po dovodnem kanalu."
+      },
+      "formin": {
+        "fuel_or_resource": "Voda, Drava",
+        "milestone": "Začetek obratovanja",
+        "context": "Elektrarna na koncu slovenske verige hidroelektrarn na Dravi dobiva vodo po dovodnem kanalu."
+      },
+      "doblar": {
+        "fuel_or_resource": "Voda, Soča",
+        "milestone": "Začetek obratovanja",
+        "context": "Oznaka predstavlja HE Doblar I z neto močjo 30,0 MW in HE Doblar II z neto močjo 40,0 MW."
+      },
+      "plave": {
+        "fuel_or_resource": "Voda, Soča",
+        "milestone": "Začetek obratovanja",
+        "context": "Oznaka predstavlja HE Plave I z neto močjo 15,0 MW in HE Plave II z neto močjo 20,0 MW."
+      },
+      "solkan": {
+        "fuel_or_resource": "Voda, Soča",
+        "milestone": "Začetek obratovanja",
+        "context": "Pretočna elektrarna leži v spodnji dolini Soče."
+      },
+      "dolenja_vas": {
+        "fuel_or_resource": "Veter",
+        "milestone": "Začetek obratovanja",
+        "context": "Na Griškem polju pri Dolenji vasi stoji ena vetrna turbina."
+      },
+      "razdrto": {
+        "fuel_or_resource": "Veter",
+        "milestone": "Obratovanje",
+        "context": "Oznaka prikazuje lokacijo večje od obeh vetrnih turbin."
+      },
+      "prapretno": {
+        "fuel_or_resource": "Sončna svetloba",
+        "milestone": "Začetek obratovanja",
+        "context": "Navedena moč velja za prvo fazo elektrarne, ki je obratovala leta 2025."
+      },
+      "kanalski_vrh": {
+        "fuel_or_resource": "Sončna svetloba",
+        "milestone": "Začetek obratovanja",
+        "context": "Prvi del sončne elektrarne stoji ob zgornjem zbiralniku ČHE Avče."
+      },
+      "se_zlatolicje": {
+        "fuel_or_resource": "Sončna svetloba",
+        "milestone": "Začetek obratovanja",
+        "context": "Na tej lokaciji ob kanalu HE Zlatoličje obratuje peti odsek sončne elektrarne."
       }
     },
     "productionGuide": {
