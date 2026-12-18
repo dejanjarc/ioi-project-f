@@ -1,6 +1,7 @@
 import type { Section } from '../../app/sections.ts'
 import { period } from '../../charts/plot.ts'
-import { date, number, t } from '../../i18n.ts'
+import type { Series } from '../../charts/series.ts'
+import { date, language, number, t } from '../../i18n.ts'
 import { button, el, get } from '../../ui.ts'
 import { drawProduction } from './chart.ts'
 import {
@@ -48,6 +49,18 @@ export default async function prepareNational(
   const dates = [...days.keys()]
   const years = [...new Set(dates.map((day) => Number(day.slice(0, 4))))]
 
+  const periodCache = new Map<string, MixPeriod[]>()
+  const plantSamples = new WeakMap<Series, Map<number, number | null>>()
+
+  function periodsFor(year: number, scale: MixScale, day: string) {
+    const key = scale === 'hour' ? day : `${year}/${scale}`
+    const cached = periodCache.get(key)
+    if (cached) return cached
+    const periods = mixPeriods(days, year, scale, day)
+    periodCache.set(key, periods)
+    return periods
+  }
+
   return {
     years,
     mount(root, _showDialog, signal) {
@@ -62,6 +75,9 @@ export default async function prepareNational(
       let rows: MixPeriod[] = []
       let readings: (number | null)[] = []
       let year: number
+      let renderedLanguage: typeof language | undefined
+      let renderedFilter: GenerationFilter | undefined
+      let renderedPlant: typeof state.selected
       let moveCursor = (_index: number) => {}
 
       const heading = el('h2')
@@ -294,7 +310,7 @@ export default async function prepareNational(
       function refresh() {
         yearDays = dates.filter((value) => Number(value.slice(0, 4)) === year)
         if (yearDays.length && !yearDays.includes(day)) day = yearDays.at(-1) ?? ''
-        periods = yearDays.length ? mixPeriods(days, year, scale, day) : []
+        periods = yearDays.length ? periodsFor(year, scale, day) : []
         const selected =
           scale === 'hour'
             ? hourIndex(periods, preferredHour)
@@ -307,14 +323,20 @@ export default async function prepareNational(
         rows = periods.slice(windowStart, end)
         cursor = Math.max(0, Math.min(rows.length - 1, selected - windowStart))
         const site = state.selected
+        renderedLanguage = language
+        renderedFilter = state.filter
+        renderedPlant = site
         const categories = site ? sourcesFor(site) : []
         source = state.generation || (categories.length === 1 ? categories[0] : '')
         const series = site && data.seriesFor(site.plant_id, year)
-        const samples = new Map(
-          Array.from(series?.hours.values() ?? [])
-            .flat()
-            .map((row) => [Date.parse(row.key), row.value]),
-        )
+        let samples = series ? plantSamples.get(series) : undefined
+        if (series && !samples && categories.length === 1 && categories[0] === source) {
+          samples = new Map()
+          for (const dayHours of series.hours.values()) {
+            for (const row of dayHours) samples.set(Date.parse(row.key), row.value)
+          }
+          plantSamples.set(series, samples)
+        }
         readings = rows.map((row) => {
           if (
             !samples ||
@@ -447,6 +469,13 @@ export default async function prepareNational(
       resize.observe(plot)
       signal.addEventListener('abort', () => resize.disconnect(), { once: true })
       return (nextYear) => {
+        if (
+          year === nextYear &&
+          renderedLanguage === language &&
+          renderedFilter === state.filter &&
+          renderedPlant === state.selected
+        )
+          return
         year = nextYear
         refresh()
       }
