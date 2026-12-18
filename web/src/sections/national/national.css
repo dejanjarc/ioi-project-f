@@ -96,8 +96,11 @@
   align-items: center;
   gap: 6px;
 }
-.national-time {
+.mix-reading {
   margin-right: auto;
+  min-width: 0;
+}
+.national-time {
   font-size: 13px;
 }
 #national .mix-scale {
@@ -258,4 +261,140 @@
 
 .national-note:empty {
   display: none;
+}
+
+.mix-current,
+.mix-step {
+  display: none;
+}
+.mix-plot {
+  touch-action: pan-y;
+  user-select: none;
+}
+@media (max-width: 899px) {
+  #national {
+    padding: 0 12px 20px;
+    min-height: 100dvh;
+    align-content: start;
+    gap: 10px;
+    background: var(--surface);
+    overscroll-behavior: auto;
+  }
+  .national-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    padding-block: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .national-header h2 {
+    font-size: 17px;
+  }
+  .national-header .map-link {
+    flex: none;
+  }
+  #national .national-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  #national select,
+  #national .mix-date input {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 16px;
+  }
+  .mix-overview {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .mix-plot,
+  .mix-overview .national-note {
+    grid-column: 1 / -1;
+  }
+  .mix-units {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 2px;
+  }
+  .mix-units button {
+    min-width: 44px;
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .mix-plot svg text {
+    font-size: 11px;
+  }
+  .mix-track {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+  }
+  .mix-step {
+    display: flex;
+    color: var(--teal);
+  }
+  .mix-step,
+  .mix-slider,
+  .mix-reset {
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+  }
+  .mix-reset {
+    width: 44px;
+    flex: none;
+  }
+  .mix-reset .icon {
+    width: 20px;
+    height: 20px;
+  }
+  .mix-ticks {
+    margin: -6px 44px 4px;
+  }
+  .mix-current {
+    display: block;
+    font-weight: 650;
+    color: var(--teal);
+  }
+  .national-time {
+    font-size: 14px;
+  }
+  #national .mix-scale {
+    flex: none;
+    max-width: 42%;
+  }
+  #national .mix-date {
+    font-size: 13px;
+    justify-content: space-between;
+  }
+  .national-values {
+    font-size: 14px;
+    gap: 0;
+    padding: 0;
+  }
+  .national-values li {
+    position: relative;
+    min-height: 48px;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(82px, auto);
+    border-bottom: 1px solid var(--border);
+  }
+  .national-values button.mix-source {
+    min-height: 44px;
+  }
+  .national-values button.mix-source::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .national-values li:has(button:active) {
+    background: var(--hover);
+  }
+  .mix-source {
+    overflow-wrap: anywhere;
+  }
 }

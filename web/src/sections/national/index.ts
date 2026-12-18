@@ -19,6 +19,27 @@ import './national.css'
 
 const label = (source: SourceId) => t(`national.sources.${source}`)
 
+function sourceOptions(short: boolean) {
+  const ids = ['', 'hydro', 'thermal', ...sourceIds] as const
+  return ids.map((id) => {
+    if (!id) return new Option(t('map.allTypes'), id)
+    if (id === 'hydro' || id === 'thermal') {
+      const source = t(`sources.${id}.name`)
+      return new Option(short ? source : t('national.mapOnly', { source }), id)
+    }
+    return new Option(short ? t(`national.short.${id}`) : label(id), id)
+  })
+}
+
+/** Match the selected local hour, keeping the offset when the hour repeats. */
+function hourIndex(rows: MixPeriod[], preferred: string) {
+  const clock = preferred.slice(11, 16)
+  const exact = rows.findIndex((row) => row.local.slice(11) === preferred.slice(11))
+  if (exact !== -1) return exact
+  const next = rows.findIndex((row) => row.local.slice(11, 16) >= clock)
+  return next === -1 ? Math.max(0, rows.length - 1) : next
+}
+
 export default async function prepareNational(
   map: Promise<MapSection>,
   updateMap: () => void,
@@ -35,14 +56,19 @@ export default async function prepareNational(
       let scale: MixScale = 'day'
       let percent = false
       let cursor = 0
-      let hour = 0
+      let preferredHour = ''
+      let periods: MixPeriod[] = []
+      let windowStart = 0
       let rows: MixPeriod[] = []
       let readings: (number | null)[] = []
       let year: number
       let moveCursor = (_index: number) => {}
 
       const heading = el('h2')
-      const filters = get('#filters', container)
+      const mobile = matchMedia('(max-width: 899px)')
+      const mapSource = el('select', 'map-source')
+      get('#filters', container).after(mapSource)
+      mapSource.onchange = () => filterSource(mapSource.value as GenerationFilter)
       const sourceField = el('div', 'national-field')
       const sourceLabel = el('label')
       const chartSource = el('select')
@@ -82,23 +108,26 @@ export default async function prepareNational(
         refresh()
       })
       modes.append(percentage, amount)
-      const plot = el('div')
+      const plot = el('div', 'mix-plot')
       overview.append(title, range, modes, plot)
       const timeline = el('div', 'mix-timeline')
       const controls = el('div', 'national-controls')
       const selectedTime = el('strong', 'national-time')
+      const currentValue = el('span', 'mix-current')
       const granularity = el('select', 'mix-scale')
       const reset = button(
         '',
         () => {
           day = yearDays.at(-1) ?? ''
-          hour = (days.get(day)?.length ?? 1) - 1
+          preferredHour = days.get(day)?.at(-1)?.local ?? ''
           refresh()
         },
         'mix-reset',
         'reset',
       )
-      controls.append(selectedTime, granularity, reset)
+      const reading = el('div', 'mix-reading')
+      reading.append(selectedTime, currentValue)
+      controls.append(reading, granularity, reset)
       const slider = el('input')
       slider.type = 'range'
       slider.min = '0'
@@ -111,29 +140,24 @@ export default async function prepareNational(
       const calendar = el('input')
       calendar.type = 'date'
       dayLabel.append(dayText, calendar)
-      timeline.append(controls, slider, ticks, dayLabel)
+      const track = el('div', 'mix-track')
+      const previous = button('', () => step(-1), 'mix-step', 'back')
+      const next = button('', () => step(1), 'mix-step', 'arrow')
+      track.append(previous, slider, next)
+      timeline.append(controls, track, ticks, dayLabel)
       const values = el('ul', 'national-values')
       const note = el('p', 'national-note')
       chart.append(overview, timeline, values, note)
       const jump = button('', () => root.scrollIntoView({ block: 'start' }), 'chart-link')
-      const back = button('', () => filters.scrollIntoView({ block: 'start' }), 'map-link')
-      container.append(jump)
-      root.append(heading, sourceField, card, chart, back)
+      const back = button('', () => container.parentElement?.scrollIntoView(), 'map-link')
+      const header = el('div', 'national-header')
+      header.append(heading, back)
+      get('.map-keys', container).append(jump)
+      root.append(header, sourceField, card, chart)
 
       let yearDays: string[] = []
       calendar.addEventListener('change', () => {
-        const next = days.get(calendar.value)
-        if (next?.length && yearDays.includes(calendar.value)) {
-          const old = days.get(day)?.[hour]?.local
-          const clock = old?.slice(11, 16)
-          const offset = old?.slice(-6)
-          const exact = next.findIndex(
-            ({ local }) => local.slice(11, 16) === clock && local.slice(-6) === offset,
-          )
-          const sameClock = next.findIndex(({ local }) => local.slice(11, 16) === clock)
-          hour = exact >= 0 ? exact : sameClock >= 0 ? sameClock : Math.min(hour, next.length - 1)
-          day = calendar.value
-        }
+        if (yearDays.includes(calendar.value)) day = calendar.value
         refresh()
       })
       granularity.addEventListener('change', () => {
@@ -142,7 +166,15 @@ export default async function prepareNational(
       })
       slider.addEventListener('input', () => inspect(slider.valueAsNumber))
 
-      const unit = () => (scale === 'hour' ? 'MW' : 'GWh')
+      let energyFactor = 1
+      const unit = () => (scale === 'hour' ? 'MW' : energyFactor === 1000 ? 'MWh' : 'GWh')
+
+      function measurement(value: number | null, total: number | null, share: boolean) {
+        if (value === null || (share && !total)) return '—'
+        if (share && total) return `${number((100 * value) / total)} %`
+        return `${number(value * energyFactor)} ${unit()}`
+      }
+
       function timeLabel(row: MixPeriod, short = false) {
         if (scale === 'hour' && short) return row.local.slice(11, 16)
         const dateLabel = date(
@@ -156,12 +188,47 @@ export default async function prepareNational(
         return scale === 'hour' ? `${dateLabel} · ${period(row.local, 'hour')}` : dateLabel
       }
 
+      function valueRow(
+        name: string,
+        color: string,
+        read: (row: MixPeriod) => number | null,
+        id?: SourceId,
+      ) {
+        const node = el('li')
+        const caption = id
+          ? button(
+              '',
+              () => {
+                filterSource(id)
+                if (mobile.matches) root.scrollIntoView({ block: 'start' })
+                chartSource.focus({ preventScroll: true })
+              },
+              'mix-source',
+            )
+          : el('span', 'mix-source')
+        const swatch = el('span', 'national-swatch')
+        swatch.style.backgroundColor = color
+        caption.append(swatch, name)
+        const bar = el('span', 'mix-bar')
+        const fill = el('span')
+        bar.append(fill)
+        bar.setAttribute('aria-hidden', 'true')
+        fill.style.backgroundColor = color
+        const value = el('strong')
+        node.append(caption, bar, value)
+        return { node, fill, value, read }
+      }
+
+      let valueRows: ReturnType<typeof valueRow>[] = []
+
       function readout() {
+        const index = windowStart + cursor
+        previous.disabled = index === 0
+        next.disabled = index >= periods.length - 1
         slider.value = String(cursor)
         const row = rows[cursor]
         if (!row) {
-          values.replaceChildren()
-          selectedTime.textContent = ''
+          selectedTime.textContent = currentValue.textContent = ''
           note.textContent = t('national.noYear', { year })
           return
         }
@@ -171,63 +238,15 @@ export default async function prepareNational(
         )
         selectedTime.textContent = timeLabel(row)
         calendar.value = day
-        const site = state.selected
-        const entries: { name: string; value: number | null; color: string; id?: SourceId }[] =
-          source
-            ? [{ name: label(source), value: row.values[source], color: sources[source] }]
-            : sourceIds.map((id) => ({
-                name: t(`national.short.${id}`),
-                value: row.values[id],
-                color: sources[id],
-                id,
-              }))
-        if (source && site && !percent && readings.some((value) => value !== null)) {
-          entries.push({ name: site.name, value: readings[cursor], color: 'var(--ink)' })
+        const selected = source ? row.values[source] : row.total
+        currentValue.textContent = measurement(selected, row.total, percent && !!source)
+        const current = valueRows.map(({ read }) => read(row))
+        const max = Math.max(0, ...current.map((value) => value ?? 0))
+        const denominator = percent ? row.total : max
+        for (const [i, { fill, value }] of valueRows.entries()) {
+          fill.style.width = denominator ? `${(100 * (current[i] ?? 0)) / denominator}%` : '0%'
+          value.textContent = measurement(current[i], row.total, percent)
         }
-        const max = Math.max(0, ...entries.map(({ value }) => value ?? 0))
-        values.replaceChildren(
-          ...entries.map(({ name, value, color, id }) => {
-            const li = el('li')
-            const label = id
-              ? button(
-                  '',
-                  () => {
-                    filterSource(id)
-                    chartSource.focus({ preventScroll: true })
-                  },
-                  'mix-source',
-                )
-              : el('span', 'mix-source')
-            const swatch = el('span', 'national-swatch')
-            swatch.style.backgroundColor = color
-            label.append(swatch, name)
-            const bar = el('span', 'mix-bar')
-            const fill = el('span')
-            bar.append(fill)
-            bar.setAttribute('aria-hidden', 'true')
-            const shown = percent
-              ? value !== null && row.total
-                ? (100 * value) / row.total
-                : null
-              : value
-            const ratio = percent ? (shown ?? 0) : max ? (100 * (value ?? 0)) / max : 0
-            fill.style.width = `${ratio}%`
-            fill.style.backgroundColor = color
-            const digits = shown !== null && shown > 0 && shown < 0.1 ? 3 : 1
-            li.append(
-              label,
-              bar,
-              el(
-                'strong',
-                '',
-                shown === null
-                  ? '—'
-                  : `${number(shown, { maximumFractionDigits: digits })} ${percent ? '%' : unit()}`,
-              ),
-            )
-            return li
-          }),
-        )
         note.textContent =
           row.observed < row.expected
             ? t('national.coverage', { observed: row.observed, expected: row.expected })
@@ -237,10 +256,23 @@ export default async function prepareNational(
       function inspect(i: number) {
         if (cursor === i || !rows[i]) return
         cursor = i
-        if (scale === 'hour') hour = i
+        if (scale === 'hour') preferredHour = rows[i].local
         else day = rows[i].local
         moveCursor(i)
         readout()
+      }
+
+      function step(direction: -1 | 1) {
+        const index = cursor + direction
+        if (rows[index]) {
+          inspect(index)
+          return
+        }
+        const target = periods[windowStart + index]
+        if (target && scale === 'day') {
+          day = target.local
+          refresh()
+        }
       }
 
       function draw() {
@@ -250,6 +282,7 @@ export default async function prepareNational(
           source,
           percent ? [] : readings,
           percent,
+          energyFactor,
           (row) => timeLabel(row, true),
           cursor,
           inspect,
@@ -260,16 +293,18 @@ export default async function prepareNational(
       function refresh() {
         yearDays = dates.filter((value) => Number(value.slice(0, 4)) === year)
         if (yearDays.length && !yearDays.includes(day)) day = yearDays.at(-1) ?? ''
-        const periods = yearDays.length ? mixPeriods(days, year, scale, day) : []
+        periods = yearDays.length ? mixPeriods(days, year, scale, day) : []
         const selected =
-          scale === 'hour' ? hour : periods.findIndex((row) => day.startsWith(row.key))
+          scale === 'hour'
+            ? hourIndex(periods, preferredHour)
+            : periods.findIndex((row) => day.startsWith(row.key))
         const end =
           scale === 'day'
             ? Math.min(periods.length, 90 * (Math.floor(Math.max(0, selected) / 90) + 1))
             : periods.length
-        const start = scale === 'day' ? Math.max(0, end - 90) : 0
-        rows = periods.slice(start, end)
-        cursor = Math.max(0, Math.min(rows.length - 1, selected - start))
+        windowStart = scale === 'day' ? Math.max(0, end - 90) : 0
+        rows = periods.slice(windowStart, end)
+        cursor = Math.max(0, Math.min(rows.length - 1, selected - windowStart))
         const site = state.selected
         const categories = site ? sourcesFor(site) : []
         source = state.generation || (categories.length === 1 ? categories[0] : '')
@@ -280,12 +315,25 @@ export default async function prepareNational(
             .map((row) => [Date.parse(row.key), row.value]),
         )
         readings = rows.map((row) => {
-          if (categories.length !== 1 || categories[0] !== source || !row.instants.length)
+          if (
+            !samples ||
+            categories.length !== 1 ||
+            categories[0] !== source ||
+            !row.instants.length
+          )
             return null
-          const values = row.instants.map((instant) => samples.get(instant))
-          if (!values.every((value): value is number => value != null)) return null
-          return values.reduce((a, b) => a + b, 0) / (scale === 'hour' ? 1 : 1000)
+          let total = 0
+          for (const instant of row.instants) {
+            const value = samples.get(instant)
+            if (value == null) return null
+            total += value
+          }
+          return total / (scale === 'hour' ? 1 : 1000)
         })
+        // Use a single unit across the series so small daily outputs remain readable.
+        const id = source
+        const peak = id ? Math.max(0, ...periods.map((row) => row.values[id] ?? 0)) : 0
+        energyFactor = scale !== 'hour' && peak > 0 && peak < 1 ? 1000 : 1
         const comparison = source && readings.some((value) => value !== null)
         const countryTitle = source
           ? t('national.sourceTitle', { source: label(source) })
@@ -299,26 +347,23 @@ export default async function prepareNational(
         clearPlant.textContent = t('national.clearPlant')
         jump.textContent = `${t('national.heading')} ↓`
         back.textContent = `${t('national.back')} ↑`
-        const ids = ['', 'hydro', 'thermal', ...sourceIds] as const
-        chartSource.replaceChildren(
-          ...ids.map((id) => {
-            const name =
-              id === 'hydro' || id === 'thermal'
-                ? t(`sources.${id}.name`)
-                : id
-                  ? label(id)
-                  : t('map.allTypes')
-            return new Option(name, id)
-          }),
-        )
+        chartSource.replaceChildren(...sourceOptions(false))
         chartSource.value = state.filter
+        mapSource.setAttribute('aria-label', t('map.filters'))
+        mapSource.replaceChildren(...sourceOptions(true))
+        mapSource.value = state.filter
+        for (const [step, key] of [
+          [previous, 'previous'],
+          [next, 'next'],
+        ] as const) {
+          step.title = t(`chart.${key}`)
+          step.setAttribute('aria-label', step.title)
+        }
         card.replaceChildren()
         if (site) {
           card.append(el('strong', '', site.name), ` · ${t(`sources.${site.source_type}.name`)}`)
           if (site.capacity_mw !== null)
-            card.append(
-              ` · ${t('national.capacity')}: ${number(site.capacity_mw, { maximumFractionDigits: 3 })} MW`,
-            )
+            card.append(` · ${t('national.capacity')}: ${number(site.capacity_mw)} MW`)
           if (!comparison) {
             const key =
               site.source_type === 'wind'
@@ -375,6 +420,24 @@ export default async function prepareNational(
         amount.textContent = unit()
         percentage.setAttribute('aria-pressed', String(percent))
         amount.setAttribute('aria-pressed', String(!percent))
+        const activeSource = source
+        valueRows = !rows.length
+          ? []
+          : activeSource
+            ? [
+                valueRow(
+                  label(activeSource),
+                  sources[activeSource],
+                  (row) => row.values[activeSource],
+                ),
+              ]
+            : sourceIds.map((id) =>
+                valueRow(t(`national.short.${id}`), sources[id], (row) => row.values[id], id),
+              )
+        if (comparison && site && !percent) {
+          valueRows.push(valueRow(site.name, 'var(--ink)', () => readings[cursor]))
+        }
+        values.replaceChildren(...valueRows.map(({ node }) => node))
         readout()
         draw()
       }

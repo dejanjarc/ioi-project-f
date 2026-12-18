@@ -18,15 +18,16 @@ export function drawProduction(
   source: SourceId | '',
   readings: (number | null)[],
   percent: boolean,
+  energyFactor: number,
   tickLabel: (row: MixPeriod) => string,
   cursor: number,
   inspect: (index: number) => void,
   filterSource: (source: SourceId) => void,
 ) {
   const width = plot.clientWidth
-  const height = 152
-  const left = 5
-  const right = width - 45
+  const height = matchMedia('(max-width: 899px)').matches ? 212 : 152
+  const left = 16
+  const right = width - 55
   const bottom = height - 25
   plot.replaceChildren()
   if (!rows.length || right <= left) return () => {}
@@ -41,7 +42,7 @@ export function drawProduction(
   const national = rows.map((row) => display(row, source ? row.values[source] : row.total))
   const values = [...national, ...readings].filter((value) => value !== null)
   const y = scaleLinear()
-    .domain(percent ? [0, 100] : [0, Math.max(1, ...values)])
+    .domain(percent ? [0, 100] : [0, Math.max(0, ...values) || 1])
     .nice(5)
     .range([bottom, 10])
   const svg = select(plot)
@@ -55,8 +56,10 @@ export function drawProduction(
     .attr('transform', `translate(${right},0)`)
     .call(
       axisRight(y)
-        .ticks(4)
-        .tickFormat((tick) => number(+tick, { maximumFractionDigits: 0 }))
+        .tickValues(
+          y.ticks(4).filter((tick) => Number.isInteger(tick * (percent ? 10 : energyFactor * 10))),
+        )
+        .tickFormat((tick) => number(percent ? +tick : +tick * energyFactor))
         .tickSize(left - right)
         .tickPadding(5),
     )
@@ -111,7 +114,9 @@ export function drawProduction(
             .y0(([low]) => y(low))
             .y1(([_low, high]) => y(high))(layer),
         )
-        .on('click', () => filterSource(layer.key))
+        .on('click', (event: PointerEvent) => {
+          if (event.pointerType !== 'touch' && event.pointerType !== 'pen') filterSource(layer.key)
+        })
         .append('title')
         .text(t(`national.short.${layer.key}`))
     }
@@ -172,8 +177,12 @@ export function drawProduction(
   }
   svg
     .on('pointermove', (event: PointerEvent) => {
-      if (event.pointerType === 'mouse') point(event)
+      if (event.pointerType === 'mouse' || svg.node()?.hasPointerCapture(event.pointerId))
+        point(event)
     })
-    .on('pointerdown', point)
+    .on('pointerdown', function (event: PointerEvent) {
+      if (event.pointerType !== 'mouse') this.setPointerCapture(event.pointerId)
+      point(event)
+    })
   return move
 }

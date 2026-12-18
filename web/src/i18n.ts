@@ -41,7 +41,7 @@ export function t(path: string, values: Record<string, string | number> = {}, fa
   )
 }
 
-export function number(value: number, _options?: Intl.NumberFormatOptions) {
+export function number(value: number) {
   return numberFormat.format(value)
 }
 

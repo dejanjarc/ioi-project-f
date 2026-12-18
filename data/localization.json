@@ -57,7 +57,8 @@
       "period": "Selected period",
       "latest": "Go to latest period",
       "slovenia": "Slovenia",
-      "coverage": "Coverage: {observed} of {expected} hours."
+      "coverage": "Coverage: {observed} of {expected} hours.",
+      "mapOnly": "{source} (map only)"
     },
     "ui": {
       "title": "Electricity in Slovenia",
@@ -531,7 +532,8 @@
       "period": "Izbrano obdobje",
       "latest": "Na zadnje obdobje",
       "slovenia": "Slovenija",
-      "coverage": "Pokritost: {observed} od {expected} ur."
+      "coverage": "Pokritost: {observed} od {expected} ur.",
+      "mapOnly": "{source} (samo zemljevid)"
     },
     "ui": {
       "title": "Električna energija v Sloveniji",
