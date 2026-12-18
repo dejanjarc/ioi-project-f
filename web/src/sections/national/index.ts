@@ -166,10 +166,31 @@ export default async function prepareNational(
       chart.append(overview, timeline, values, note)
       const jump = button('', () => root.scrollIntoView({ block: 'start' }), 'chart-link')
       const back = button('', () => container.parentElement?.scrollIntoView(), 'map-link')
+      const content = el('div', 'national-panel-content')
+      content.id = 'national-data'
+      content.append(sourceField, card, chart)
+      const toggle = button(
+        '',
+        () => {
+          root.classList.toggle('collapsed')
+          translateToggle()
+        },
+        'national-toggle',
+        'back',
+      )
+      toggle.setAttribute('aria-controls', content.id)
+
+      function translateToggle() {
+        const collapsed = root.classList.contains('collapsed')
+        toggle.setAttribute('aria-expanded', String(!collapsed))
+        toggle.title = t(collapsed ? 'national.expand' : 'national.collapse')
+        toggle.setAttribute('aria-label', toggle.title)
+      }
+
       const header = el('div', 'national-header')
-      header.append(heading, back)
+      header.append(heading, back, toggle)
       get('.map-keys', container).append(jump)
-      root.append(header, sourceField, card, chart)
+      root.append(header, content)
 
       let yearDays: string[] = []
       calendar.addEventListener('change', () => {
@@ -293,6 +314,7 @@ export default async function prepareNational(
       }
 
       function draw() {
+        if (!plot.clientWidth) return
         moveCursor = drawProduction(
           plot,
           rows,
@@ -366,6 +388,7 @@ export default async function prepareNational(
             ? t('national.comparison', { plant: site.name, scope: countryTitle })
             : countryTitle
         heading.textContent = t('national.heading')
+        translateToggle()
         sourceLabel.textContent = t('national.scope')
         clearPlant.textContent = t('national.clearPlant')
         jump.textContent = `${t('national.chartLink')} ↓`

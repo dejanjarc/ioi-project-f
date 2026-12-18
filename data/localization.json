@@ -3,6 +3,8 @@
     "national": {
       "heading": "Production by source",
       "chartLink": "Production chart",
+      "collapse": "Collapse production panel",
+      "expand": "Expand production panel",
       "title": "Electricity generation in Slovenia",
       "intro": "Domestic generation only. Hourly values are average power. Daily and monthly values sum hourly energy in local time.",
       "scope": "Generation source",
@@ -484,6 +486,8 @@
     "national": {
       "heading": "Proizvodnja po virih",
       "chartLink": "Graf proizvodnje",
+      "collapse": "Strni prikaz proizvodnje",
+      "expand": "Razširi prikaz proizvodnje",
       "title": "Proizvodnja elektrike v Sloveniji",
       "intro": "Prikazana je proizvodnja v Sloveniji. Urne vrednosti so povprečna moč. Dnevne in mesečne vrednosti so vsote urne energije po lokalnem času.",
       "scope": "Vir proizvodnje",

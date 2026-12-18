@@ -610,6 +610,9 @@
   filter: grayscale(1);
 }
 @media (min-width: 900px) {
+  .map-page:has(#national.collapsed) {
+    --chart-width: 44px;
+  }
   .map-page #scale {
     left: calc(var(--chart-width) + 32px);
     bottom: 20px;

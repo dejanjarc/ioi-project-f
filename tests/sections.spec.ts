@@ -655,6 +655,37 @@ test('Heatmap comparisons preserve a reference scale and follow the chart on req
   expect(await plot?.evaluate((node) => node.isConnected)).toBe(true)
 })
 
+test('Desktop chart collapses into the map edge and restores its state after resizing', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const panel = page.locator('#national')
+  const sources = panel.getByLabel('Generation source', { exact: true })
+  await sources.selectOption('jedrska')
+  const collapse = panel.getByRole('button', { name: 'Collapse production panel' })
+  const expand = panel.getByRole('button', { name: 'Expand production panel' })
+  const region = page.locator('.region[data-id=SI036]')
+  const initial = await region.boundingBox()
+  await collapse.click()
+  await expect(expand).toHaveAttribute('aria-expanded', 'false')
+  await expect(sources).toBeHidden()
+  await expect
+    .poll(async () => (await region.boundingBox())?.x)
+    .toBeLessThan(initial?.x ?? 0)
+  await page.setViewportSize({ width: 390, height: 760 })
+  await expect(expand).toBeHidden()
+  await expect(sources).toBeVisible()
+  await expect(sources).toHaveValue('jedrska')
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await expand.click()
+  await expect(collapse).toHaveAttribute('aria-expanded', 'true')
+  await expect(sources).toHaveValue('jedrska')
+  await expect(page.getByRole('link', { name: 'Project on GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/dejanjarc/ioi-project-f',
+  )
+})
+
 test('Plant labels show their source colour in both themes and intensify on focus', async ({
   page,
 }) => {

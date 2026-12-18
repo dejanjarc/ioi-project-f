@@ -24,6 +24,7 @@ export function createMap(
   const tip = tooltip(main)
   const filters = get('#filters', main)
   const filterBar = get('.map-filter-bar', main)
+  const national = get('#national', main)
   const nav = get('#navigation', main)
   const hint = get('#hint', main)
   const scale = get('#scale', main)
@@ -357,7 +358,14 @@ export function createMap(
 
   /** Fit the cached paths to the available space and preserve the zoomed centre. */
   function resize() {
-    if (width === main.clientWidth && height === main.clientHeight && width >= 900) {
+    const nextWidth = main.clientWidth
+    const nextPanelWidth = nextWidth < 900 ? 0 : national.offsetWidth + 44
+    if (
+      width === nextWidth &&
+      height === main.clientHeight &&
+      width >= 900 &&
+      panelWidth === nextPanelWidth
+    ) {
       obstacles = undefined
       draw()
       return
@@ -367,11 +375,11 @@ export function createMap(
       ? undefined
       : fit.invert(state.transform.invert([(width + panelWidth) / 2, height / 2]))
     obstacles = undefined
-    width = main.clientWidth
+    width = nextWidth
     height = main.clientHeight
     const small = width < 900
     const pad = small ? 54 : Math.max(80, Math.min(width * 0.085, 145))
-    panelWidth = small ? 0 : get('#national', main).offsetWidth + 44
+    panelWidth = nextPanelWidth
     const left = small ? 16 : panelWidth
     const top = small
       ? filterBar.offsetTop + filterBar.offsetHeight + 20
@@ -411,7 +419,7 @@ export function createMap(
       main.querySelector('.map-credit'),
       scale,
       get('.flow-key', main),
-      get('#national', main),
+      national,
       main.querySelector('.chart-link'),
       main.querySelector('.sources'),
     ]
@@ -466,6 +474,7 @@ export function createMap(
   observer.observe(keys)
   observer.observe(legendPanel)
   observer.observe(filterBar)
+  observer.observe(national)
   signal.addEventListener('abort', () => observer.disconnect(), { once: true })
   return { translate, setPeriod }
 }

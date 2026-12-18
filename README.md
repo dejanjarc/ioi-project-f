@@ -48,6 +48,7 @@ statistical region or power plant on the map, then use the charts to compare pro
 ### Explore the map
 
 Use **All regions** to filter the map. Double-click a region to zoom to its boundaries.
+On wider screens, use the arrow in the **Production by source** panel to collapse it or reopen it.
 The source dropdown in **Production by source** filters map markers and the chart. Use the chart to inspect hourly power or daily and monthly energy. Open a plant on the map
 to compare its available hourly observations with the national series. Changing a plant or source keeps the local date and hour. The national
 series covers Slovenia even when the map shows only a subset of plants.
