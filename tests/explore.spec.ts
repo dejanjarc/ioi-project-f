@@ -8,6 +8,15 @@ const catalogue = JSON.parse(readFileSync('data/references.json', 'utf8'))
 const regions = JSON.parse(readFileSync('data/regions.geojson', 'utf8')).features
 const annual = csvParse(readFileSync('data/reported_annual.csv', 'utf8'))
 
+async function showMonthly(page: Page) {
+  await page.getByRole('button', { name: 'Monthly', exact: true }).click()
+}
+
+async function representedPlants(page: Page) {
+  const counts = await page.locator('.cluster:visible text').allTextContents()
+  return counts.reduce((total, count) => total + Number(count), await page.locator('.pin:visible').count())
+}
+
 async function pointIn(page: Page, id: string) {
   return page.locator(`.region[data-id="${id}"]`).evaluate((region) => {
     const rect = region.getBoundingClientRect()
@@ -54,6 +63,8 @@ test('Map, temporal drill-down, localization and return to the same selection', 
   await page.locator('[data-label="nek"] text').click()
   const modal = page.locator('dialog')
   await expect(modal).toBeVisible()
+  await expect(modal.locator('.annual-output')).toHaveText(/^[\d,]+\.\d GWh$/)
+  await showMonthly(page)
   await expect(page.locator('.datum')).toHaveCount(12)
   await expect(page.locator('.annotation')).toHaveText('Outage')
   const october = page.locator('[data-key="2025-10"]')
@@ -93,6 +104,7 @@ test('Direct plant access, signed monthly bars, heatmap, filters and phone layou
   await open('nek')
   await close()
   await open('tes')
+  await showMonthly(page)
   const unavailableHour = page.getByRole('button', { name: 'Hourly', exact: true })
   await expect(unavailableHour).toBeDisabled()
   await expect(unavailableHour.getByText('No data')).toBeVisible()
@@ -101,11 +113,13 @@ test('Direct plant access, signed monthly bars, heatmap, filters and phone layou
   await expect(page.locator('[data-view=hours]')).toBeDisabled()
   await close()
   await open('teb')
+  await showMonthly(page)
   const march = page.locator('[data-key="2025-03"] .bar')
   expect(Number(await march.getAttribute('height'))).toBeGreaterThan(0)
   expect(await march.getAttribute('y')).toBe(await page.locator('.baseline').getAttribute('y1'))
   await close()
   await open('avce')
+  await showMonthly(page)
   const cells = page.locator('.comparison rect')
   await expect(cells).toHaveCount(288)
   await cells.nth(270).hover()
@@ -124,23 +138,24 @@ test('Direct plant access, signed monthly bars, heatmap, filters and phone layou
   )
   await expect(page.locator('[data-label="bostanj"]')).toBeHidden()
   await page.locator('#national-chart-source').selectOption('')
-  await expect(page.locator('.pin:visible')).toHaveCount(measuredPlants.length)
+  await expect.poll(() => representedPlants(page)).toBe(measuredPlants.length)
   await page.getByRole('button', { name: 'Zoom in' }).click()
   await expect(page.locator('.zoom input')).toHaveValue('1.5')
   await page.getByRole('button', { name: 'Reset map' }).click()
   await expect(page.locator('.zoom input')).toHaveValue('1')
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(page.locator('.pin:visible')).toHaveCount(measuredPlants.length)
+  await expect.poll(() => representedPlants(page)).toBe(measuredPlants.length)
   const showUnmeasured = page.getByRole('checkbox', { name: 'Show plants without data' })
   const filters = await page.locator('#filters').boundingBox()
   const layers = await page.locator('.map-options').boundingBox()
   if (!filters || !layers) throw Error('Missing map filters')
   expect(layers.y).toBeGreaterThan(filters.y + filters.height)
   await showUnmeasured.check()
-  await expect(page.locator('.pin:visible')).toHaveCount(plants.length)
+  await expect.poll(() => representedPlants(page)).toBe(plants.length)
   await showUnmeasured.uncheck()
   await inspect(page, 'phone')
   await open('avce')
+  await showMonthly(page)
   await expect(page.locator('.datum')).toHaveCount(12)
   await inspect(page, 'mobile-details')
   expect(await page.locator('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
@@ -150,9 +165,10 @@ test('Keyboard selection, pan, slider, resizing and bilingual controls', async (
   await page.goto('/')
   await page.locator('.keyboard-select').selectOption('SI036')
   await expect(page.locator('.pin:visible')).toHaveCount(7)
+  const zoom = Number(await page.locator('.zoom input').inputValue())
   await page.locator('.zoom input').focus()
   await page.keyboard.press('ArrowUp')
-  await expect(page.locator('.zoom input')).toHaveValue('3.01')
+  expect(Number(await page.locator('.zoom input').inputValue())).toBeCloseTo(zoom + 0.01, 2)
   const transform = () =>
     page.locator('.country').evaluate((el) => el.parentElement?.getAttribute('transform'))
   const before = await transform()
@@ -167,13 +183,15 @@ test('Keyboard selection, pan, slider, resizing and bilingual controls', async (
   await expect(page.locator('#national-chart-source')).toHaveValue('jedrska')
   await page.locator('[data-plant="nek"]').press('Enter')
   await expect(page.locator('dialog')).toBeVisible()
+  await expect(page.locator('.annual-output')).toHaveText(/,\d GWh$/)
+  await page.getByRole('button', { name: 'Mesečna', exact: true }).click()
   await expect(page.locator('.axis-title')).toContainText('Mesečna')
   await page.keyboard.press('Escape')
   await expect(page.locator('[data-plant="nek"]')).toBeFocused()
   await page.locator('#national-chart-source').selectOption('')
   await page.getByRole('button', { name: 'Ponastavi zemljevid' }).click()
   await page.setViewportSize({ width: 1024, height: 768 })
-  await expect(page.locator('.pin:visible')).toHaveCount(measuredPlants.length)
+  await expect.poll(() => representedPlants(page)).toBe(measuredPlants.length)
   await inspect(page, 'tablet')
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.locator('#filters select:visible')).toHaveCount(1)
@@ -188,22 +206,38 @@ test('Every plant opens with the correct measurement coverage and links', async 
   await expect(page.locator('[data-plant="dravograd"]')).toBeHidden()
   await showUnmeasured.press('Space')
   await expect(showUnmeasured).toBeChecked()
-  await expect(page.locator('.pin:visible')).toHaveCount(plants.length)
+  await expect.poll(() => representedPlants(page)).toBe(plants.length)
   for (const plant of plants) {
+    const region = regions.find((r: { properties: { municipalities: string[] } }) =>
+      r.properties.municipalities.includes(plant.municipality_id),
+    )
+    await page.locator('.keyboard-select').selectOption(region.properties.region_id)
     const id = plant.plant_id
-    await page.locator(`[data-plant="${id}"]`).press('Enter')
+    const marker = page.locator(`[data-plant="${id}"]`)
+    await expect(marker).toBeVisible()
+    await marker.press('Enter')
+    await expect(dialog.locator('.illustration svg g > *').first()).toBeVisible()
     const hasMonthly = ['month', 'hour'].includes(plant.finest_resolution)
-    await expect(dialog.locator('.datum')).toHaveCount(hasMonthly ? 12 : 0)
+    await expect(dialog.locator('.datum')).toHaveCount(0)
     const report = annual.find((row) => row.plant_id === id && row.year === '2025')
-    if (report) {
-      await dialog.getByRole('button', { name: 'Yearly', exact: true }).click()
+    if (report || hasMonthly) {
+      await expect(dialog.locator('.resolution-tabs [aria-pressed=true]')).toHaveText('Yearly')
       await expect(dialog.locator('.annual-output')).toBeVisible()
-      const output = Number(report.energy_gwh).toLocaleString('en-GB', { maximumFractionDigits: 6 })
+    }
+    if (report) {
+      const output = Number(report.energy_gwh).toLocaleString('en-GB', {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      })
       await expect(dialog.locator('.annual-output')).toHaveText(`${output} GWh`)
       const { url } = catalogue.publications[report.source]
       await expect(dialog.locator(`.references a[href="${url}"]`)).toBeVisible()
     } else if (!hasMonthly) {
       await expect(dialog).toContainText('No measurements for 2025.')
+    }
+    if (hasMonthly) {
+      await showMonthly(page)
+      await expect(dialog.locator('.datum')).toHaveCount(12)
     }
     await expect(dialog.locator('.references a').first()).toHaveAttribute('href', /^https:/)
     await expect(dialog.locator('.source-directory')).toHaveCount(0)
@@ -219,6 +253,7 @@ test('Every plant opens with the correct measurement coverage and links', async 
 test('Sliders keep yearly scales and comparison choices survive translation', async ({ page }) => {
   await page.goto('/')
   await page.locator('[data-plant="nek"] .plant-dot').click()
+  await showMonthly(page)
   await expect(page.locator('.season')).toHaveCount(4)
   await expect(page.locator('.comparison')).toContainText('Autumn *')
   await page.locator('[data-key="2025-10"]').click()

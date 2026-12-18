@@ -14,18 +14,22 @@ export class State {
   }
 
   year: number
-  region: string | null = null
+  readonly regions = new Set<string>()
   transform = zoomIdentity
   heat = false
   flows = false
   showUnmeasured = false
   sources: Set<Source>
-  private readonly data: Pick<Dataset, 'plants' | 'hasProduction' | 'byRegion'>
+  private readonly data: Pick<Dataset, 'plants' | 'hasProduction'>
+  private readonly regionByPlant = new Map<string, string>()
 
   constructor(data: Pick<Dataset, 'plants' | 'hasProduction' | 'byRegion'>, year: number) {
     this.data = data
     this.year = year
     this.sources = new Set(data.plants.map((p) => p.source_type))
+    for (const [region, plants] of data.byRegion) {
+      for (const plant of plants) this.regionByPlant.set(plant.plant_id, region)
+    }
   }
 
   filterGeneration(source: GenerationFilter) {
@@ -45,9 +49,9 @@ export class State {
   }
 
   matchesRegion(plant: Plant) {
-    return (
-      this.visible(plant) && (!this.region || this.data.byRegion.get(this.region)?.includes(plant))
-    )
+    if (!this.visible(plant)) return false
+    const region = this.regionByPlant.get(plant.plant_id)
+    return this.regions.size === 0 || (region !== undefined && this.regions.has(region))
   }
 
   visible(plant: Plant) {

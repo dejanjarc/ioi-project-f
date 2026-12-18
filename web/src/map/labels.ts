@@ -41,3 +41,55 @@ export function place(
     }
   }
 }
+
+export function centeredBox(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  width: number,
+  height: number,
+): Box {
+  return {
+    x: Math.max(6, Math.min(x - w / 2, width - w - 6)),
+    y: Math.max(6, Math.min(y - h / 2, height - h - 6)),
+    w,
+    h,
+  }
+}
+
+/** Fill irregular gaps between controls and markers when radial positions are occupied. */
+export function nearestSpace(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  width: number,
+  height: number,
+  occupied: Box[],
+) {
+  const { x: left, y: top } = centeredBox(x, y, w, h, width, height)
+  const rows = new Set([top, 6, height - h - 6])
+  for (const box of occupied) {
+    rows.add(box.y - h - 4)
+    rows.add(box.y + box.h + 4)
+  }
+
+  let best: Box | undefined
+  let distance = Infinity
+  for (const row of rows) {
+    if (row < 6 || row + h > height - 6 || Math.abs(row - top) >= distance) continue
+    const blocked = occupied.filter((b) => b.y < row + h + 4 && b.y + b.h + 4 > row)
+    const columns = [left, ...blocked.flatMap((b) => [b.x - w - 4, b.x + b.w + 4])]
+    for (const column of columns) {
+      if (column < 6 || column + w > width - 6) continue
+      const d = Math.hypot(column - left, row - top)
+      if (d >= distance) continue
+      const candidate = { x: column, y: row, w, h }
+      if (blocked.some((b) => overlaps(candidate, b))) continue
+      best = candidate
+      distance = d
+    }
+  }
+  return best
+}

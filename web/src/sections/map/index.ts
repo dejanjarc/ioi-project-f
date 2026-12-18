@@ -59,10 +59,11 @@ export default async function prepareMap(
       const sources = button('', showSources, 'sources')
       container.append(sources)
       root.append(tools, container)
-      const refresh = createMap(container, signal, data, state, trade, onChange, (plant) => {
+      const map = createMap(container, signal, data, state, trade, onChange, (plant) => {
         onChange()
         showDialog(plantDetails(data, state.year, plant))
       })
+      const refresh = map.translate
       function mapGuide(): DialogView {
         return {
           compact: true,

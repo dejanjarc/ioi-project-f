@@ -160,7 +160,8 @@
         "fifth": "Arrows show contracted exchanges with Slovenia. Wider arrows mean more energy. Hover, tap or focus an arrow for both amounts."
       },
       "allRegions": "All regions",
-      "allTypes": "All types"
+      "allTypes": "All types",
+      "cluster": "{source}, plants: {count}. Zoom in"
     },
     "details": {
       "title": "About the plant",
@@ -633,7 +634,8 @@
         "fifth": "Puščice prikazujejo pogodbene prenose s Slovenijo. Širša puščica pomeni več energije. Za količine se dotaknite puščice ali jo označite z miško ali tipkovnico."
       },
       "allRegions": "Vse regije",
-      "allTypes": "Vse vrste"
+      "allTypes": "Vse vrste",
+      "cluster": "{source}, število elektrarn: {count}. Približaj"
     },
     "details": {
       "title": "O elektrarni",

@@ -109,7 +109,7 @@ test('Both local calendars preserve gaps, DST transitions, offsets and partial c
 
 test('Each series has independent chart selections and leaves geographic state unchanged', () => {
   const state = new State(data, 2025)
-  state.region = 'SI036'
+  state.regions.add('SI036')
   state.transform = state.transform.translate(-20, 17).scale(3)
   const before = state.transform
   state.sources.delete('hydro')
@@ -132,7 +132,7 @@ test('Each series has independent chart selections and leaves geographic state u
     assert.equal(selection.comparison, hourly ? 'hours' : 'seasons')
     if (hourly) selection.resolution = 'hour'
     assert.equal(new ChartState(series).resolution, 'month')
-    assert.equal(state.region, 'SI036')
+    assert.deepEqual([...state.regions], ['SI036'])
     assert.equal(state.transform, before)
     assert.equal(state.sources.has('hydro'), false)
   }
