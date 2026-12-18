@@ -106,7 +106,8 @@
           "windTurbines": "How wind turbines work",
           "pumpedHydro": "Pumped storage hydropower"
         }
-      }
+      },
+      "group": "Group F"
     },
     "map": {
       "title": "Power plants in Slovenia",
@@ -475,7 +476,8 @@
           "windTurbines": "Delovanje vetrnih turbin",
           "pumpedHydro": "Črpalne hidroelektrarne"
         }
-      }
+      },
+      "group": "Skupina F"
     },
     "map": {
       "title": "Elektrarne v Sloveniji",

@@ -86,3 +86,19 @@ main:focus {
     margin-top: 10px;
   }
 }
+
+footer {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  padding: 6px 12px;
+  gap: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+footer strong {
+  white-space: nowrap;
+  color: var(--teal);
+}

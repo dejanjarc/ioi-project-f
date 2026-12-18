@@ -60,6 +60,7 @@ async function start() {
   const views = [updateMap, updateNational]
 
   function refresh() {
+    get('footer strong').textContent = t('ui.group')
     for (const update of views) update(year)
   }
   refresh()
