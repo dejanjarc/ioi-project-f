@@ -34,6 +34,32 @@ export default async function prepareNational(
   const selectPeriod = timelineFor(days)
   const dates = [...days.keys()]
   const years = [...new Set(dates.map((day) => Number(day.slice(0, 4))))]
+  const domains = new Map<string, [number, number]>()
+
+  function yearDomain(year: number, scale: MixScale, source: SourceId | '', yearDays: string[]) {
+    const key = `${year}/${scale}/${source}`
+    const cached = domains.get(key)
+    if (cached) return cached
+    const days = scale === 'hour' ? yearDays : yearDays.slice(0, 1)
+    let min = 0
+    let max = 0
+    for (const day of days) {
+      for (const row of selectPeriod(year, scale, day, '').periods) {
+        if (source) {
+          min = Math.min(min, row.values[source] ?? 0)
+          max = Math.max(max, row.values[source] ?? 0)
+        } else if (row.total !== null) {
+          // Signed stacked areas extend independently above and below zero.
+          const negative = sourceIds.reduce((sum, id) => sum + Math.min(0, row.values[id] ?? 0), 0)
+          min = Math.min(min, negative)
+          max = Math.max(max, row.total - negative)
+        }
+      }
+    }
+    const domain: [number, number] = [min, max]
+    domains.set(key, domain)
+    return domain
+  }
 
   return {
     years,
@@ -47,6 +73,7 @@ export default async function prepareNational(
       let periods: MixPeriod[] = []
       let windowStart = 0
       let rows: MixPeriod[] = []
+      let absoluteDomain: [number, number] = [0, 0]
       let year: number
       let moveCursor = (_index: number) => {}
 
@@ -243,6 +270,7 @@ export default async function prepareNational(
           rows,
           source,
           percent,
+          absoluteDomain,
           energyFactor,
           (row) => timeLabel(row, true),
           cursor,
@@ -264,9 +292,8 @@ export default async function prepareNational(
         percentage.title = signed ? t('national.signed') : ''
         if (signed) percent = false
         source = state.generation
-        // Use a single unit across the series so small daily outputs remain readable.
-        const id = source
-        const peak = id ? Math.max(0, ...periods.map((row) => Math.abs(row.values[id] ?? 0))) : 0
+        absoluteDomain = yearDomain(year, scale, source, yearDays)
+        const peak = source ? Math.max(-absoluteDomain[0], absoluteDomain[1]) : 0
         energyFactor = scale !== 'hour' && peak > 0 && peak < 1 ? 1000 : 1
         title.textContent = source
           ? t('national.sourceTitle', { source: label(source) })

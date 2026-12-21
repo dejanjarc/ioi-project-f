@@ -20,6 +20,7 @@ export function drawProduction(
   rows: MixPeriod[],
   source: SourceId | '',
   percent: boolean,
+  absoluteDomain: [number, number],
   energyFactor: number,
   tickLabel: (row: MixPeriod) => string,
   cursor: number,
@@ -42,20 +43,9 @@ export function drawProduction(
     return value !== null && row.total ? (100 * value) / row.total : null
   }
   const national = rows.map((row) => display(row, source ? row.values[source] : row.total))
-  const values = national.filter((value) => value !== null)
-  // Signed stacked areas extend independently above and below zero.
-  if (!source && !percent) {
-    for (const row of rows) {
-      if (row.total === null) continue
-      const negative = Object.values(row.values).reduce<number>(
-        (sum, v) => sum + Math.min(0, v ?? 0),
-        0,
-      )
-      values.push(negative, row.total - negative)
-    }
-  }
+  const [min, max] = absoluteDomain
   const y = scaleLinear()
-    .domain(percent ? [0, 100] : [Math.min(0, ...values), Math.max(0, ...values) || 1])
+    .domain(percent ? [0, 100] : [min, min === max ? 1 : max])
     .nice(5)
     .range([bottom, 10])
   const svg = select(plot)

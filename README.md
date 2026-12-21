@@ -195,6 +195,7 @@ interface text and translated descriptions.
 National totals use hours with readings for every source. Missing intervals stay on the timeline.
 Coverage counts show how many hours contributed. Signed series use absolute units because percentage shares
 can be misleading when a source withdraws energy. The CSV identifies oil entries derived from ENTSO-E monthly totals.
+The vertical scale uses the full year's values for each source and time resolution.
 
 <a name="sources-and-references"></a>
 
