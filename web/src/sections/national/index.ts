@@ -51,6 +51,7 @@ export default async function prepareNational(
 
   const periodCache = new Map<string, MixPeriod[]>()
   const plantSamples = new WeakMap<Series, Map<number, number | null>>()
+  const domainCache = new Map<string, [number, number]>()
 
   function periodsFor(year: number, scale: MixScale, day: string) {
     const key = scale === 'hour' ? day : `${year}/${scale}`
@@ -59,6 +60,67 @@ export default async function prepareNational(
     const periods = mixPeriods(days, year, scale, day)
     periodCache.set(key, periods)
     return periods
+  }
+
+  function samplesFor(series: Series) {
+    let samples = plantSamples.get(series)
+    if (!samples) {
+      samples = new Map()
+      for (const dayHours of series.hours.values()) {
+        for (const row of dayHours) samples.set(Date.parse(row.key), row.value)
+      }
+      plantSamples.set(series, samples)
+    }
+    return samples
+  }
+
+  function plantReading(
+    samples: ReadonlyMap<number, number | null>,
+    row: MixPeriod,
+    scale: MixScale,
+  ) {
+    if (!row.instants.length) return null
+    let total = 0
+    for (const instant of row.instants) {
+      const value = samples.get(instant)
+      if (value == null) return null
+      total += value
+    }
+    return total / (scale === 'hour' ? 1 : 1000)
+  }
+
+  /** Use the full year, including comparable plant readings that may exceed the country series. */
+  function yearDomain(year: number, scale: MixScale, source: SourceId | '') {
+    const key = `${year}/${scale}/${source}`
+    const cached = domainCache.get(key)
+    if (cached) return cached
+    const yearDates = dates.filter((day) => day.startsWith(`${year}-`))
+    const rows =
+      scale === 'hour'
+        ? yearDates.flatMap((day) => periodsFor(year, scale, day))
+        : periodsFor(year, scale, '')
+    let min = 0
+    let max = 0
+    function include(value: number | null) {
+      if (value === null) return
+      min = Math.min(min, value)
+      max = Math.max(max, value)
+    }
+    for (const row of rows) include(source ? row.values[source] : row.total)
+
+    if (source && rows.length) {
+      for (const plant of data.plants) {
+        const categories = sourcesFor(plant)
+        if (categories.length !== 1 || categories[0] !== source) continue
+        const samples = samplesFor(data.seriesFor(plant.plant_id, year))
+        if (!samples.size) continue
+        for (const row of rows) include(plantReading(samples, row, scale))
+      }
+    }
+
+    const domain: [number, number] = [min, max]
+    domainCache.set(key, domain)
+    return domain
   }
 
   return {
@@ -74,6 +136,7 @@ export default async function prepareNational(
       let windowStart = 0
       let rows: MixPeriod[] = []
       let readings: (number | null)[] = []
+      let absoluteDomain: [number, number] = [0, 0]
       let year: number
       let renderedLanguage: typeof language | undefined
       let renderedFilter: GenerationFilter | undefined
@@ -321,6 +384,7 @@ export default async function prepareNational(
           source,
           percent ? [] : readings,
           percent,
+          absoluteDomain,
           energyFactor,
           (row) => timeLabel(row, true),
           cursor,
@@ -351,33 +415,14 @@ export default async function prepareNational(
         const categories = site ? sourcesFor(site) : []
         source = state.generation || (categories.length === 1 ? categories[0] : '')
         const series = site && data.seriesFor(site.plant_id, year)
-        let samples = series ? plantSamples.get(series) : undefined
-        if (series && !samples && categories.length === 1 && categories[0] === source) {
-          samples = new Map()
-          for (const dayHours of series.hours.values()) {
-            for (const row of dayHours) samples.set(Date.parse(row.key), row.value)
-          }
-          plantSamples.set(series, samples)
-        }
-        readings = rows.map((row) => {
-          if (
-            !samples ||
-            categories.length !== 1 ||
-            categories[0] !== source ||
-            !row.instants.length
-          )
-            return null
-          let total = 0
-          for (const instant of row.instants) {
-            const value = samples.get(instant)
-            if (value == null) return null
-            total += value
-          }
-          return total / (scale === 'hour' ? 1 : 1000)
-        })
-        // Use a single unit across the series so small daily outputs remain readable.
-        const id = source
-        const peak = id ? Math.max(0, ...periods.map((row) => row.values[id] ?? 0)) : 0
+        const samples =
+          series && categories.length === 1 && categories[0] === source
+            ? samplesFor(series)
+            : undefined
+        readings = samples?.size ? rows.map((row) => plantReading(samples, row, scale)) : []
+        absoluteDomain = yearDomain(year, scale, source)
+        // Keep the unit fixed across the year too.
+        const peak = source ? Math.max(-absoluteDomain[0], absoluteDomain[1]) : 0
         energyFactor = scale !== 'hour' && peak > 0 && peak < 1 ? 1000 : 1
         const comparison = source && readings.some((value) => value !== null)
         const countryTitle = source

@@ -191,6 +191,8 @@ The national chart reads source columns directly from the national CSV. Its stac
 source values for the hour are present. The CSV identifies oil entries derived from ENTSO-E monthly totals. Plant
 categories follow the source columns where applicable; Moste is reservoir hydro and has no separate matching national
 column. The plant hourly CSV provides readings for NEK Krško and Avče.
+The national chart uses the full year's values to set the vertical scale for each source and time resolution.
+Changing the displayed day or date range keeps that scale.
 
 <a name="sources-and-references"></a>
 

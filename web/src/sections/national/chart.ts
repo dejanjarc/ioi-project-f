@@ -18,6 +18,7 @@ export function drawProduction(
   source: SourceId | '',
   readings: (number | null)[],
   percent: boolean,
+  absoluteDomain: [number, number],
   energyFactor: number,
   tickLabel: (row: MixPeriod) => string,
   cursor: number,
@@ -40,9 +41,9 @@ export function drawProduction(
     return value !== null && row.total ? (100 * value) / row.total : null
   }
   const national = rows.map((row) => display(row, source ? row.values[source] : row.total))
-  const values = [...national, ...readings].filter((value) => value !== null)
+  const [min, max] = absoluteDomain
   const y = scaleLinear()
-    .domain(percent ? [0, 100] : [0, Math.max(0, ...values) || 1])
+    .domain(percent ? [0, 100] : [min, min === max ? 1 : max])
     .nice(5)
     .range([bottom, 10])
   const svg = select(plot)

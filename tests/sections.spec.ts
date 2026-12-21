@@ -326,6 +326,32 @@ test('The mix switches time scales and units and reports incomplete local days',
   await expect(methods.getByText('monthly totals from ENTSO-E', { exact: false })).toBeVisible()
 })
 
+test('Solar output keeps its vertical scale across winter and summer periods', async ({ page }) => {
+  await page.goto('/')
+  const mix = page.locator('#national')
+  const scale = mix.getByLabel('Time scale')
+  const date = mix.getByLabel('Date in Slovenia')
+  const axis = mix.locator('.national-grid .tick text')
+  const peak = () =>
+    mix.locator('.national-line').first().evaluate((line: SVGPathElement) => line.getBBox().y)
+  await mix.getByLabel('Generation source', { exact: true }).selectOption('sonce')
+
+  await scale.selectOption('hour')
+  await date.fill('2025-01-15')
+  const hourlyTicks = await axis.allTextContents()
+  expect(hourlyTicks.length).toBeGreaterThan(1)
+  const winterPeak = await peak()
+  await date.fill('2025-07-15')
+  await expect(axis).toHaveText(hourlyTicks)
+  expect(await peak()).toBeLessThan(winterPeak)
+
+  await scale.selectOption('day')
+  const dailyTicks = await axis.allTextContents()
+  expect(dailyTicks.length).toBeGreaterThan(1)
+  await date.fill('2025-01-15')
+  await expect(axis).toHaveText(dailyTicks)
+})
+
 test('Source groups expand and region output follows the same filters as the dots', async ({
   page,
 }) => {
