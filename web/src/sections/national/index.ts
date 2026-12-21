@@ -66,7 +66,7 @@ export default async function prepareNational(
     mount(root, _showDialog, signal) {
       let source: SourceId | '' = ''
       let day = dates.at(-1) ?? ''
-      let scale: MixScale = 'day'
+      let scale: MixScale = 'month'
       let percent = false
       let cursor = 0
       let preferredHour = ''

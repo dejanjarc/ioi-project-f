@@ -55,7 +55,8 @@ series covers Slovenia even when the map shows only a subset of plants.
 
 1. The map opens on the latest year in the loaded data. Use the menu bar to change the language or theme. The browser
    remembers these preferences when local storage is available.
-2. **Filter generation types** in **Production by source**. Each pin marks a plant location. Its colour identifies the generation
+2. **Filter generation types** in **Production by source**. The chart opens with the full year's monthly generation for all
+   sources in GWh. Each pin marks a plant location. Its colour identifies the generation
    type. Pin size stays constant regardless of output.
 3. **Navigate** by dragging the map. Zoom with the mouse wheel, a pinch gesture or the controls below the compass. Reset
    returns to the country view.
