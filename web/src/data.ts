@@ -94,6 +94,7 @@ export function normalize(
   hourly: string,
   neighbors: Dataset['neighbors'] = { type: 'FeatureCollection', features: [] },
   annual = '',
+  onUnavailable?: (error: unknown) => void,
 ): Dataset {
   const membership = new Map<string, string>()
   for (const { properties } of regions.features) {
@@ -106,10 +107,19 @@ export function normalize(
     ...f.properties,
     coordinates: f.geometry.coordinates as [number, number],
   }))
-  const months = parse(monthly, 'month', 'energy_gwh')
-  const days = parse(daily, 'date', 'energy_mwh')
-  const hours = parse(hourly, 'start_local', 'avg_mw')
-  const annualReports = parse(annual, 'year', 'energy_gwh')
+  function measurements(text: string, period: string, measure: string) {
+    try {
+      return parse(text, period, measure)
+    } catch (error) {
+      if (!onUnavailable) throw error
+      onUnavailable(error)
+      return parse('', period, measure)
+    }
+  }
+  const months = measurements(monthly, 'month', 'energy_gwh')
+  const days = measurements(daily, 'date', 'energy_mwh')
+  const hours = measurements(hourly, 'start_local', 'avg_mw')
+  const annualReports = measurements(annual, 'year', 'energy_gwh')
   const available = new Set([
     ...months.keys(),
     ...days.keys(),

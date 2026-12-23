@@ -4,7 +4,7 @@ import type { Plant } from './data.ts'
 import { date, t } from './i18n.ts'
 import { el, icon } from './ui.ts'
 
-type Site = Pick<Plant, 'plant_id' | 'label' | 'location_source' | 'profile_source'>
+type Site = Pick<Plant, 'plant_id' | 'label'>
 
 interface PlantReferences {
   report?: string
@@ -35,7 +35,13 @@ interface Catalogue {
   provenance: Record<string, Record<string, Report | string>>
 }
 
-let catalogue: Catalogue
+let catalogue: Catalogue = {
+  categories: {},
+  publications: {},
+  plants: {},
+  basis: {},
+  provenance: {},
+}
 
 export function referencesFor(plant: Site, year: number): PlantReferences {
   return catalogue.plants[plant.plant_id]?.[year] ?? {}
@@ -62,35 +68,42 @@ function publications(year: number) {
   )
 }
 
-function publicationLink(key: string, item: Publication) {
+function publicationTitle(key: string, item: Publication) {
   const title = t(`ui.references.titles.${key}`, {}, item.provider ?? key)
-  return link(item.year ? `${title} ${item.year}` : title, item.url)
+  return item.year ? `${title} ${item.year}` : title
 }
 
 export function referenceLinks(keys: readonly string[]) {
   return keys.flatMap((key) => {
     const item = catalogue.publications[key]
-    return item ? [publicationLink(key, item)] : []
+    return item ? [link(publicationTitle(key, item), item.url)] : []
   })
 }
 
 class SourceGroup {
-  readonly links = new Map<string, HTMLAnchorElement>()
+  readonly links = new Map<string, Set<string>>()
+
+  anchors() {
+    return Array.from(this.links, ([url, titles]) => link([...titles].join(', '), url))
+  }
+
   readonly months: HTMLAnchorElement[] = []
   readonly notes = new Set<string>()
 
   addPublication(key: string, item: Publication) {
-    this.links.set(item.url, publicationLink(key, item))
+    this.addLink(publicationTitle(key, item), item.url)
     if (item.note) this.notes.add(item.note)
 
     if (item.licence) {
       const licence = catalogue.publications[item.licence]
-      if (licence) this.links.set(licence.url, publicationLink(item.licence, licence))
+      if (licence) this.addLink(publicationTitle(item.licence, licence), licence.url)
     }
   }
 
   addLink(title: string, url: string) {
-    this.links.set(url, link(title, url))
+    const titles = this.links.get(url) ?? new Set<string>()
+    titles.add(title)
+    this.links.set(url, titles)
   }
 }
 
@@ -131,8 +144,6 @@ function groupedLinks(year: number, plants: Site[]) {
     const { notice } = referencesFor(plant, year)
     if (notice)
       group('operators').addLink(t('ui.references.notice', { plant: plant.label }), notice)
-    if (plant.location_source) group('locations').addLink(plant.label, plant.location_source)
-    if (plant.profile_source) group('history').addLink(plant.label, plant.profile_source)
   }
   return groups
 }
@@ -164,7 +175,7 @@ function disclosure(key: string, title: string, expanded: Set<string>) {
 
 function appendGroup(row: HTMLElement, group: SourceGroup) {
   for (const note of group.notes) row.append(el('p', 'muted', t(note)))
-  if (group.links.size) row.append(linkList(group.links.values()))
+  if (group.links.size) row.append(linkList(group.anchors()))
   if (group.months.length) row.append(linkList(group.months))
 }
 
@@ -215,9 +226,11 @@ function sourceDirectory(year: number, plants: Site[], expanded: Set<string>) {
 
     if (category === 'electricity') {
       const mix = disclosure('production-mix', t('national.heading'), expanded)
-      for (const note of ['credit', 'intro', 'oilEstimate', 'nekScope']) {
+      for (const note of ['credit', 'intro', 'oilEstimate']) {
         mix.append(el('p', 'muted', t(`national.${note}`)))
       }
+      const sources = groups.get('production-mix')
+      if (sources) appendGroup(mix, sources)
       section.append(mix)
     }
 
@@ -239,34 +252,33 @@ function sourceDirectory(year: number, plants: Site[], expanded: Set<string>) {
   return directory
 }
 
-/** Keep plant footers limited to the providers and events behind the displayed series. */
-export function plantLinks(year: number, plant: Plant, providers: Set<string>) {
+export function plantLinks(plant: Plant) {
   const section = el('section', 'references')
   const list = el('div', 'links')
-  const report = referencesFor(plant, year)
   section.append(el('h2', '', t('ui.sources')))
-
-  const group = new SourceGroup()
-  for (const [key, item] of publications(year)) {
-    const provider = item.provider ?? key
-    if (providers.has(provider) || provider === report.report) group.addPublication(key, item)
-  }
-
-  for (const note of group.notes) section.append(el('p', '', t(note)))
-  list.append(...group.links.values())
-  if (plant.location_source) list.append(link(t('ui.location'), plant.location_source))
   if (plant.profile_source) list.append(link(t('details.profileSource'), plant.profile_source))
-  if (report.notice) list.append(link(t('details.notice'), report.notice))
+  if (plant.location_source) list.append(link(t('ui.location'), plant.location_source))
   section.append(list)
   return section
 }
 
 export async function prepareSources() {
-  const [register, text] = await Promise.all([
+  const [register, catalog] = await Promise.all([
     loadRegister(),
-    readAsset(new URL('../../data/references.json', import.meta.url)),
+    readAsset(new URL('../../data/references.json', import.meta.url))
+      .then((text): Catalogue => {
+        const parsed = JSON.parse(text)
+        for (const key of Object.keys(catalogue)) {
+          if (!parsed[key] || typeof parsed[key] !== 'object') throw new Error(key)
+        }
+        return parsed
+      })
+      .catch((error) => {
+        console.warn('References unavailable', error)
+        return null
+      }),
   ])
-  catalogue = JSON.parse(text)
+  if (catalog) catalogue = catalog
   const sites = register.features.map((point) => point.properties)
 
   return function sourcesDialog(year: number): DialogView {
@@ -275,6 +287,7 @@ export async function prepareSources() {
       title: () => t('ui.sources'),
       compact: true,
       render(article) {
+        if (!catalog) article.append(el('p', 'muted', t('ui.noReferences')))
         article.append(sourceDirectory(year, sites, expanded))
       },
     }

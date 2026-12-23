@@ -3,23 +3,73 @@ import { colors, type Dataset, type Plant } from './data.ts'
 import { supported, type Series } from './charts/series.ts'
 import { ChartState } from './charts/model.ts'
 import { number, t } from './i18n.ts'
-import { el, icon, tooltip } from './ui.ts'
+import { productionGuide } from './sections/map/production-guide.ts'
+import { button, el, icon, tooltip } from './ui.ts'
 import { illustration } from './illustration.ts'
 import { production } from './charts/production.ts'
 import { comparison } from './charts/comparison.ts'
 import { annualOutput } from './map/layers.ts'
-import { plantLinks, measurementBasis, referenceLinks, referencesFor } from './sources.ts'
+import { plantLinks, measurementBasis, referencesFor } from './sources.ts'
 
-function overview(p: Plant, series: Series, hasAnnual: boolean) {
+function sourceBadge(plant: Plant, signal: AbortSignal) {
+  const name = t(`sources.${plant.source_type}.name`)
+  const badge = el('div', 'type')
+  const help = el('button', 'type-help')
+  const description = el('span', 'type-description', t(`sources.${plant.source_type}.description`))
+  description.id = 'type-description'
+  description.role = 'tooltip'
+  description.hidden = true
+  help.type = 'button'
+  help.setAttribute('aria-label', t('details.explainType', { source: name }))
+  help.setAttribute('aria-describedby', description.id)
+  help.append(icon('guide'))
+
+  function hide() {
+    description.hidden = true
+  }
+  help.onpointermove = (event) => {
+    if (event.pointerType === 'mouse') description.hidden = false
+  }
+  help.onfocus = () => {
+    if (help.matches(':focus-visible')) description.hidden = false
+  }
+  help.onclick = (event) => {
+    description.hidden = event.pointerType === 'touch' && !description.hidden
+  }
+  help.onblur = hide
+  badge.onpointerleave = (event) => {
+    if (event.pointerType === 'mouse') hide()
+  }
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.target instanceof Node && !badge.contains(event.target)) hide()
+    },
+    { signal },
+  )
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && !description.hidden) {
+        event.preventDefault()
+        hide()
+      }
+    },
+    { signal },
+  )
+  badge.append(icon(plant.source_type), el('strong', '', name), help, description)
+  return badge
+}
+
+function overview(p: Plant, series: Series, hasAnnual: boolean, signal: AbortSignal) {
   const hero = el('section', 'overview')
   const content = el('div', 'facts')
-  const type = el('strong', 'type', t(`sources.${p.source_type}.name`))
-  type.prepend(icon(p.source_type))
   const heading = el('h1', '', p.name)
   heading.id = 'plant-title'
 
   const facts = el('dl')
-  const text = (key: 'fuel_or_resource' | 'milestone') => t(`plants.${p.plant_id}.${key}`, {}, p[key])
+  const text = (key: 'fuel_or_resource' | 'milestone') =>
+    t(`plants.${p.plant_id}.${key}`, {}, p[key])
   const capacityUnit = p.capacity_basis === 'peak' ? 'MWp' : 'MW'
   const resolutions = (['month', 'day', 'hour'] as const).filter((r) => supported(series, r))
   const rows = [
@@ -42,7 +92,7 @@ function overview(p: Plant, series: Series, hasAnnual: boolean) {
     row.append(el('dt', '', label), el('dd', '', value))
     facts.append(row)
   }
-  content.append(type, heading, facts)
+  content.append(sourceBadge(p, signal), heading, facts)
   hero.append(illustration(p), content)
   return hero
 }
@@ -59,7 +109,7 @@ export function plantDetails(data: Dataset, year: number, plant: Plant): DialogV
 
   return {
     title: () => plant.label,
-    render(container, signal) {
+    render(container, signal, navigate) {
       const color = colors[plant.source_type]
       container.classList.add('plant-details')
       container.style.setProperty('--source', color)
@@ -72,13 +122,20 @@ export function plantDetails(data: Dataset, year: number, plant: Plant): DialogV
       const info = el('div', 'context')
 
       const providers = new Set(series.months.flatMap((d) => (d.source ? [d.source] : [])))
-      const annualSources = calculated ? providers : new Set(reported?.source ? [reported.source] : [])
-      const citations = new Set([...providers, ...annualSources])
-      info.append(
-        el('strong', '', t(`sources.${plant.source_type}.description`)),
-        el('p', '', t(`plants.${plant.plant_id}.context`, {}, plant.context)),
+      const annualSources = calculated
+        ? providers
+        : new Set(reported?.source ? [reported.source] : [])
+      const more = button(
+        t('details.more'),
+        () => navigate(productionGuide(plant.source_type)),
+        'read-more',
+        'book',
       )
-      container.append(overview(plant, series, annual != null))
+      more.append(more.title)
+      const fact = t(`plants.${plant.plant_id}.fact`, {}, '')
+      if (fact) info.append(el('strong', '', fact))
+      info.append(el('p', '', t(`plants.${plant.plant_id}.context`, {}, plant.context)), more)
+      container.append(overview(plant, series, annual != null, signal))
 
       let summary: HTMLElement | undefined
       if (annual != null) {
@@ -87,10 +144,19 @@ export function plantDetails(data: Dataset, year: number, plant: Plant): DialogV
         if (calculated?.partial) summary.append(el('p', 'muted', t('chart.partial')))
         const annualBasis = measurementBasis(annualSources)
         if (annualBasis) summary.append(el('p', 'muted basis', annualBasis))
-        summary.append(...referenceLinks([...annualSources]))
+        const mapBasis = measurementBasis(providers)
+        if (
+          reported &&
+          mapBasis &&
+          annualBasis &&
+          mapBasis !== annualBasis &&
+          series.months.every((month) => month.value !== null)
+        ) {
+          summary.append(el('p', 'muted', t('details.mapBasis', { basis: mapBasis })))
+        }
         if (!hasMonthly) summary.append(el('p', 'muted', t('details.annualOnly', { year })))
       }
-      container.append(main, info, extra, plantLinks(year, plant, citations))
+      container.append(main, info, extra, plantLinks(plant))
 
       if (!hasMonthly) extra.remove()
       if (!hasMonthly && !summary) {

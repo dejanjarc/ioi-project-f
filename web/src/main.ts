@@ -1,4 +1,4 @@
-import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/roboto'
 import './style.css'
 import { createDialog } from './app/dialog.ts'
 import type { Section } from './app/sections.ts'
@@ -28,11 +28,7 @@ async function start() {
   }
 
   main.textContent = t('ui.loading')
-  const mapSection = prepareMap(
-    () => updateNational(year),
-    change,
-    () => dialog.show(sourcesDialog(year)),
-  )
+  const mapSection = prepareMap(change, () => dialog.show(sourcesDialog(year)))
   const [map, national, sourcesDialog] = await Promise.all([
     mapSection,
     prepareNational(mapSection, () => updateMap(year)),

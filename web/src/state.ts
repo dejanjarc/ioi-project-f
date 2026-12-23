@@ -6,7 +6,6 @@ import { sourcesFor, type SourceId } from './sections/national/data.ts'
 export type GenerationFilter = SourceId | 'thermal' | 'hydro' | ''
 
 export class State {
-  selected: Plant | undefined
   filter: GenerationFilter = ''
 
   get generation() {
@@ -41,7 +40,6 @@ export class State {
     this.sources = new Set(matches.map((p) => p.source_type))
     if (source && matches.length && !matches.some((p) => this.included(p)))
       this.showUnmeasured = true
-    this.selected = undefined
   }
 
   included(plant: Plant) {
