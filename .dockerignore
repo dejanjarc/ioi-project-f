@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+web/dist
+data/scripts/__pycache__
+tests
+playwright-report
+test-results
+docs
+*.log
+.DS_Store
