@@ -216,12 +216,6 @@
   pointer-events: none;
 }
 
-.national-plant-line {
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 3;
-}
-
 .national-cursor line {
   stroke: var(--ink);
 }

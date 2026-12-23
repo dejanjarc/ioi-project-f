@@ -1,4 +1,6 @@
-import { csvParse, group } from 'd3'
+import associations from '../../../../data/generation-sources.json' with { type: 'json' }
+import { localDay, localTimestamp } from '../../charts/calendar.ts'
+import { csvParse } from 'd3'
 import { readAsset } from '../../app/assets.ts'
 import { colors, numeric, type Plant } from '../../data.ts'
 
@@ -17,25 +19,12 @@ export const sources = {
 export type SourceId = keyof typeof sources
 export const sourceIds = Object.keys(sources) as SourceId[]
 
-// A mixed-fuel plant can match several national series. Its output is never split by fuel.
-const fuels: Record<string, SourceId[]> = {
-  tes: ['rjavi_premog_lignit', 'plin'],
-  te_tol: ['plin', 'rjavi_premog_lignit', 'biomasa'],
-  teb: ['plin', 'nafta'],
-  spte_siska: ['plin'],
-}
-const categories: Partial<Record<Plant['source_type'], SourceId[]>> = {
-  nuclear: ['jedrska'],
-  hydro: ['pretocne_he'],
-  pumped_storage: ['crpalne_he'],
-  wind: ['veter'],
-  solar: ['sonce'],
-  biomass: ['biomasa'],
-  waste: ['odpadki'],
-}
+const assignments: Record<string, string[]> = associations.plants
+const defaults: Record<string, string[]> = associations.types
+
+/** Explicit empty lists indicate sites without a matching national category. */
 export function sourcesFor(plant: Plant): SourceId[] {
-  if (plant.plant_id === 'moste') return [] // Reservoir hydro has no national column.
-  return fuels[plant.plant_id] ?? categories[plant.source_type] ?? []
+  return (assignments[plant.plant_id] ?? defaults[plant.source_type] ?? []) as SourceId[]
 }
 
 export interface Hour {
@@ -49,19 +38,8 @@ export type MixScale = 'hour' | 'day' | 'month'
 
 export interface MixPeriod extends Omit<Hour, 'instant'> {
   key: string
-  instants: number[]
   observed: number
   expected: number
-}
-
-const offsets = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/Ljubljana',
-  timeZoneName: 'shortOffset',
-})
-
-function localMidnight(utcDay: number) {
-  const offset = offsets.formatToParts(utcDay).find((part) => part.type === 'timeZoneName')
-  return utcDay - Number(offset?.value.slice(3)) * 3600000
 }
 
 /** Sum one-hour readings over common coverage. Unreported intervals are never estimated. */
@@ -71,7 +49,6 @@ export function mixPeriods(days: Map<string, Hour[]>, year: number, scale: MixSc
       (row): MixPeriod => ({
         ...row,
         key: row.local,
-        instants: [row.instant],
         observed: Number(row.total !== null),
         expected: 1,
       }),
@@ -81,11 +58,7 @@ export function mixPeriods(days: Map<string, Hour[]>, year: number, scale: MixSc
   const keys = scale === 'day' ? dates : [...new Set(dates.map((key) => key.slice(0, 7)))]
   return keys.map((key): MixPeriod => {
     const first = key.padEnd(10, '-01')
-    const start = Date.parse(`${first}T00:00:00Z`)
-    const next = new Date(start)
-    if (scale === 'day') next.setUTCDate(next.getUTCDate() + 1)
-    else next.setUTCMonth(next.getUTCMonth() + 1)
-    const count = (localMidnight(next.valueOf()) - localMidnight(start)) / 3600000
+    const count = scale === 'day' ? localDay(first).length : hoursInMonth(first)
     const rows =
       scale === 'day'
         ? (days.get(key) ?? [])
@@ -105,30 +78,87 @@ export function mixPeriods(days: Map<string, Hour[]>, year: number, scale: MixSc
       local: first,
       values,
       total: parts.every((value) => value !== null) ? parts.reduce((a, b) => a + b, 0) : null,
-      instants: recorded.map((row) => row.instant),
       observed: recorded.length,
       expected: count,
     }
   })
 }
 
-export async function loadProduction() {
-  const national = await readAsset(
-    new URL('../../../../data/2025_production_by_source.csv', import.meta.url),
-  )
-  const nationalHours = csvParse(national, (row): Hour => {
-    const values = Object.fromEntries(
-      sourceIds.map((id) => [id, numeric(row[`${id}_mw`])]),
-    ) as Hour['values']
-    const components = Object.values(values)
-    return {
-      instant: Date.parse(row.cas_utc),
-      local: row.cas_slovenija,
-      values,
-      total: components.every((value) => value !== null)
-        ? components.reduce((a, b) => a + b, 0)
-        : null,
+function hoursInMonth(first: string) {
+  const date = new Date(first)
+  date.setUTCMonth(date.getUTCMonth() + 1)
+  const next = date.toISOString().slice(0, 10)
+  return (localDay(next)[0] - localDay(first)[0]) / 3600000
+}
+
+/** Fill gaps between delivered dates, leaving unreported years unavailable. */
+export function parseProduction(files: string[]) {
+  const readings = new Map<number, Hour>()
+  const ranges = new Map<string, [string, string]>()
+  const required = ['cas_utc', 'cas_slovenija', ...sourceIds.map((id) => `${id}_mw`)]
+  for (const text of files) {
+    const rows = csvParse(text)
+    for (const key of required) {
+      if (rows.columns.filter((column) => column === key).length !== 1)
+        throw new Error(`Missing or duplicate production column: ${key}`)
     }
-  }).sort((a, b) => a.instant - b.instant)
-  return group(nationalHours, (row) => row.local.slice(0, 10))
+    for (const row of rows) {
+      const instant = Date.parse(row.cas_utc)
+      const local = row.cas_slovenija
+      if (
+        !Number.isFinite(instant) ||
+        new Date(instant).toISOString().replace('.000Z', 'Z') !== row.cas_utc.replace('+00:00', 'Z') ||
+        instant % 3600000 !== 0 ||
+        localTimestamp(instant) !== local
+      ) {
+        throw new Error(`Invalid national hour: ${row.cas_utc} / ${local}`)
+      }
+      if (readings.has(instant)) throw new Error(`Duplicate national hour: ${local}`)
+      const values = Object.fromEntries(
+        sourceIds.map((id) => [id, numeric(row[`${id}_mw`])]),
+      ) as Hour['values']
+      const parts = Object.values(values)
+      const total = parts.every((v) => v !== null) ? parts.reduce((a, b) => a + b, 0) : null
+      readings.set(instant, { instant, local, values, total })
+      const key = local.slice(0, 4)
+      const day = local.slice(0, 10)
+      const range = ranges.get(key)
+      if (!range) ranges.set(key, [day, day])
+      else if (day < range[0]) range[0] = day
+      else if (day > range[1]) range[1] = day
+    }
+  }
+
+  const days = new Map<string, Hour[]>()
+  const missing = Object.fromEntries(sourceIds.map((id) => [id, null])) as Hour['values']
+  for (const [first, last] of [...ranges.values()].sort()) {
+    for (let date = Date.parse(first); date <= Date.parse(last); date += 86400000) {
+      const day = new Date(date).toISOString().slice(0, 10)
+      days.set(
+        day,
+        localDay(day).map(
+          (instant) =>
+            readings.get(instant) ?? {
+              instant,
+              local: localTimestamp(instant),
+              values: missing,
+              total: null,
+            },
+        ),
+      )
+    }
+  }
+  return days
+}
+
+export async function loadProduction() {
+  const files = import.meta.glob<string>('../../../../data/*_production_by_source.csv', {
+    query: '?url',
+    import: 'default',
+    eager: true,
+  })
+  const responses = await Promise.all(
+    Object.values(files).map((url) => readAsset(new URL(url, document.baseURI))),
+  )
+  return parseProduction(responses)
 }

@@ -8,7 +8,10 @@ import {
   scaleLinear,
   select,
   stack,
+  stackOffsetDiverging,
+  stackOffsetNone,
 } from 'd3'
+import { desktop } from '../../app/layout.ts'
 import { number, t } from '../../i18n.ts'
 import { sourceIds, sources, type MixPeriod, type SourceId } from './data.ts'
 
@@ -16,7 +19,6 @@ export function drawProduction(
   plot: HTMLElement,
   rows: MixPeriod[],
   source: SourceId | '',
-  readings: (number | null)[],
   percent: boolean,
   energyFactor: number,
   tickLabel: (row: MixPeriod) => string,
@@ -25,7 +27,7 @@ export function drawProduction(
   filterSource: (source: SourceId) => void,
 ) {
   const width = plot.clientWidth
-  const height = matchMedia('(max-width: 899px)').matches ? 212 : 152
+  const height = desktop() ? 152 : 212
   const left = 16
   const right = width - 55
   const bottom = height - 25
@@ -40,9 +42,20 @@ export function drawProduction(
     return value !== null && row.total ? (100 * value) / row.total : null
   }
   const national = rows.map((row) => display(row, source ? row.values[source] : row.total))
-  const values = [...national, ...readings].filter((value) => value !== null)
+  const values = national.filter((value) => value !== null)
+  // Signed stacked areas extend independently above and below zero.
+  if (!source && !percent) {
+    for (const row of rows) {
+      if (row.total === null) continue
+      const negative = Object.values(row.values).reduce<number>(
+        (sum, v) => sum + Math.min(0, v ?? 0),
+        0,
+      )
+      values.push(negative, row.total - negative)
+    }
+  }
   const y = scaleLinear()
-    .domain(percent ? [0, 100] : [0, Math.max(0, ...values) || 1])
+    .domain(percent ? [0, 100] : [Math.min(0, ...values), Math.max(0, ...values) || 1])
     .nice(5)
     .range([bottom, 10])
   const svg = select(plot)
@@ -94,10 +107,10 @@ export function drawProduction(
       .attr('class', 'national-line')
       .attr('stroke', sources[source])
       .attr('d', curve(national))
-    svg.append('path').attr('class', 'national-line national-plant-line').attr('d', curve(readings))
   } else {
     const layers = stack<MixPeriod, SourceId>()
       .keys(sourceIds)
+      .offset(y.domain()[0] < 0 ? stackOffsetDiverging : stackOffsetNone)
       .value((row, id) => display(row, row.values[id]) ?? Number.NaN)(rows)
     for (const layer of layers) {
       svg
@@ -158,15 +171,12 @@ export function drawProduction(
     .append('circle')
     .attr('r', 4)
     .attr('fill', source ? sources[source] : 'var(--ink)')
-  const plantDot = mark.append('circle').attr('r', 4).attr('fill', 'var(--ink)')
   function move(i: number) {
     mark.attr('transform', `translate(${x(i)},0)`)
-    for (const [dot, value] of [
-      [nationalDot, national[i]],
-      [plantDot, readings[i]],
-    ] as const) {
-      dot.attr('display', value == null ? 'none' : null).attr('cy', value == null ? null : y(value))
-    }
+    const value = national[i]
+    nationalDot
+      .attr('display', value == null ? 'none' : null)
+      .attr('cy', value == null ? null : y(value))
   }
   move(cursor)
 

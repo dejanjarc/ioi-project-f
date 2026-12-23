@@ -1,15 +1,16 @@
 import type { Section } from '../../app/sections.ts'
 import { period } from '../../charts/plot.ts'
-import type { Series } from '../../charts/series.ts'
-import { date, language, number, t } from '../../i18n.ts'
-import { button, el, get } from '../../ui.ts'
+import { desktop } from '../../app/layout.ts'
+import { panelControls, label } from './controls.ts'
+import { timelineFor } from './timeline.ts'
+import { date, number, t } from '../../i18n.ts'
+import { button, el } from '../../ui.ts'
 import { drawProduction } from './chart.ts'
 import {
   loadProduction,
-  mixPeriods,
+  type Hour,
   sources,
   sourceIds,
-  sourcesFor,
   type MixPeriod,
   type MixScale,
   type SourceId,
@@ -18,48 +19,21 @@ import type { GenerationFilter } from '../../state.ts'
 import type { MapSection } from '../map/index.ts'
 import './national.css'
 
-const label = (source: SourceId) => t(`national.sources.${source}`)
-
-function sourceOptions(short: boolean) {
-  const ids = ['', 'hydro', 'thermal', ...sourceIds] as const
-  return ids.map((id) => {
-    if (!id) return new Option(t('map.allTypes'), id)
-    if (id === 'hydro' || id === 'thermal') {
-      const source = t(`sources.${id}.name`)
-      return new Option(short ? source : t('national.mapOnly', { source }), id)
-    }
-    return new Option(short ? t(`national.short.${id}`) : label(id), id)
-  })
-}
-
-/** Match the selected local hour, keeping the offset when the hour repeats. */
-function hourIndex(rows: MixPeriod[], preferred: string) {
-  const clock = preferred.slice(11, 16)
-  const exact = rows.findIndex((row) => row.local.slice(11) === preferred.slice(11))
-  if (exact !== -1) return exact
-  const next = rows.findIndex((row) => row.local.slice(11, 16) >= clock)
-  return next === -1 ? Math.max(0, rows.length - 1) : next
-}
-
 export default async function prepareNational(
   map: Promise<MapSection>,
   updateMap: () => void,
 ): Promise<Section> {
-  const [days, { data, state, container, setPeriod }] = await Promise.all([loadProduction(), map])
+  const [production, { state, container, setPeriod }] = await Promise.all([
+    loadProduction().catch((error) => {
+      console.warn('National data unavailable', error)
+      return null
+    }),
+    map,
+  ])
+  const days = production ?? new Map<string, Hour[]>()
+  const selectPeriod = timelineFor(days)
   const dates = [...days.keys()]
   const years = [...new Set(dates.map((day) => Number(day.slice(0, 4))))]
-
-  const periodCache = new Map<string, MixPeriod[]>()
-  const plantSamples = new WeakMap<Series, Map<number, number | null>>()
-
-  function periodsFor(year: number, scale: MixScale, day: string) {
-    const key = scale === 'hour' ? day : `${year}/${scale}`
-    const cached = periodCache.get(key)
-    if (cached) return cached
-    const periods = mixPeriods(days, year, scale, day)
-    periodCache.set(key, periods)
-    return periods
-  }
 
   return {
     years,
@@ -73,43 +47,14 @@ export default async function prepareNational(
       let periods: MixPeriod[] = []
       let windowStart = 0
       let rows: MixPeriod[] = []
-      let readings: (number | null)[] = []
       let year: number
-      let renderedLanguage: typeof language | undefined
-      let renderedFilter: GenerationFilter | undefined
-      let renderedPlant: typeof state.selected
       let moveCursor = (_index: number) => {}
 
-      const heading = el('h2')
-      const mobile = matchMedia('(max-width: 899px)')
-      const mapSource = el('select', 'map-source')
-      get('#filters', container).after(mapSource)
-      mapSource.onchange = () => filterSource(mapSource.value as GenerationFilter)
-      const sourceField = el('div', 'national-field')
-      const sourceLabel = el('label')
-      const chartSource = el('select')
-      chartSource.id = 'national-chart-source'
-      sourceLabel.htmlFor = chartSource.id
-      sourceField.append(sourceLabel, chartSource)
       function filterSource(value: GenerationFilter) {
         state.filterGeneration(value)
         updateMap()
         refresh()
       }
-      chartSource.addEventListener('change', () =>
-        filterSource(chartSource.value as GenerationFilter),
-      )
-      const card = el('aside', 'national-note')
-      const clearPlant = button(
-        '',
-        () => {
-          state.selected = undefined
-          updateMap()
-          refresh()
-          chartSource.focus({ preventScroll: true })
-        },
-        'text-button',
-      )
       const chart = el('div', 'national-chart')
       const overview = el('div', 'mix-overview')
       const title = el('h3')
@@ -164,34 +109,7 @@ export default async function prepareNational(
       const values = el('ul', 'national-values')
       const note = el('p', 'national-note')
       chart.append(overview, timeline, values, note)
-      const jump = button('', () => root.scrollIntoView({ block: 'start' }), 'chart-link')
-      const back = button('', () => container.parentElement?.scrollIntoView(), 'map-link')
-      const content = el('div', 'national-panel-content')
-      content.id = 'national-data'
-      content.append(sourceField, card, chart)
-      const toggle = button(
-        '',
-        () => {
-          root.classList.toggle('collapsed')
-          translateToggle()
-        },
-        'national-toggle',
-        'back',
-      )
-      toggle.setAttribute('aria-controls', content.id)
-
-      function translateToggle() {
-        const collapsed = root.classList.contains('collapsed')
-        toggle.setAttribute('aria-expanded', String(!collapsed))
-        toggle.title = t(collapsed ? 'national.expand' : 'national.collapse')
-        toggle.setAttribute('aria-label', toggle.title)
-      }
-
-      const header = el('div', 'national-header')
-      header.append(heading, back, toggle)
-      get('.map-keys', container).append(jump)
-      root.append(header, content)
-
+      const { update, chartSource } = panelControls(root, container, chart, filterSource)
       let yearDays: string[] = []
       calendar.addEventListener('change', () => {
         if (yearDays.includes(calendar.value)) day = calendar.value
@@ -237,7 +155,7 @@ export default async function prepareNational(
               '',
               () => {
                 filterSource(id)
-                if (mobile.matches) root.scrollIntoView({ block: 'start' })
+                if (!desktop()) root.scrollIntoView({ block: 'start' })
                 chartSource.focus({ preventScroll: true })
               },
               'mix-source',
@@ -267,7 +185,7 @@ export default async function prepareNational(
         setPeriod(row ? { scale, key: row.key } : undefined)
         if (!row) {
           selectedTime.textContent = currentValue.textContent = ''
-          note.textContent = t('national.noYear', { year })
+          note.textContent = production ? t('national.noYear', { year }) : t('national.unavailable')
           return
         }
         slider.setAttribute(
@@ -279,15 +197,20 @@ export default async function prepareNational(
         const selected = source ? row.values[source] : row.total
         currentValue.textContent = measurement(selected, row.total, percent && !!source)
         const current = valueRows.map(({ read }) => read(row))
-        const max = Math.max(0, ...current.map((value) => value ?? 0))
+        const max = Math.max(0, ...current.map((value) => Math.abs(value ?? 0)))
         const denominator = percent ? row.total : max
         for (const [i, { fill, value }] of valueRows.entries()) {
-          fill.style.width = denominator ? `${(100 * (current[i] ?? 0)) / denominator}%` : '0%'
+          fill.style.width = denominator
+            ? `${(100 * Math.abs(current[i] ?? 0)) / denominator}%`
+            : '0%'
           value.textContent = measurement(current[i], row.total, percent)
         }
         note.textContent =
           row.observed < row.expected
-            ? t('national.coverage', { observed: row.observed, expected: row.expected })
+            ? [
+                t('national.coverage', { observed: row.observed, expected: row.expected }),
+                t('national.incomplete'),
+              ].join(' ')
             : ''
       }
 
@@ -319,7 +242,6 @@ export default async function prepareNational(
           plot,
           rows,
           source,
-          percent ? [] : readings,
           percent,
           energyFactor,
           (row) => timeLabel(row, true),
@@ -331,95 +253,31 @@ export default async function prepareNational(
 
       function refresh() {
         yearDays = dates.filter((value) => Number(value.slice(0, 4)) === year)
-        if (yearDays.length && !yearDays.includes(day)) day = yearDays.at(-1) ?? ''
-        periods = yearDays.length ? periodsFor(year, scale, day) : []
-        const selected =
-          scale === 'hour'
-            ? hourIndex(periods, preferredHour)
-            : periods.findIndex((row) => day.startsWith(row.key))
-        const end =
-          scale === 'day'
-            ? Math.min(periods.length, 90 * (Math.floor(Math.max(0, selected) / 90) + 1))
-            : periods.length
-        windowStart = scale === 'day' ? Math.max(0, end - 90) : 0
-        rows = periods.slice(windowStart, end)
-        cursor = Math.max(0, Math.min(rows.length - 1, selected - windowStart))
-        const site = state.selected
-        renderedLanguage = language
-        renderedFilter = state.filter
-        renderedPlant = site
-        const categories = site ? sourcesFor(site) : []
-        source = state.generation || (categories.length === 1 ? categories[0] : '')
-        const series = site && data.seriesFor(site.plant_id, year)
-        let samples = series ? plantSamples.get(series) : undefined
-        if (series && !samples && categories.length === 1 && categories[0] === source) {
-          samples = new Map()
-          for (const dayHours of series.hours.values()) {
-            for (const row of dayHours) samples.set(Date.parse(row.key), row.value)
-          }
-          plantSamples.set(series, samples)
-        }
-        readings = rows.map((row) => {
-          if (
-            !samples ||
-            categories.length !== 1 ||
-            categories[0] !== source ||
-            !row.instants.length
-          )
-            return null
-          let total = 0
-          for (const instant of row.instants) {
-            const value = samples.get(instant)
-            if (value == null) return null
-            total += value
-          }
-          return total / (scale === 'hour' ? 1 : 1000)
-        })
+        if (!yearDays.includes(day)) day = yearDays.at(-1) ?? ''
+        const selection = selectPeriod(year, scale, day, preferredHour)
+        periods = selection.periods
+        windowStart = selection.windowStart
+        rows = selection.rows
+        cursor = selection.cursor
+        const signed = rows.some((row) => sourceIds.some((id) => (row.values[id] ?? 0) < 0))
+        percentage.disabled = signed
+        percentage.title = signed ? t('national.signed') : ''
+        if (signed) percent = false
+        source = state.generation
         // Use a single unit across the series so small daily outputs remain readable.
         const id = source
-        const peak = id ? Math.max(0, ...periods.map((row) => row.values[id] ?? 0)) : 0
+        const peak = id ? Math.max(0, ...periods.map((row) => Math.abs(row.values[id] ?? 0))) : 0
         energyFactor = scale !== 'hour' && peak > 0 && peak < 1 ? 1000 : 1
-        const comparison = source && readings.some((value) => value !== null)
-        const countryTitle = source
+        title.textContent = source
           ? t('national.sourceTitle', { source: label(source) })
           : t(`national.mix.${scale}`)
-        title.textContent =
-          comparison && site && !percent
-            ? t('national.comparison', { plant: site.name, scope: countryTitle })
-            : countryTitle
-        heading.textContent = t('national.heading')
-        translateToggle()
-        sourceLabel.textContent = t('national.scope')
-        clearPlant.textContent = t('national.clearPlant')
-        jump.textContent = `${t('national.chartLink')} ↓`
-        back.textContent = `${t('national.back')} ↑`
-        chartSource.replaceChildren(...sourceOptions(false))
-        chartSource.value = state.filter
-        mapSource.setAttribute('aria-label', t('map.filters'))
-        mapSource.replaceChildren(...sourceOptions(true))
-        mapSource.value = state.filter
+        update(state.filter)
         for (const [step, key] of [
           [previous, 'previous'],
           [next, 'next'],
         ] as const) {
           step.title = t(`chart.${key}`)
           step.setAttribute('aria-label', step.title)
-        }
-        card.replaceChildren()
-        if (site) {
-          card.append(el('strong', '', site.name), ` · ${t(`sources.${site.source_type}.name`)}`)
-          if (site.capacity_mw !== null)
-            card.append(` · ${t('national.capacity')}: ${number(site.capacity_mw)} MW`)
-          if (!comparison) {
-            const key =
-              site.source_type === 'wind'
-                ? 'noWindHour'
-                : series?.hours.size
-                  ? 'noDay'
-                  : 'noPlantHour'
-            card.append(el('p', '', t(`national.${key}`)))
-          }
-          card.append(clearPlant)
         }
         calendar.min = yearDays[0] ?? ''
         calendar.max = yearDays.at(-1) ?? ''
@@ -480,9 +338,6 @@ export default async function prepareNational(
             : sourceIds.map((id) =>
                 valueRow(t(`national.short.${id}`), sources[id], (row) => row.values[id], id),
               )
-        if (comparison && site && !percent) {
-          valueRows.push(valueRow(site.name, 'var(--ink)', () => readings[cursor]))
-        }
         values.replaceChildren(...valueRows.map(({ node }) => node))
         readout()
         draw()
@@ -492,13 +347,6 @@ export default async function prepareNational(
       resize.observe(plot)
       signal.addEventListener('abort', () => resize.disconnect(), { once: true })
       return (nextYear) => {
-        if (
-          year === nextYear &&
-          renderedLanguage === language &&
-          renderedFilter === state.filter &&
-          renderedPlant === state.selected
-        )
-          return
         year = nextYear
         refresh()
       }
