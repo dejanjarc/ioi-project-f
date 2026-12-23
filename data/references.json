@@ -3,12 +3,10 @@
     "electricity": [
       "generation",
       "reports",
-      "operators",
-      "history"
+      "operators"
     ],
     "geography": [
-      "maps",
-      "locations"
+      "maps"
     ]
   },
   "publications": {
@@ -69,8 +67,14 @@
       "group": "maps",
       "url": "https://creativecommons.org/licenses/by/4.0/"
     },
+    "DRSV": {
+      "group": "maps",
+      "url": "https://podatki.gov.si/dataset/hidrografija1",
+      "note": "ui.references.waterways",
+      "licence": "CC BY 4.0"
+    },
     "OpenStreetMap": {
-      "group": "locations",
+      "group": "maps",
       "url": "https://www.openstreetmap.org/copyright",
       "note": "ui.credits"
     },
@@ -138,6 +142,14 @@
     "pumpedHydro": {
       "group": "generation",
       "url": "https://www.energy.gov/cmei/water/pumped-storage-hydropower"
+    },
+    "ENTSO-E": {
+      "group": "production-mix",
+      "url": "https://transparency.entsoe.eu/generation/actual/perType/generation"
+    },
+    "smallHydro": {
+      "group": "history",
+      "url": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/"
     }
   },
   "plants": {

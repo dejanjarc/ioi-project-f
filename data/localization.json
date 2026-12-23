@@ -9,19 +9,12 @@
       "intro": "Domestic generation only. Hourly values are average power. Daily and monthly values sum hourly energy in local time.",
       "scope": "Generation source",
       "mapOnly": "{source} (map only)",
-      "clearPlant": "Clear plant selection",
       "country": "Slovenia — all sources",
       "sourceTitle": "{source} in Slovenia",
-      "comparison": "{plant} compared with {scope}",
       "date": "Date in Slovenia",
       "hour": "Hour in Slovenia",
       "total": "Total for the sources shown",
-      "selectedPlant": "Selected plant",
-      "noWindHour": "Hourly data for this turbine are unavailable.",
-      "noPlantHour": "Hourly data for this plant are unavailable.",
-      "noDay": "No hourly plant measurements for this date.",
       "noYear": "National hourly data are unavailable for {year}.",
-      "nekScope": "NEK Krško plant output includes Croatia’s share. The two series use separate reporting scopes.",
       "oilEstimate": "Oil generation estimates use monthly totals from ENTSO-E.",
       "credit": "Hatched periods sum only the hours with data for all sources. Missing hours are not estimated.",
       "sources": {
@@ -37,7 +30,6 @@
         "sonce": "Solar generation"
       },
       "back": "Map",
-      "capacity": "Capacity",
       "mix": {
         "hour": "Hourly electricity mix",
         "day": "Daily electricity mix",
@@ -61,7 +53,10 @@
       "period": "Selected period",
       "latest": "Go to latest period",
       "slovenia": "Slovenia",
-      "coverage": "Coverage: {observed} of {expected} hours."
+      "coverage": "Coverage: {observed} of {expected} hours.",
+      "incomplete": "Totals include only hours with readings for every source.",
+      "unavailable": "National production data could not be loaded.",
+      "signed": "Shares are unavailable for periods with negative output."
     },
     "ui": {
       "group": "Group F",
@@ -76,7 +71,7 @@
       "sources": "Data sources",
       "year": "Year",
       "location": "Location",
-      "credits": "Plant locations come from Wikipedia, OpenStreetMap contributors via Mapcarta and the DSZ directory.",
+      "credits": "Map data includes contributions from OpenStreetMap contributors.",
       "basis": "The map shows selected plants. Measurements use different reporting boundaries and cannot be combined into national totals.",
       "attribution": "Hourly data from Fraunhofer ISE is filtered, attributed to plants and aggregated.",
       "menu": "Menu",
@@ -88,9 +83,8 @@
         "generation": "Generation and grid deliveries",
         "reports": "Operating reports",
         "operators": "Operator reports and notices",
-        "history": "Plant profiles and history",
-        "maps": "Boundaries and coastlines",
-        "locations": "Plant locations",
+        "maps": "Boundaries, coastlines and waterways",
+        "waterways": "Selected watercourses and canals simplified from Hidrografija, Direkcija Republike Slovenije za vode (CC BY 4.0).",
         "mapCredits": "Statistical regions follow Eurostat GISCO NUTS 2024. Municipal boundaries adapted from © GURS (CC BY 4.0). Country outlines from Natural Earth.",
         "annual": "{provider} annual report",
         "coverage": "{provider} reporting scope",
@@ -105,6 +99,7 @@
           "selProfiles": "SEL plant profiles",
           "selHistory": "SEL historical timelines",
           "ELES-exchange": "ELES contracted cross-border exchanges",
+          "DRSV": "Hidrografija, Direkcija Republike Slovenije za vode",
           "GISCO": "Eurostat GISCO, NUTS 2024",
           "agenElectricity": "Energy Agency electricity report",
           "solarCells": "How solar cells work",
@@ -112,9 +107,12 @@
           "pumpedHydro": "Pumped storage hydropower",
           "DEM plant catalogue": "DEM plant catalogue",
           "HSE solar plant catalogue": "HSE solar plant catalogue",
-          "Energetika Ljubljana annual report": "Energetika Ljubljana annual report"
+          "Energetika Ljubljana annual report": "Energetika Ljubljana annual report",
+          "ENTSO-E": "ENTSO-E Transparency Platform",
+          "smallHydro": "SENG small hydropower plants"
         }
-      }
+      },
+      "noReferences": "Some references are unavailable."
     },
     "map": {
       "title": "Power plants in Slovenia",
@@ -170,7 +168,11 @@
       "follow": "Follow chart",
       "focus": "Focus selection",
       "regionCount": "Regions ({count})",
-      "noPeriod": "Unshaded regions have no matching readings."
+      "noPeriod": "Unshaded regions have no matching readings.",
+      "emptyPeriod": "No matching measurements for this period.",
+      "emptyAnnual": "No matching annual measurements.",
+      "zero": "Yellow indicates {value} {unit}.",
+      "missingData": "Some plant measurements could not be loaded."
     },
     "details": {
       "title": "About the plant",
@@ -190,7 +192,10 @@
       "noImage": "Photo unavailable",
       "scope": "Plant production",
       "national": "National production by source",
-      "notice": "Reconnection notice"
+      "notice": "Reconnection notice",
+      "mapBasis": "Annual heatmap ({basis})",
+      "more": "Read more",
+      "explainType": "How it works ({source})"
     },
     "resolution": {
       "hour": "Hourly",
@@ -254,27 +259,27 @@
     "sources": {
       "nuclear": {
         "name": "Nuclear",
-        "description": "Nuclear plants usually deliver steady power between maintenance and refuelling outages."
+        "description": "Nuclear plants usually deliver steady power between maintenance and refuelling outages. Inside the reactor, splitting uranium nuclei releases heat. Steam carries that energy to a turbine connected to a generator."
       },
       "hydro": {
         "name": "Hydro",
-        "description": "River flow and reservoir levels influence how much electricity a hydroelectric plant can generate."
+        "description": "River flow and reservoir levels influence how much electricity a hydroelectric plant can generate. The height difference between the intake and the outlet matters too. With a greater drop, the same amount of water can deliver more energy."
       },
       "pumped_storage": {
         "name": "Pumped storage",
-        "description": "Water is pumped uphill and released later to drive a turbine."
+        "description": "Water is pumped uphill and released later to drive a turbine. Pumping uses more electricity than the turbine returns. The benefit is being able to supply electricity when demand is high."
       },
       "thermal": {
         "name": "Thermal",
-        "description": "Fuels supply energy for electricity generation. Some plants also provide district heating."
+        "description": "Fuels supply energy for electricity generation. Some plants also provide district heating. Using the same fuel to produce both heat and electricity reduces the amount of heat lost to the surroundings."
       },
       "solar": {
         "name": "Solar",
-        "description": "Solar generation varies with daylight and cloud cover."
+        "description": "Solar generation varies with daylight and cloud cover. Solar cells convert light into direct current. An inverter converts it into the alternating current used by the grid."
       },
       "wind": {
         "name": "Wind",
-        "description": "Wind generation depends on wind speed."
+        "description": "Wind generation depends on wind speed. A turbine needs a minimum wind speed to start. In very strong winds it may shut down to protect its blades and machinery."
       },
       "biomass": {
         "name": "Biomass",
@@ -293,161 +298,252 @@
       "se_siska": {
         "fuel_or_resource": "Sunlight",
         "milestone": "Installation completed",
-        "context": "The panels are on the roof at Verovškova ulica 62."
+        "fact": "The roof of Energetika Ljubljana’s building in Šiška doubles as a power plant.",
+        "context": "The panels went up in 2009 at Verovškova ulica 62. The gas turbine at the same address produces electricity separately, so the two installations have their own entries on the map."
       },
       "spte_siska": {
         "fuel_or_resource": "Natural gas",
         "milestone": "Regular operation of the new turbine",
-        "context": "The gas turbine supplies electricity and heat. The figure excludes heat and rooftop solar generation."
+        "fact": "The gas turbine in Šiška supplies both electricity and useful heat.",
+        "context": "The new turbine entered regular service in 2023. The figures here cover its electricity alone. The rooftop solar panels at the same site have a separate profile."
       },
       "nek": {
         "fuel_or_resource": "Uranium",
         "milestone": "Commercial operation",
-        "context": "Full plant output includes Croatia’s share."
+        "fact": "Slovenia and Croatia share the electricity from Krško equally.",
+        "context": "The figures here cover the whole plant, including Croatia’s share. During a refuelling outage, the reactor shuts down and generation stops until the unit restarts."
       },
       "tes": {
         "fuel_or_resource": "Lignite and natural gas",
         "milestone": "First units",
-        "context": "The site supplies district heat."
+        "fact": "Šoštanj heats homes in two municipalities.",
+        "context": "The plant supplies the district heating networks of Šoštanj and Velenje. The electricity figures cover only part of its work, as the heat delivered to homes is measured separately."
       },
       "avce": {
         "fuel_or_resource": "Stored water above the Soča",
         "milestone": "Commercial operation",
-        "context": "The chart shows generation only. Zero output does not tell us whether the plant was pumping."
+        "fact": "At Avče, the same machine can pump water uphill and generate electricity on the way down.",
+        "context": "It moves water between the Ajba reservoir on the Soča and Kanalski Vrh. The chart records generation only. At zero output the plant may be pumping or standing idle."
       },
       "te_tol": {
         "fuel_or_resource": "Natural gas, coal and wood biomass",
         "milestone": "First unit",
-        "context": "This plant produces electricity and district heat together. Compare electricity supplied in August and December. Heat is excluded."
+        "fact": "Wood chips have been part of Ljubljana’s energy supply since 2008.",
+        "context": "That year TE-TOL began using wood alongside coal to produce electricity and heat. The plant also supplies the city’s district heating network. The figures here exclude heat."
       },
       "teb": {
         "fuel_or_resource": "Natural gas and diesel",
         "milestone": "First unit at site",
-        "context": "Gas turbines can provide reserve power."
+        "fact": "Brestanica can start its gas turbines even during a grid blackout.",
+        "context": "That makes the plant a source of reserve power. It can also supply the electricity needed to shut down the nearby Krško nuclear plant safely if the grid fails."
       },
       "vrhovo": {
         "fuel_or_resource": "Water, Sava",
         "milestone": "Operation",
-        "context": "Compare March and August at the first plant in the lower Sava chain. Monthly output varies with flow and operation."
+        "fact": "Vrhovo helps set the pace of generation farther down the Sava.",
+        "context": "Its reservoir stores water over the course of a day. The timing of releases affects when water reaches the next plant at Boštanj."
       },
       "medvode": {
         "fuel_or_resource": "Water, Sava",
         "milestone": "Dam and plant built",
-        "context": "The dam created Lake Zbilje. Compare the summer decline with the upstream plant at Mavčiče."
+        "fact": "The dam at Medvode created Lake Zbilje.",
+        "context": "The plant stands just upstream of the confluence of the Sava and the Sora. Water coming from Mavčiče can generate electricity a second time here before the two rivers meet."
       },
       "mavcice": {
         "fuel_or_resource": "Water, Sava",
         "milestone": "First operation",
-        "context": "Water continues downstream to Medvode. Look for months when the two plants rise or fall together."
+        "fact": "The Mavčiče reservoir lets operators choose when to use some of the Sava’s flow.",
+        "context": "They can hold water back for a few hours and release it when demand rises. The water then flows towards Lake Zbilje and the turbines at Medvode."
       },
       "moste": {
         "fuel_or_resource": "Water, Sava Dolinka",
         "milestone": "First units",
-        "context": "Reservoir storage allows generation to shift in time. Compare the monthly pattern with Vrhovo farther downstream."
+        "fact": "The dam at Moste spans the narrowest part of the Kavčke gorge.",
+        "context": "Its reservoir can balance changes in the flow of the Sava Dolinka over a week. This lets the plant save water for periods of high electricity demand."
       },
       "bostanj": {
         "fuel_or_resource": "Water, Sava",
         "milestone": "First operation",
-        "context": "The plant uses river flow and a reservoir on the lower Sava."
+        "fact": "Three tube turbines sit in the path of the Sava at Boštanj.",
+        "context": "They use the drop in water level across the dam. Five separate spillway openings allow water to pass the plant without going through the turbines."
       },
       "arto_blanca": {
         "fuel_or_resource": "Water, Sava",
         "milestone": "First operation",
-        "context": "The plant is downstream of Boštanj on the lower Sava."
+        "fact": "A fish passage gives fish a route around the dam at Arto–Blanca.",
+        "context": "Part of the route resembles a stream. A series of small steps lets fish overcome the difference in water level between the two sides of the dam."
       },
       "he_krsko": {
         "fuel_or_resource": "Water, Sava",
         "milestone": "First operation",
-        "context": "This hydro plant is a separate site from the Krško nuclear power plant."
+        "fact": "Krško has two very different power plants on the Sava.",
+        "context": "Here the river turns three turbines to generate electricity. The nearby nuclear plant has its own marker and separate production figures."
       },
       "he_brezice": {
         "fuel_or_resource": "Water, Sava",
         "milestone": "First operation",
-        "context": "The reported hydro output excludes the solar installation connected to the same switchyard."
+        "fact": "Hydro and solar power share a grid connection at Brežice.",
+        "context": "The solar installation feeds into the same switchyard as the hydroelectric plant. The figures here cover only electricity generated by water from the Sava."
       },
       "dravograd": {
         "fuel_or_resource": "Water, Drava",
         "milestone": "First operation",
-        "context": "First plant in the Slovenian Drava chain."
+        "fact": "Dravograd is the first power plant the Drava reaches after entering Slovenia from Austria.",
+        "context": "Its turbines stand in piers in the riverbed, with openings between them for water to pass. Bombing damaged the plant in 1945 and repairs brought two turbines back into service that year."
       },
       "vuzenica": {
         "fuel_or_resource": "Water, Drava",
         "milestone": "First operation",
-        "context": "Second plant in the Slovenian Drava chain."
+        "fact": "Vuzenica was the first plant on the Slovenian Drava built entirely after the Second World War.",
+        "context": "It began generating in 1953. Within seven years two more plants followed downstream, first at Vuhred and then at Ožbalt."
       },
       "vuhred": {
         "fuel_or_resource": "Water, Drava",
         "milestone": "First operation",
-        "context": "Run-of-river plant in the Drava riverbed."
+        "fact": "At Vuhred the broad Radlje plain narrows into a tight river channel.",
+        "context": "Engineers divided the drop in the Drava between Vuzenica and Fala into two stages. Vuhred uses the first, and Ožbalt uses the second."
       },
       "ozbalt": {
         "fuel_or_resource": "Water, Drava",
         "milestone": "First operation",
-        "context": "Run-of-river plant downstream of Vuhred."
+        "fact": "Water leaving Vuhred can generate electricity again at Ožbalt.",
+        "context": "Both plants use the drop in the Drava between Vuzenica and Fala. Ožbalt completed the second stage in 1960, four years after Vuhred began operating."
       },
       "fala": {
         "fuel_or_resource": "Water, Drava",
         "milestone": "First operation",
-        "context": "The first large plant built on the Drava. The original machinery is now part of a museum."
+        "fact": "Fala was the first hydroelectric plant built on the Slovenian Drava.",
+        "context": "It began generating in 1918, decades before the upstream plant at Dravograd. The old powerhouse is now a museum where visitors can see the original machinery."
       },
       "mariborski_otok": {
         "fuel_or_resource": "Water, Drava",
         "milestone": "First operation",
-        "context": "Run-of-river plant west of central Maribor."
+        "fact": "It took 18 years to bring all three units at Mariborski otok into service.",
+        "context": "Construction began in 1942 and slowed during the war. The first unit began generating in 1948, the second in 1953 and the third in 1960."
       },
       "zlatolicje": {
         "fuel_or_resource": "Water, Drava",
         "milestone": "First operation",
-        "context": "A canal diverts water from the Drava to the powerhouse."
+        "fact": "Water travels 17.2 kilometres along a canal before reaching the turbines at Zlatoličje.",
+        "context": "The canal starts at the Melje dam in Maribor. After generating electricity, the water travels another 6.2 kilometres along a second canal to rejoin the Drava."
       },
       "formin": {
         "fuel_or_resource": "Water, Drava",
         "milestone": "First operation",
-        "context": "Canal-fed plant at the downstream end of the Slovenian Drava chain."
+        "fact": "Formin is the last large hydroelectric plant on the Drava before the Croatian border.",
+        "context": "Its reservoir is Lake Ptuj. At the Markovci dam, water enters a canal that carries it to the powerhouse at Formin."
       },
       "doblar": {
         "fuel_or_resource": "Water, Soča",
         "milestone": "First operation",
-        "context": "The marker represents Doblar I and Doblar II. Their reported net capacities are 30.0 MW and 40.0 MW."
+        "fact": "Two generations of power plants work side by side at Doblar.",
+        "context": "Doblar I began operating in 1939. Engineers reused parts of the original site when they built Doblar II. The capacity shown here combines both plants."
       },
       "plave": {
         "fuel_or_resource": "Water, Soča",
         "milestone": "First operation",
-        "context": "The marker represents Plave I and Plave II. Their reported net capacities are 15.0 MW and 20.0 MW."
+        "fact": "After the Second World War, Plave I helped supply electricity to the Slovenian coast and Istria.",
+        "context": "The newer Plave II shares some of the original infrastructure. The map groups both plants under one marker and shows their combined capacity."
       },
       "solkan": {
         "fuel_or_resource": "Water, Soča",
         "milestone": "First operation",
-        "context": "Run-of-river plant in the lower Soča valley."
+        "fact": "The first plans for a power plant at Solkan date back to 1899.",
+        "context": "Several designs followed before construction began decades later. The plant finally started generating electricity from the Soča in 1984."
       },
       "dolenja_vas": {
         "fuel_or_resource": "Wind",
         "milestone": "First operation",
-        "context": "One wind turbine on Griško polje near Dolenja vas."
+        "fact": "Slovenia’s first large wind turbine stands on Griško polje near Dolenja vas.",
+        "context": "The turbine began trial operation in 2012 and officially opened in 2013. The capacity shown here belongs to this single turbine."
       },
       "razdrto": {
         "fuel_or_resource": "Wind",
         "milestone": "Operation",
-        "context": "The marker is at the larger of the two turbines."
+        "fact": "The two wind turbines at Razdrto have similar rotor sizes but very different power ratings.",
+        "context": "Their rotors measure 44 and 42 metres across. The larger turbine has more than three times the rated power of the smaller one. The marker shows the larger turbine and the capacity covers both."
       },
       "prapretno": {
         "fuel_or_resource": "Sunlight",
         "milestone": "First operation",
-        "context": "The capacity is for phase 1 operating in 2025."
+        "fact": "Solar panels at Prapretno stand on a former ash disposal site.",
+        "context": "For years the Trbovlje thermal plant sent ash and slag here. After the land was restored, the first phase of the solar plant began generating electricity in 2022."
       },
       "kanalski_vrh": {
         "fuel_or_resource": "Sunlight",
         "milestone": "First operation",
-        "context": "The first phase stands beside the upper reservoir of ČHE Avče."
+        "fact": "At Kanalski Vrh, solar panels sit beside the upper reservoir of the Avče pumped storage plant.",
+        "context": "The first phase runs along the southern dam. Its panels can capture sunlight on both sides, including light reflected from the ground."
       },
       "se_zlatolicje": {
         "fuel_or_resource": "Sunlight",
         "milestone": "First operation",
-        "context": "This site is the operating fifth segment beside the Zlatoličje canal."
+        "fact": "The same canal that carries water away from the Zlatoličje turbines also provides space for solar panels.",
+        "context": "The panels follow the slope of the left bank. This marker covers the fifth segment of the solar project, separate from the hydroelectric plant."
+      },
+      "baca": {
+        "fuel_or_resource": "Water, Mohorčev potok",
+        "milestone": "Completed",
+        "fact": "At Podbrdo, the Bača plant makes use of a 254-metre drop on a small stream.",
+        "context": "Water from Mohorčev potok reaches a single Pelton turbine. The steep descent gives the water enough pressure to turn the turbine with a narrow jet."
+      },
+      "cerkno": {
+        "fuel_or_resource": "Water, Zapoška",
+        "milestone": "Completed",
+        "fact": "The idea for the Cerkno plant came from a local school in 1951.",
+        "context": "The school wanted a place for students to practise working with power equipment. The plant was finally built in 1984 and can keep key parts of the Eta factory running in an emergency."
+      },
+      "gradisce": {
+        "fuel_or_resource": "Water, Vipava",
+        "milestone": "First operation",
+        "fact": "At Gradišče, the Vipava drops just 2.4 metres across the plant.",
+        "context": "Two Francis turbines make use of this small difference in height. The plant first supplied nearby homes and later served parts of the lower Vipava and Branica valleys."
+      },
+      "hubelj": {
+        "fuel_or_resource": "Water, Hubelj",
+        "milestone": "Completed",
+        "fact": "The Hubelj plant was built to power the textile industry in Ajdovščina.",
+        "context": "When it was completed in 1931 it was the most powerful plant in Primorska. The flow of the Hubelj varies sharply, so the plant could not always meet the factories’ needs."
+      },
+      "kneza": {
+        "fuel_or_resource": "Water, Kneža",
+        "milestone": "First operation",
+        "fact": "At Kneža, a single turbine uses a drop of 73.7 metres.",
+        "context": "The water turns a Francis turbine with a horizontal shaft. The shaft drives a generator that feeds electricity into the local grid."
+      },
+      "log": {
+        "fuel_or_resource": "Water, Mangartski potok",
+        "milestone": "Completed",
+        "fact": "Water from Mangartski potok descends 445 metres to power the Log plant.",
+        "context": "The steep drop lets a small flow of water drive a Pelton turbine. The plant helped bring electricity to the upper Soča valley after plans for a railway fell through."
+      },
+      "marof": {
+        "fuel_or_resource": "Water, Idrijca",
+        "milestone": "First operation",
+        "fact": "Marof kept generating electricity after the mine it served closed.",
+        "context": "Work on the plant began under Austria-Hungary, but the first electricity came in 1932. A later renovation rebuilt the old dam on the Idrijca."
+      },
+      "pluzna": {
+        "fuel_or_resource": "Water, Gljun",
+        "milestone": "Completed",
+        "fact": "Plužna was built for a railway that never came to the Soča valley’s upper reaches.",
+        "context": "Plužna and Log were meant to power construction work on a line to Tarvisio. When the plans were abandoned, the two plants brought electricity to local communities instead."
+      },
+      "tolmin": {
+        "fuel_or_resource": "Water, Tolminka",
+        "milestone": "Completed",
+        "fact": "A fish hatchery and the Tolmin plant share the same dam on the Tolminka.",
+        "context": "The hatchery helps conserve the native marble trout. Water reaches both facilities through the same channel and returns to the river through a shared outlet."
+      },
+      "zadlascica": {
+        "fuel_or_resource": "Water, Zadlaščica",
+        "milestone": "First operation",
+        "fact": "Zadlaščica helps supply drinking water as well as electricity to the Tolmin area.",
+        "context": "The two uses were planned together. On the electricity side, water from the Zadlaščica stream drives two Pelton turbines."
       }
     },
     "productionGuide": {
-      "intro": "Slovenia generates electricity from nuclear fuel, rivers, fossil fuels and several renewable sources. Each technology responds differently to weather, demand and operating schedules. The map shows selected plants, while this guide describes the wider electricity system.",
+      "intro": "Choose a technology to explore how it works and its role in Slovenia.",
       "contents": "Generation technologies",
       "references": "Further reading",
       "nuclear": {
@@ -479,7 +575,8 @@
         "works": "Wind flowing over turbine blades turns a rotor, which drives a generator. A turbine begins generating above a minimum wind speed, reaches its rated output in stronger winds and can shut down in very high winds to protect the equipment.",
         "slovenia": "Wind contributes much less electricity in Slovenia than hydro or solar. Suitable sites depend on reliable winds, grid access and other land uses. A site with strong winds may also require careful assessment of its effects on people and sensitive habitats.",
         "impact": "Wind generation can occur at night and in seasons with less sunlight, giving it a different production pattern from solar. Output changes with weather, so the grid needs other ways to balance supply and demand. Siting decisions also consider visual impact, noise and risks to birds and bats."
-      }
+      },
+      "back": "Back to {plant}"
     }
   },
   "sl": {
@@ -492,19 +589,12 @@
       "intro": "Prikazana je proizvodnja v Sloveniji. Urne vrednosti so povprečna moč. Dnevne in mesečne vrednosti so vsote urne energije po lokalnem času.",
       "scope": "Vir proizvodnje",
       "mapOnly": "{source} (samo zemljevid)",
-      "clearPlant": "Počisti izbor elektrarne",
       "country": "Slovenija — vsi viri",
       "sourceTitle": "{source} v Sloveniji",
-      "comparison": "{plant} — primerjava: {scope}",
       "date": "Datum v Sloveniji",
       "hour": "Ura v Sloveniji",
       "total": "Skupaj za prikazane vire",
-      "selectedPlant": "Izbrana elektrarna",
-      "noWindHour": "Urni podatki za to vetrnico niso na voljo.",
-      "noPlantHour": "Urni podatki za to elektrarno niso na voljo.",
-      "noDay": "Za ta datum ni urnih meritev elektrarne.",
       "noYear": "Državni urni podatki za leto {year} niso na voljo.",
-      "nekScope": "Proizvodnja NEK Krško vključuje hrvaški delež. Niza podatkov imata različen obseg poročanja.",
       "oilEstimate": "Ocene proizvodnje iz nafte temeljijo na mesečnih vsotah ENTSO-E.",
       "credit": "Šrafirana obdobja prikazujejo vsoto samo za ure s podatki za vse vire. Manjkajočih ur ne ocenjujemo.",
       "sources": {
@@ -520,7 +610,6 @@
         "sonce": "Sončna proizvodnja"
       },
       "back": "Zemljevid",
-      "capacity": "Moč elektrarne",
       "mix": {
         "hour": "Urna sestava proizvodnje",
         "day": "Dnevna sestava proizvodnje",
@@ -544,7 +633,10 @@
       "period": "Izbrano obdobje",
       "latest": "Na zadnje obdobje",
       "slovenia": "Slovenija",
-      "coverage": "Pokritost: {observed} od {expected} ur."
+      "coverage": "Pokritost: {observed} od {expected} ur.",
+      "incomplete": "Vsote vključujejo le ure z meritvami za vse vire.",
+      "unavailable": "Podatkov o proizvodnji v Sloveniji ni bilo mogoče naložiti.",
+      "signed": "Deleži za obdobja z negativno proizvodnjo niso na voljo."
     },
     "ui": {
       "group": "Skupina F",
@@ -559,7 +651,7 @@
       "sources": "Viri podatkov",
       "year": "Leto",
       "location": "Lokacija",
-      "credits": "Viri lokacij so Wikipedija, sodelavci projekta OpenStreetMap prek portala Mapcarta in imenik DSZ.",
+      "credits": "Pri pripravi zemljevida so bili uporabljeni podatki sodelavcev projekta OpenStreetMap.",
       "basis": "Zemljevid prikazuje izbrane elektrarne. Meritve imajo različna merilna mesta. Njihova vsota ne predstavlja proizvodnje v Sloveniji.",
       "attribution": "Urne podatke Fraunhofer ISE smo filtrirali, pripisali elektrarnam in združili.",
       "menu": "Meni",
@@ -571,9 +663,8 @@
         "generation": "Proizvodnja in oddaja v omrežje",
         "reports": "Poročila o obratovanju",
         "operators": "Poročila in obvestila upravljavcev",
-        "history": "Predstavitve in zgodovina elektrarn",
-        "maps": "Meje in obale",
-        "locations": "Lokacije elektrarn",
+        "maps": "Meje, obale in vodotoki",
+        "waterways": "Izbrani vodotoki in kanali so poenostavljeni za prikaz. Vir je zbirka Hidrografija, Direkcija Republike Slovenije za vode (CC BY 4.0).",
         "mapCredits": "Statistične regije po Eurostat GISCO NUTS 2024. Občinske meje prirejene po © GURS (CC BY 4.0). Meje držav iz Natural Earth.",
         "annual": "Letno poročilo {provider}",
         "coverage": "Obseg podatkov {provider}",
@@ -588,6 +679,7 @@
           "selProfiles": "Predstavitve elektrarn SEL",
           "selHistory": "Zgodovinski pregled SEL",
           "ELES-exchange": "ELES pogodbeni čezmejni prenosi",
+          "DRSV": "Hidrografija, Direkcija Republike Slovenije za vode",
           "GISCO": "Eurostat GISCO, NUTS 2024",
           "agenElectricity": "Poročilo Agencije za energijo o elektriki",
           "solarCells": "Delovanje sončnih celic",
@@ -595,9 +687,12 @@
           "pumpedHydro": "Črpalne hidroelektrarne",
           "DEM plant catalogue": "Pregled elektrarn DEM",
           "HSE solar plant catalogue": "Pregled sončnih elektrarn HSE",
-          "Energetika Ljubljana annual report": "Letno poročilo Energetike Ljubljana"
+          "Energetika Ljubljana annual report": "Letno poročilo Energetike Ljubljana",
+          "ENTSO-E": "Platforma za preglednost ENTSO-E",
+          "smallHydro": "Male hidroelektrarne SENG"
         }
-      }
+      },
+      "noReferences": "Nekateri viri niso na voljo."
     },
     "map": {
       "title": "Elektrarne v Sloveniji",
@@ -653,7 +748,11 @@
       "follow": "Sledi grafu",
       "focus": "Približaj izbor",
       "regionCount": "Regije ({count})",
-      "noPeriod": "Neobarvane regije nimajo meritev za izbrano obdobje."
+      "noPeriod": "Neobarvane regije nimajo meritev za izbrano obdobje.",
+      "emptyPeriod": "Za izbrano obdobje ni ustreznih meritev.",
+      "emptyAnnual": "Ni ustreznih letnih meritev.",
+      "zero": "Rumena označuje {value} {unit}.",
+      "missingData": "Nekaterih meritev elektrarn ni bilo mogoče naložiti."
     },
     "details": {
       "title": "O elektrarni",
@@ -673,7 +772,10 @@
       "noImage": "Fotografija ni na voljo",
       "scope": "Proizvodnja elektrarne",
       "national": "Proizvodnja v Sloveniji po virih",
-      "notice": "Obvestilo o ponovnem priklopu"
+      "notice": "Obvestilo o ponovnem priklopu",
+      "mapBasis": "Letni toplotni zemljevid ({basis})",
+      "more": "Preberi več",
+      "explainType": "Kako deluje ({source})"
     },
     "resolution": {
       "hour": "Urna",
@@ -737,27 +839,27 @@
     "sources": {
       "nuclear": {
         "name": "Jedrska energija",
-        "description": "Jedrske elektrarne med remonti in menjavami goriva običajno obratujejo s stalno močjo."
+        "description": "Jedrske elektrarne med remonti in menjavami goriva običajno obratujejo s stalno močjo. Pri cepitvi uranovih jeder v reaktorju se sprošča toplota. Z njo pridobijo paro, ki poganja turbino, povezano z generatorjem."
       },
       "hydro": {
         "name": "Vodna energija",
-        "description": "Na proizvodnjo hidroelektrarne vplivata pretok reke in gladina vode v akumulacijskem jezeru."
+        "description": "Na proizvodnjo hidroelektrarne vplivata pretok reke in gladina vode v akumulacijskem jezeru. Pomembna je tudi višinska razlika med zajetjem in iztokom. Pri večjem padcu lahko iz enake količine vode pridobimo več energije."
       },
       "pumped_storage": {
         "name": "Črpalne hidroelektrarne",
-        "description": "Vodo črpajo v zgornji zbiralnik in jo pozneje spustijo skozi turbino."
+        "description": "Vodo črpajo v zgornji zbiralnik in jo pozneje spustijo skozi turbino. Črpanje porabi več električne energije, kot je turbina pozneje proizvede. Prednost je v tem, da lahko elektrarna odda energijo v omrežje takrat, ko je povpraševanje veliko."
       },
       "thermal": {
         "name": "Termoelektrarne",
-        "description": "Termoelektrarne uporabljajo goriva za proizvodnjo električne energije. Nekatere zagotavljajo tudi toploto za daljinsko ogrevanje."
+        "description": "Termoelektrarne uporabljajo goriva za proizvodnjo električne energije. Nekatere zagotavljajo tudi toploto za daljinsko ogrevanje. Pri sočasni proizvodnji toplote in električne energije se manj toplote izgubi v okolico."
       },
       "solar": {
         "name": "Sončna energija",
-        "description": "Proizvodnja sončnih elektrarn je odvisna od dolžine dneva in oblačnosti."
+        "description": "Proizvodnja sončnih elektrarn je odvisna od dolžine dneva in oblačnosti. Sončne celice pretvarjajo svetlobo v enosmerni električni tok. Razsmernik ga pretvori v izmenični tok, ki ga uporabljamo v omrežju."
       },
       "wind": {
         "name": "Vetrna energija",
-        "description": "Proizvodnja vetrnih elektrarn je odvisna od hitrosti vetra."
+        "description": "Proizvodnja vetrnih elektrarn je odvisna od hitrosti vetra. Za zagon turbine mora veter doseči določeno hitrost. Ob zelo močnem vetru se lahko turbina zaradi zaščite lopatic in drugih delov ustavi."
       },
       "biomass": {
         "name": "Biomasa",
@@ -776,161 +878,252 @@
       "se_siska": {
         "fuel_or_resource": "Sončna svetloba",
         "milestone": "Zaključek postavitve",
-        "context": "Sončni moduli so na strehi objekta na Verovškovi ulici 62."
+        "fact": "Streha stavbe Energetike Ljubljana v Šiški je tudi sončna elektrarna.",
+        "context": "Module so leta 2009 namestili na Verovškovi ulici 62. Na istem naslovu elektriko proizvaja še plinska turbina. Na zemljevidu ima vsaka elektrarna svojo oznako."
       },
       "spte_siska": {
         "fuel_or_resource": "Zemeljski plin",
         "milestone": "Začetek rednega obratovanja nove turbine",
-        "context": "Plinska turbina proizvaja elektriko in toploto. Podatek vključuje le elektriko iz soproizvodnje. Proizvodnja sončne elektrarne je prikazana ločeno."
+        "fact": "Plinska turbina v Šiški poleg električne energije zagotavlja tudi toploto.",
+        "context": "Nova turbina je začela redno obratovati leta 2023. Prikazana je le njena proizvodnja električne energije. Sončna elektrarna na strehi istega kompleksa je predstavljena posebej."
       },
       "nek": {
         "fuel_or_resource": "Uran",
         "milestone": "Začetek komercialnega obratovanja",
-        "context": "Prikazana je celotna proizvodnja elektrarne, vključno s hrvaškim deležem."
+        "fact": "Slovenija in Hrvaška si električno energijo iz Krškega delita na polovico.",
+        "context": "Prikazana je proizvodnja celotne elektrarne, vključno s hrvaškim deležem. Med remontom zaradi menjave goriva reaktor ustavijo. Proizvodnja se nadaljuje po ponovnem zagonu."
       },
       "tes": {
         "fuel_or_resource": "Lignit in zemeljski plin",
         "milestone": "Začetek obratovanja prvih blokov",
-        "context": "Elektrarna zagotavlja tudi toploto za daljinsko ogrevanje."
+        "fact": "Šoštanjska elektrarna ogreva domove v dveh občinah.",
+        "context": "S toploto oskrbuje sistem daljinskega ogrevanja v Šoštanju in Velenju. Podatki o električni energiji prikazujejo le del njenega delovanja, saj oddano toploto merijo ločeno."
       },
       "avce": {
         "fuel_or_resource": "Voda v zgornjem zbiralniku nad Sočo",
         "milestone": "Začetek komercialnega obratovanja",
-        "context": "Graf prikazuje le proizvodnjo. Iz ničelne proizvodnje ne moremo sklepati, ali je elektrarna takrat črpala vodo."
+        "fact": "V Avčah isti stroj črpa vodo v hrib in ob njenem spustu proizvaja električno energijo.",
+        "context": "Voda potuje med jezerom pri Ajbi na Soči in zgornjim zbiralnikom na Kanalskem Vrhu. Graf prikazuje le proizvodnjo. Ob ničelni proizvodnji lahko elektrarna črpa vodo ali miruje."
       },
       "te_tol": {
         "fuel_or_resource": "Zemeljski plin, premog in lesna biomasa",
         "milestone": "Začetek obratovanja prvega bloka",
-        "context": "Elektrarna sočasno proizvaja električno energijo in toploto za daljinsko ogrevanje. Primerjajte oddajo električne energije avgusta in decembra. Toplota ni vključena."
+        "fact": "Ljubljanska enota TE-TOL od leta 2008 uporablja tudi lesne sekance.",
+        "context": "Takrat so premogu pri proizvodnji električne energije in toplote dodali lesno gorivo. Elektrarna oskrbuje tudi ljubljansko omrežje daljinskega ogrevanja. Oddana toplota v prikazanih podatkih ni zajeta."
       },
       "teb": {
         "fuel_or_resource": "Zemeljski plin in dizelsko gorivo",
         "milestone": "Začetek obratovanja prvega agregata na tej lokaciji",
-        "context": "Plinske turbine lahko zagotavljajo rezervno moč."
+        "fact": "V Brestanici lahko plinske turbine zaženejo tudi ob razpadu omrežja.",
+        "context": "Elektrarna zagotavlja rezervno moč. Ob izpadu omrežja lahko z električno energijo napaja tudi naprave, potrebne za varno zaustavitev bližnje jedrske elektrarne v Krškem."
       },
       "vrhovo": {
         "fuel_or_resource": "Voda, Sava",
         "milestone": "Začetek obratovanja",
-        "context": "Primerjajte proizvodnjo marca in avgusta v prvi elektrarni v verigi na spodnji Savi. Mesečna proizvodnja je odvisna od pretoka in načina obratovanja."
+        "fact": "Vrhovo vpliva na ritem proizvodnje elektrarn nižje ob Savi.",
+        "context": "V zgornjem bazenu spodnjesavske verige lahko čez dan zadržijo vodo. Od časa izpusta je odvisno, kdaj bo voda pritekla do naslednje elektrarne v Boštanju."
       },
       "medvode": {
         "fuel_or_resource": "Voda, Sava",
         "milestone": "Dokončanje jezu in elektrarne",
-        "context": "Z zajezitvijo Save je nastalo Zbiljsko jezero. Primerjajte poletni upad proizvodnje s tistim v gorvodni elektrarni Mavčiče."
+        "fact": "Z zajezitvijo Save pri Medvodah je nastalo Zbiljsko jezero.",
+        "context": "Elektrarna stoji tik nad sotočjem Save in Sore. Voda, ki je že poganjala turbine v Mavčičah, lahko pred sotočjem še enkrat proizvede električno energijo."
       },
       "mavcice": {
         "fuel_or_resource": "Voda, Sava",
         "milestone": "Začetek obratovanja",
-        "context": "Voda teče naprej proti elektrarni Medvode. Poiščite mesece, ko proizvodnja v obeh elektrarnah hkrati naraste ali upade."
+        "fact": "V Mavčičah lahko del vode Save prihranijo za ure večje porabe.",
+        "context": "V jezeru nad jezom jo za nekaj ur zadržijo in nato spustijo skozi turbine. Od tam voda teče proti Zbiljskemu jezeru in elektrarni Medvode."
       },
       "moste": {
         "fuel_or_resource": "Voda, Sava Dolinka",
         "milestone": "Začetek obratovanja prvih agregatov",
-        "context": "Z zadrževanjem vode v akumulacijskem jezeru lahko elektrarna prilagaja čas proizvodnje. Primerjajte mesečni potek proizvodnje s potekom v elektrarni Vrhovo nižje ob Savi."
+        "fact": "Jez elektrarne Moste stoji v najožjem delu soteske Kavčke.",
+        "context": "Akumulacijsko jezero omogoča tedensko izravnavo pretokov Save Dolinke. Tako lahko vodo prihranijo za čas, ko je poraba električne energije večja."
       },
       "bostanj": {
         "fuel_or_resource": "Voda, Sava",
         "milestone": "Začetek obratovanja",
-        "context": "Elektrarna izkorišča pretok spodnje Save in vodo iz akumulacijskega jezera."
+        "fact": "V Boštanju vodo Save izkoriščajo trije cevni agregati.",
+        "context": "Turbine poganja voda zaradi razlike v gladini nad in pod jezom. Skozi pet prelivnih polj lahko voda teče mimo turbin."
       },
       "arto_blanca": {
         "fuel_or_resource": "Voda, Sava",
         "milestone": "Začetek obratovanja",
-        "context": "Elektrarna leži na spodnji Savi, dolvodno od HE Boštanj."
+        "fact": "Ob jezu elektrarne Arto–Blanca so zgradili ribjo stezo.",
+        "context": "Del steze spominja na potok. Ribe lahko po vrsti majhnih stopnic premagajo višinsko razliko med gladinama Save nad in pod jezom."
       },
       "he_krsko": {
         "fuel_or_resource": "Voda, Sava",
         "milestone": "Začetek obratovanja",
-        "context": "HE Krško in Nuklearna elektrarna Krško sta ločeni elektrarni na različnih lokacijah."
+        "fact": "V Krškem ob Savi stojita dve zelo različni elektrarni.",
+        "context": "V hidroelektrarni reka poganja tri turbine za proizvodnjo električne energije. Bližnja jedrska elektrarna ima na zemljevidu svojo oznako in ločene podatke o proizvodnji."
       },
       "he_brezice": {
         "fuel_or_resource": "Voda, Sava",
         "milestone": "Začetek obratovanja",
-        "context": "Podatek o proizvodnji hidroelektrarne ne vključuje sončne elektrarne, priključene na isto stikališče."
+        "fact": "V Brežicah si vodna in sončna elektrarna delita priključek na omrežje.",
+        "context": "Sončna elektrarna je priključena na isto stikališče kot hidroelektrarna. Prikazani podatki zajemajo le električno energijo, proizvedeno z vodo Save."
       },
       "dravograd": {
         "fuel_or_resource": "Voda, Drava",
         "milestone": "Začetek obratovanja",
-        "context": "To je prva elektrarna v verigi hidroelektrarn na slovenskem delu Drave."
+        "fact": "Dravograd je prva elektrarna na poti Drave iz Avstrije skozi Slovenijo.",
+        "context": "Turbine so v stebrih v rečni strugi, med njimi pa so pretočna polja. Leta 1945 je bombardiranje elektrarno močno poškodovalo. Še istega leta so po obnovi znova zagnali dve turbini."
       },
       "vuzenica": {
         "fuel_or_resource": "Voda, Drava",
         "milestone": "Začetek obratovanja",
-        "context": "To je druga elektrarna v verigi hidroelektrarn na slovenskem delu Drave."
+        "fact": "Vuzenica je bila prva elektrarna na slovenskem delu Drave, ki so jo v celoti zgradili po drugi svetovni vojni.",
+        "context": "Obratovati je začela leta 1953. V naslednjih sedmih letih sta ji nižje ob reki sledili še elektrarni Vuhred in Ožbalt."
       },
       "vuhred": {
         "fuel_or_resource": "Voda, Drava",
         "milestone": "Začetek obratovanja",
-        "context": "Elektrarna je pretočna in stoji v strugi Drave."
+        "fact": "Pri Vuhredu se Radeljsko polje zoži v ozko rečno strugo.",
+        "context": "Višinsko razliko na Dravi med Vuzenico in Falo so načrtovalci razdelili na dve stopnji. Prvo izkorišča elektrarna Vuhred, drugo pa Ožbalt."
       },
       "ozbalt": {
         "fuel_or_resource": "Voda, Drava",
         "milestone": "Začetek obratovanja",
-        "context": "Pretočna elektrarna leži dolvodno od HE Vuhred."
+        "fact": "Voda, ki zapusti elektrarno Vuhred, lahko v Ožbaltu znova poganja turbine.",
+        "context": "Elektrarni si delita padec Drave med Vuzenico in Falo. Ožbalt je začel obratovati leta 1960, štiri leta za Vuhredom."
       },
       "fala": {
         "fuel_or_resource": "Voda, Drava",
         "milestone": "Začetek obratovanja",
-        "context": "HE Fala je bila prva večja elektrarna na Dravi. Prvotne stroje si je danes mogoče ogledati v muzeju."
+        "fact": "Fala je najstarejša hidroelektrarna na slovenskem delu Drave.",
+        "context": "Elektriko je začela proizvajati leta 1918, več desetletij pred elektrarno v Dravogradu višje ob reki. V stari strojnici je danes muzej, kjer si obiskovalci lahko ogledajo prvotne stroje."
       },
       "mariborski_otok": {
         "fuel_or_resource": "Voda, Drava",
         "milestone": "Začetek obratovanja",
-        "context": "Pretočna elektrarna leži zahodno od središča Maribora."
+        "fact": "Od začetka gradnje do zagona vseh treh agregatov na Mariborskem otoku je minilo 18 let.",
+        "context": "Gradnja se je začela leta 1942 in se med vojno upočasnila. Prvi agregat je začel obratovati leta 1948, drugi leta 1953 in tretji leta 1960."
       },
       "zlatolicje": {
         "fuel_or_resource": "Voda, Drava",
         "milestone": "Začetek obratovanja",
-        "context": "Voda iz Drave priteče do strojnice po dovodnem kanalu."
+        "fact": "Do turbin v Zlatoličju voda potuje po 17,2 kilometra dolgem kanalu.",
+        "context": "Dovodni kanal se začne pri jezu v Melju v Mariboru. Ko voda opravi pot skozi turbine, se po 6,2 kilometra dolgem odvodnem kanalu vrne v Dravo."
       },
       "formin": {
         "fuel_or_resource": "Voda, Drava",
         "milestone": "Začetek obratovanja",
-        "context": "Elektrarna na koncu slovenske verige hidroelektrarn na Dravi dobiva vodo po dovodnem kanalu."
+        "fact": "Formin je zadnja velika hidroelektrarna na Dravi pred hrvaško mejo.",
+        "context": "Njeno akumulacijsko jezero je Ptujsko jezero. Pri jezu v Markovcih voda vstopi v kanal, ki jo vodi do strojnice v Forminu."
       },
       "doblar": {
         "fuel_or_resource": "Voda, Soča",
         "milestone": "Začetek obratovanja",
-        "context": "Oznaka predstavlja HE Doblar I z neto močjo 30,0 MW in HE Doblar II z neto močjo 40,0 MW."
+        "fact": "V Doblarju druga ob drugi delujeta dve generaciji elektrarn.",
+        "context": "Doblar I je začel obratovati leta 1939. Pri gradnji Doblarja II so ponovno uporabili del objektov prve elektrarne. Prikazana moč je skupna moč obeh elektrarn."
       },
       "plave": {
         "fuel_or_resource": "Voda, Soča",
         "milestone": "Začetek obratovanja",
-        "context": "Oznaka predstavlja HE Plave I z neto močjo 15,0 MW in HE Plave II z neto močjo 20,0 MW."
+        "fact": "Po drugi svetovni vojni je elektrarna Plave I oskrbovala z elektriko slovensko Primorje in Istro.",
+        "context": "Novejša elektrarna Plave II uporablja tudi del objektov prve elektrarne. Na zemljevidu sta obe prikazani z eno oznako in skupno močjo."
       },
       "solkan": {
         "fuel_or_resource": "Voda, Soča",
         "milestone": "Začetek obratovanja",
-        "context": "Pretočna elektrarna leži v spodnji dolini Soče."
+        "fact": "Prvi načrti za elektrarno v Solkanu segajo v leto 1899.",
+        "context": "Pred začetkom gradnje se je v več desetletjih zvrstilo več predlogov. Leta 1984 je elektrarna na Soči naposled začela proizvajati električno energijo."
       },
       "dolenja_vas": {
         "fuel_or_resource": "Veter",
         "milestone": "Začetek obratovanja",
-        "context": "Na Griškem polju pri Dolenji vasi stoji ena vetrna turbina."
+        "fact": "Prva velika vetrna elektrarna v Sloveniji stoji na Griškem polju pri Dolenji vasi.",
+        "context": "Poskusno je začela obratovati leta 2012, uradno pa so jo odprli leta 2013. Prikazana moč pripada eni sami vetrnici."
       },
       "razdrto": {
         "fuel_or_resource": "Veter",
         "milestone": "Obratovanje",
-        "context": "Oznaka prikazuje lokacijo večje od obeh vetrnih turbin."
+        "fact": "Vetrnici pri Razdrtem imata podobno velika rotorja, a zelo različni moči.",
+        "context": "Premera rotorjev sta 44 in 42 metrov. Večja vetrnica ima več kot trikrat tolikšno nazivno moč kot manjša. Oznaka kaže lego večje vetrnice, prikazana moč pa velja za obe skupaj."
       },
       "prapretno": {
         "fuel_or_resource": "Sončna svetloba",
         "milestone": "Začetek obratovanja",
-        "context": "Navedena moč velja za prvo fazo elektrarne, ki je obratovala leta 2025."
+        "fact": "Sončni moduli v Prapretnem stojijo na nekdanjem odlagališču pepela.",
+        "context": "Na tem območju so leta odlagali pepel in žlindro iz Termoelektrarne Trbovlje. Po sanaciji zemljišča je leta 2022 začel obratovati prvi del sončne elektrarne."
       },
       "kanalski_vrh": {
         "fuel_or_resource": "Sončna svetloba",
         "milestone": "Začetek obratovanja",
-        "context": "Prvi del sončne elektrarne stoji ob zgornjem zbiralniku ČHE Avče."
+        "fact": "Na Kanalskem Vrhu so sončne module postavili ob zgornjem zbiralniku črpalne elektrarne Avče.",
+        "context": "Prvi del elektrarne leži ob južni pregradi jezera. Dvostranski moduli izkoriščajo tudi svetlobo, ki se od tal odbije na njihovo hrbtno stran."
       },
       "se_zlatolicje": {
         "fuel_or_resource": "Sončna svetloba",
         "milestone": "Začetek obratovanja",
-        "context": "Na tej lokaciji ob kanalu HE Zlatoličje obratuje peti odsek sončne elektrarne."
+        "fact": "Na brežini kanala, po katerem voda odteka iz elektrarne Zlatoličje, so postavili sončne module.",
+        "context": "Moduli sledijo naklonu leve brežine. Oznaka prikazuje peti odsek sončne elektrarne, hidroelektrarna pa ima na zemljevidu svojo oznako."
+      },
+      "baca": {
+        "fuel_or_resource": "Voda, Mohorčev potok",
+        "milestone": "Dokončanje gradnje",
+        "fact": "Elektrarna Bača v Podbrdu izkorišča kar 254 metrov padca majhnega potoka.",
+        "context": "Voda iz Mohorčevega potoka priteče do ene Peltonove turbine. Zaradi velike višinske razlike ima dovolj tlaka, da turbino zavrti z ozkim curkom."
+      },
+      "cerkno": {
+        "fuel_or_resource": "Voda, Zapoška",
+        "milestone": "Dokončanje gradnje",
+        "fact": "Zamisel za elektrarno v Cerknem je leta 1951 dala tamkajšnja elektrogospodarska šola.",
+        "context": "Na njej so želeli dijakom omogočiti praktični pouk. Elektrarno so zgradili leta 1984. V izrednih razmerah omogoča delovanje ključnih obratov tovarne Eta."
+      },
+      "gradisce": {
+        "fuel_or_resource": "Voda, Vipava",
+        "milestone": "Začetek obratovanja",
+        "fact": "Pri Gradišču je višinska razlika med gladinama Vipave le 2,4 metra.",
+        "context": "Ta majhen padec izkoriščata dve Francisovi turbini. Elektrarna je sprva oskrbovala le bližnjo okolico, pozneje pa tudi širše območje spodnje Vipavske doline in dolino Branice."
+      },
+      "hubelj": {
+        "fuel_or_resource": "Voda, Hubelj",
+        "milestone": "Dokončanje gradnje",
+        "fact": "Elektrarno Hubelj so zgradili predvsem za potrebe tekstilne industrije v Ajdovščini.",
+        "context": "Ob dokončanju leta 1931 je bila najmočnejša elektrarna na Primorskem. Zaradi hudourniškega značaja Hublja ni mogla vedno pokriti potreb tovarn."
+      },
+      "kneza": {
+        "fuel_or_resource": "Voda, Kneža",
+        "milestone": "Začetek obratovanja",
+        "fact": "Na Kneži ena sama turbina izkorišča 73,7 metra padca.",
+        "context": "Voda vrti Francisovo turbino z vodoravno gredjo. Ta poganja generator, ki oddaja električno energijo v krajevno omrežje."
+      },
+      "log": {
+        "fuel_or_resource": "Voda, Mangartski potok",
+        "milestone": "Dokončanje gradnje",
+        "fact": "Elektrarna Log izkorišča 445 metrov padca Mangartskega potoka.",
+        "context": "Zaradi velikega padca lahko Peltonovo turbino poganja že majhen pretok vode. Ko so opustili načrte za železnico, je elektrarna pomagala pri elektrifikaciji zgornjega Posočja."
+      },
+      "marof": {
+        "fuel_or_resource": "Voda, Idrijca",
+        "milestone": "Začetek obratovanja",
+        "fact": "Elektrarna Marof je po zaprtju rudnika, ki ga je oskrbovala, ostala v uporabi.",
+        "context": "Graditi so jo začeli še v času Avstro-Ogrske, prvo elektriko pa je proizvedla leta 1932. Ob poznejši posodobitvi so obnovili tudi stari jez na Idrijci."
+      },
+      "pluzna": {
+        "fuel_or_resource": "Voda, Gljun",
+        "milestone": "Dokončanje gradnje",
+        "fact": "Elektrarno Plužna so zgradili za železnico, ki je v zgornjem Posočju niso nikoli zgradili.",
+        "context": "Skupaj z elektrarno Log naj bi z elektriko oskrbovala gradbišče proge do Trbiža. Ko so načrt opustili, sta elektrarni pomagali pri elektrifikaciji okoliških krajev."
+      },
+      "tolmin": {
+        "fuel_or_resource": "Voda, Tolminka",
+        "milestone": "Dokončanje gradnje",
+        "fact": "Elektrarna Tolmin in ribogojnica si delita jez na Tolminki.",
+        "context": "V ribogojnici skrbijo za ohranjanje avtohtone soške postrvi. Voda do obeh objektov priteče po istem kanalu in se po skupnem izpustu vrne v reko."
+      },
+      "zadlascica": {
+        "fuel_or_resource": "Voda, Zadlaščica",
+        "milestone": "Začetek obratovanja",
+        "fact": "Zadlaščica poleg električne energije zagotavlja tudi pitno vodo za širše območje Tolmina.",
+        "context": "Že pri načrtovanju so upoštevali obe nalogi. Vodo potoka Zadlaščica za proizvodnjo električne energije izkoriščata dve Peltonovi turbini."
       }
     },
     "productionGuide": {
-      "intro": "Slovenija pridobiva elektriko iz jedrskega goriva, rek, fosilnih goriv in različnih obnovljivih virov. Vsaka tehnologija se drugače odziva na vreme, povpraševanje in načrtovane posege. Na zemljevidu so izbrane elektrarne, ta pregled pa opisuje širši elektroenergetski sistem.",
+      "intro": "Izberite vrsto elektrarne ter spoznajte njeno delovanje in vlogo v Sloveniji.",
       "contents": "Vrste elektrarn",
       "references": "Viri in dodatno branje",
       "nuclear": {
@@ -962,7 +1155,8 @@
         "works": "Veter zavrti lopatice vetrnice, rotor pa poganja generator. Vetrnica začne proizvajati nad določeno hitrostjo vetra. Pri močnejšem vetru doseže nazivno moč, ob zelo močnem vetru pa se lahko zaradi zaščite opreme ustavi.",
         "slovenia": "Veter v Sloveniji prispeva precej manj elektrike kot voda ali sonce. Primernost lokacije je odvisna od vetrovnih razmer, priklopa na omrežje in drugih rab prostora. Tudi na dobro prevetreni lokaciji je treba oceniti vplive na ljudi in občutljive habitate.",
         "impact": "Vetrnice lahko proizvajajo tudi ponoči in v obdobjih z manj sonca, zato imajo drugačen vzorec proizvodnje kot sončne elektrarne. Proizvodnja se spreminja z vremenom, kar zahteva prilagajanje drugih delov sistema. Pri umeščanju se upoštevajo tudi videz krajine, hrup ter vplivi na ptice in netopirje."
-      }
+      },
+      "back": "Nazaj na {plant}"
     }
   }
 }

@@ -25,6 +25,19 @@ def main():
     with (DATA_DIR / "plants.csv").open(encoding="utf-8", newline="") as file:
         plants = list(csv.DictReader(file))
 
+    mappings = json.loads((DATA_DIR / "generation-sources.json").read_text(encoding="utf-8"))
+    site_ids = {row["plant_id"] for row in plants}
+    unknown = mappings["plants"].keys() - site_ids
+    if unknown:
+        raise ValueError(f"Unknown plant mappings: {sorted(unknown)}")
+    sources = translations["en"]["national"]["sources"]
+    for group in ("plants", "types"):
+        for key, ids in mappings[group].items():
+            if group == "types" and key not in translations["en"]["sources"]:
+                raise ValueError(f"Unknown plant type: {key}")
+            if not isinstance(ids, list) or len(set(ids)) != len(ids) or set(ids) - sources.keys():
+                raise ValueError(f"Invalid source mapping: {key}")
+
     reference = dict(flatten(translations["en"]))
     for lang in ("sl", "en"):
         messages = translations[lang]
@@ -37,7 +50,7 @@ def main():
             raise ValueError(f"{lang} keys or placeholders differ at {sorted(differences)}")
 
         for plant in plants:
-            for field in ("context", "milestone", "fuel_or_resource"):
+            for field in ("fact", "context", "milestone", "fuel_or_resource"):
                 if field not in messages["plants"].get(plant["plant_id"], {}):
                     raise ValueError(f"{lang}: missing {field} for {plant['plant_id']}")
             for field in ("name", "description"):

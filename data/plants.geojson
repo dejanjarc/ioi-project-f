@@ -19,7 +19,7 @@
         "location_source": "https://sl.wikipedia.org/wiki/Nuklearna_elektrarna_Krško",
         "capacity_mw": 700.0,
         "capacity_basis": "net",
-        "profile_source": "https://agen-rs.si/documents/54870/68629/Report%2Bon%2Bthe%2Benergy%2Bsituation%2Bin%2BSlovenia%2B2025/43cae97c-e179-411e-86ed-7fc1f1964ebb"
+        "profile_source": "https://www.nek.si/obratovanje/tehnicni-podatki"
       },
       "geometry": {
         "type": "Point",
@@ -75,7 +75,7 @@
         "location_source": "https://mapcarta.com/W689751423",
         "capacity_mw": 185.0,
         "capacity_basis": "installed",
-        "profile_source": "https://seng.si/sl/nase-elektrarne/crpalna-hidroelektrarna/"
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/crpalna-hidroelektrarna/?powerplant=che-avce"
       },
       "geometry": {
         "type": "Point",
@@ -103,7 +103,7 @@
         "location_source": "https://sl.wikipedia.org/wiki/Termoelektrarna_Toplarna_Ljubljana",
         "capacity_mw": null,
         "capacity_basis": "",
-        "profile_source": "https://www.energetika.si/o-druzbi/kaj-delamo/proizvodnja-energije/pomembnejsi-mejniki-v-proizvodnji"
+        "profile_source": "https://www.energetika.si/o-druzbi/kaj-delamo/proizvodnja-energije/#:~:text=TE-TOL"
       },
       "geometry": {
         "type": "Point",
@@ -159,7 +159,7 @@
         "location_source": "https://www.dsz.si/index.php/sl/aed/585-aed-hidroelektrarna-vrhovo",
         "capacity_mw": 34.0,
         "capacity_basis": "net",
-        "profile_source": "https://sel.si/proizvodni-objekti/"
+        "profile_source": "https://www.sel.si/proizvodni-objekti/?elektrarna=vrhovo"
       },
       "geometry": {
         "type": "Point",
@@ -187,7 +187,7 @@
         "location_source": "https://sl.wikipedia.org/wiki/Hidroelektrarna_Medvode",
         "capacity_mw": 25.0,
         "capacity_basis": "net",
-        "profile_source": "https://sel.si/proizvodni-objekti/"
+        "profile_source": "https://www.sel.si/proizvodni-objekti/?elektrarna=medvode"
       },
       "geometry": {
         "type": "Point",
@@ -215,7 +215,7 @@
         "location_source": "https://sl.wikipedia.org/wiki/Hidroelektrarna_Mavčiče",
         "capacity_mw": 38.0,
         "capacity_basis": "net",
-        "profile_source": "https://sel.si/proizvodni-objekti/"
+        "profile_source": "https://www.sel.si/proizvodni-objekti/?elektrarna=mavcice"
       },
       "geometry": {
         "type": "Point",
@@ -243,7 +243,7 @@
         "location_source": "https://sl.wikipedia.org/wiki/Hidroelektrarna_Moste",
         "capacity_mw": 21.0,
         "capacity_basis": "net",
-        "profile_source": "https://www.sel.si/proizvodni-objekti/"
+        "profile_source": "https://www.sel.si/proizvodni-objekti/?elektrarna=moste"
       },
       "geometry": {
         "type": "Point",
@@ -383,7 +383,7 @@
         "location_source": "https://www.openstreetmap.org/way/319846581",
         "capacity_mw": 0.07728,
         "capacity_basis": "peak",
-        "profile_source": "https://www.ljubljana.si/sl/vizija-ljubljane/projekti-mol/vsi-projekti/energetika-ljubljana"
+        "profile_source": "https://www.ljubljana.si/sl/vizija-ljubljane/projekti-mol/vsi-projekti/energetika-ljubljana#:~:text=Sončna%20elektrarna"
       },
       "geometry": {
         "type": "Point",
@@ -411,7 +411,7 @@
         "location_source": "https://www.openstreetmap.org/relation/15822842",
         "capacity_mw": null,
         "capacity_basis": "",
-        "profile_source": "https://www.energetika.si/sites/www.jhl.si/files/dokumenti/energetika_ljubljana_lp_2023.pdf"
+        "profile_source": "https://www.energetika.si/sites/www.jhl.si/files/dokumenti/energetika_ljubljana_lp_2023.pdf#page=19"
       },
       "geometry": {
         "type": "Point",
@@ -663,7 +663,7 @@
         "location_source": "https://www.openstreetmap.org/way/1171270599",
         "capacity_mw": 70.0,
         "capacity_basis": "net",
-        "profile_source": "https://www.seng.si/file/10484466316211873_seng-lp-web.pdf"
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/velike-hidroelektrarne/?powerplant=he-doblar-1"
       },
       "geometry": {
         "type": "Point",
@@ -691,7 +691,7 @@
         "location_source": "https://www.openstreetmap.org/way/1277784708",
         "capacity_mw": 35.0,
         "capacity_basis": "net",
-        "profile_source": "https://www.seng.si/file/10484466316211873_seng-lp-web.pdf"
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/velike-hidroelektrarne/?powerplant=he-plave-1"
       },
       "geometry": {
         "type": "Point",
@@ -719,7 +719,7 @@
         "location_source": "https://www.openstreetmap.org/way/427961750",
         "capacity_mw": 33.0,
         "capacity_basis": "net",
-        "profile_source": "https://www.seng.si/file/10484466316211873_seng-lp-web.pdf"
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/velike-hidroelektrarne/?powerplant=he-solkan"
       },
       "geometry": {
         "type": "Point",
@@ -831,7 +831,7 @@
         "location_source": "https://www.gem.wiki/Kanalski_Vrh_solar_farm",
         "capacity_mw": 2.9,
         "capacity_basis": "peak",
-        "profile_source": "https://www.nas-stik.si/novice/podrobnosti-novice/najvecje-soncne-elektrarne-v-sloveniji"
+        "profile_source": "https://www.seng.si/sl/zeleno-in-odgovorno/razvojni-projekti/soncna-elektrarna-kanalski-vrh-korak-v-prihodnost/"
       },
       "geometry": {
         "type": "Point",
@@ -866,6 +866,286 @@
         "coordinates": [
           15.800919,
           46.447716
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "baca",
+        "name": "Hidroelektrarna Bača",
+        "label": "HE Bača",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Mohorčev potok",
+        "construction_start": null,
+        "milestone_year": 1991,
+        "milestone": "Completed",
+        "municipality_id": "128",
+        "municipality": "Tolmin",
+        "finest_resolution": "",
+        "context": "At Podbrdo, a single Pelton turbine uses a vertical drop of 254 metres.",
+        "location_source": "https://www.openstreetmap.org/?mlat=46.204254&mlon=13.957618#map=18/46.204254/13.957618",
+        "capacity_mw": 0.5,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/?powerplant=he-baca"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.957618,
+          46.204254
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "cerkno",
+        "name": "Hidroelektrarna Cerkno",
+        "label": "HE Cerkno",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Zapoška",
+        "construction_start": null,
+        "milestone_year": 1984,
+        "milestone": "Completed",
+        "municipality_id": "014",
+        "municipality": "Cerkno",
+        "finest_resolution": "",
+        "context": "A single Pelton turbine uses water from the Zapoška stream. The gross head is 131 metres.",
+        "location_source": "https://www.openstreetmap.org/?mlat=46.133795&mlon=13.986955#map=18/46.133795/13.986955",
+        "capacity_mw": 0.436,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/?powerplant=he-cerkno"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.986955,
+          46.133795
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "gradisce",
+        "name": "Hidroelektrarna Gradišče",
+        "label": "HE Gradišče",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Vipava",
+        "construction_start": null,
+        "milestone_year": 1922,
+        "milestone": "First operation",
+        "municipality_id": "084",
+        "municipality": "Nova Gorica",
+        "finest_resolution": "",
+        "context": "Two Francis turbines make use of a drop of just 2.4 metres on the Vipava.",
+        "location_source": "https://www.openstreetmap.org/?mlat=45.884203&mlon=13.719221#map=18/45.884203/13.719221",
+        "capacity_mw": 0.15,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/?powerplant=he-gradisce"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.719221,
+          45.884203
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "hubelj",
+        "name": "Hidroelektrarna Hubelj",
+        "label": "HE Hubelj",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Hubelj",
+        "construction_start": null,
+        "milestone_year": 1931,
+        "milestone": "Completed",
+        "municipality_id": "001",
+        "municipality": "Ajdovščina",
+        "finest_resolution": "",
+        "context": "The plant in Ajdovščina uses two Francis turbines. The flow of the Hubelj can change rapidly after rain.",
+        "location_source": "https://www.openstreetmap.org/?mlat=45.894522&mlon=13.905474#map=18/45.894522/13.905474",
+        "capacity_mw": 2.1,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/?powerplant=he-hubelj"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.905474,
+          45.894522
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "kneza",
+        "name": "Hidroelektrarna Kneža",
+        "label": "HE Kneža",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Kneža",
+        "construction_start": null,
+        "milestone_year": 2018,
+        "milestone": "First operation",
+        "municipality_id": "128",
+        "municipality": "Tolmin",
+        "finest_resolution": "",
+        "context": "Water from the Kneža drives a single Francis turbine mounted on a horizontal shaft.",
+        "location_source": "https://www.openstreetmap.org/?mlat=46.190397&mlon=13.838435#map=18/46.190397/13.838435",
+        "capacity_mw": 0.85,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/?powerplant=he-kneza"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.838435,
+          46.190397
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "log",
+        "name": "Hidroelektrarna Log",
+        "label": "HE Log",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Mangartski potok",
+        "construction_start": null,
+        "milestone_year": 1931,
+        "milestone": "Completed",
+        "municipality_id": "006",
+        "municipality": "Bovec",
+        "finest_resolution": "",
+        "context": "A drop of 445 metres allows the turbine to generate power with a relatively small flow of water.",
+        "location_source": "https://www.openstreetmap.org/?mlat=46.410407&mlon=13.613757#map=18/46.410407/13.613757",
+        "capacity_mw": 1.6,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/?powerplant=he-log"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.613757,
+          46.410407
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "marof",
+        "name": "Hidroelektrarna Marof",
+        "label": "HE Marof",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Idrijca",
+        "construction_start": null,
+        "milestone_year": 1932,
+        "milestone": "First operation",
+        "municipality_id": "036",
+        "municipality": "Idrija",
+        "finest_resolution": "",
+        "context": "This former mining power station uses two Francis turbines on the Idrijca.",
+        "location_source": "https://www.openstreetmap.org/?mlat=46.021019&mlon=14.029774#map=18/46.021019/14.029774",
+        "capacity_mw": 0.44,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/?powerplant=he-marof"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.029774,
+          46.021019
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "pluzna",
+        "name": "Hidroelektrarna Plužna",
+        "label": "HE Plužna",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Gljun",
+        "construction_start": null,
+        "milestone_year": 1931,
+        "milestone": "Completed",
+        "municipality_id": "006",
+        "municipality": "Bovec",
+        "finest_resolution": "",
+        "context": "The plant and its neighbour at Log were built to supply construction work for a planned railway through the Soča valley.",
+        "location_source": "https://www.openstreetmap.org/?mlat=46.324746&mlon=13.512913#map=18/46.324746/13.512913",
+        "capacity_mw": 1.72,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/?powerplant=he-pluzna"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.512913,
+          46.324746
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "tolmin",
+        "name": "Hidroelektrarna Tolmin",
+        "label": "HE Tolmin",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Tolminka",
+        "construction_start": null,
+        "milestone_year": 1995,
+        "milestone": "Completed",
+        "municipality_id": "128",
+        "municipality": "Tolmin",
+        "finest_resolution": "",
+        "context": "This plant has no reservoir. Its propeller turbine relies on the current flow of the Tolminka.",
+        "location_source": "https://www.openstreetmap.org/?mlat=46.185030&mlon=13.739732#map=18/46.185030/13.739732",
+        "capacity_mw": 0.109,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/?powerplant=he-tolmin"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.739732,
+          46.18503
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "plant_id": "zadlascica",
+        "name": "Hidroelektrarna Zadlaščica",
+        "label": "HE Zadlaščica",
+        "source_type": "hydro",
+        "fuel_or_resource": "Water, Zadlaščica",
+        "construction_start": null,
+        "milestone_year": 1989,
+        "milestone": "First operation",
+        "municipality_id": "128",
+        "municipality": "Tolmin",
+        "finest_resolution": "",
+        "context": "The facility also supplies drinking water to the Tolmin area. It uses two Pelton turbines.",
+        "location_source": "https://www.openstreetmap.org/?mlat=46.212632&mlon=13.761597#map=18/46.212632/13.761597",
+        "capacity_mw": 8.0,
+        "capacity_basis": "installed",
+        "profile_source": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/?powerplant=he-zadlascica"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.761597,
+          46.212632
         ]
       }
     }
