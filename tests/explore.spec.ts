@@ -14,7 +14,10 @@ async function showMonthly(page: Page) {
 
 async function representedPlants(page: Page) {
   const counts = await page.locator('.cluster:visible text').allTextContents()
-  return counts.reduce((total, count) => total + Number(count), await page.locator('.pin:visible').count())
+  return counts.reduce(
+    (total, count) => total + Number(count),
+    await page.locator('.pin:visible').count(),
+  )
 }
 
 async function pointIn(page: Page, id: string) {
@@ -30,10 +33,13 @@ async function pointIn(page: Page, id: string) {
 }
 
 async function inspect(page: Page, name: string) {
-  if (process.env.IOI_SCREENSHOTS) await page.screenshot({ path: test.info().outputPath(`${name}.png`) })
+  if (process.env.IOI_SCREENSHOTS)
+    await page.screenshot({ path: test.info().outputPath(`${name}.png`) })
 }
 
-test('Map, temporal drill-down, localization and return to the same selection', async ({ page }) => {
+test('Map, temporal drill-down, localization and return to the same selection', async ({
+  page,
+}) => {
   const failures: string[] = []
   page.on('pageerror', (err) => failures.push(err.message))
   page.on('response', (r) => {
@@ -97,7 +103,9 @@ test('Map, temporal drill-down, localization and return to the same selection', 
   expect(failures).toEqual([])
 })
 
-test('Direct plant access, signed monthly bars, heatmap, filters and phone layout', async ({ page }) => {
+test('Direct plant access, signed monthly bars, heatmap, filters and phone layout', async ({
+  page,
+}) => {
   await page.goto('/')
   const open = async (id: string) => page.locator(`[data-plant="${id}"] .plant-dot`).click()
   const close = async () => page.locator('dialog .dismiss').click()
@@ -129,7 +137,10 @@ test('Direct plant access, signed monthly bars, heatmap, filters and phone layou
   await close()
   const empty = await pointIn(page, 'SI037')
   await page.mouse.click(empty.x, empty.y)
-  await expect(page.locator('.lifted')).toHaveAttribute('d', await page.locator('[data-id=SI037]').getAttribute('d') ?? '')
+  await expect(page.locator('.lifted')).toHaveAttribute(
+    'd',
+    (await page.locator('[data-id=SI037]').getAttribute('d')) ?? '',
+  )
   await expect(page.locator('.pin:visible')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await page.locator('#national-chart-source').selectOption('jedrska')
@@ -214,6 +225,12 @@ test('Every plant opens with the correct measurement coverage and links', async 
     await page.locator('.keyboard-select').selectOption(region.properties.region_id)
     const id = plant.plant_id
     const marker = page.locator(`[data-plant="${id}"]`)
+    const cluster = page.locator(`.cluster[data-members~="${id}"]:visible`)
+    await page.evaluate(() => new Promise(requestAnimationFrame))
+    for (let step = 0; step < 4 && (await cluster.isVisible()); step++) {
+      await cluster.press('Enter')
+      await page.evaluate(() => new Promise(requestAnimationFrame))
+    }
     await expect(marker).toBeVisible()
     await marker.press('Enter')
     await expect(dialog.locator('.illustration svg g > *').first()).toBeVisible()
@@ -230,8 +247,6 @@ test('Every plant opens with the correct measurement coverage and links', async 
         maximumFractionDigits: 1,
       })
       await expect(dialog.locator('.annual-output')).toHaveText(`${output} GWh`)
-      const { url } = catalogue.publications[report.source]
-      await expect(dialog.locator(`.references a[href="${url}"]`)).toBeVisible()
     } else if (!hasMonthly) {
       await expect(dialog).toContainText('No measurements for 2025.')
     }
@@ -239,7 +254,16 @@ test('Every plant opens with the correct measurement coverage and links', async 
       await showMonthly(page)
       await expect(dialog.locator('.datum')).toHaveCount(12)
     }
-    await expect(dialog.locator('.references a').first()).toHaveAttribute('href', /^https:/)
+    await expect(dialog.locator('a')).toHaveCount(2)
+    await expect(dialog.getByRole('link', { name: 'Plant profile' })).toHaveAttribute(
+      'href',
+      plant.profile_source,
+    )
+    await expect(dialog.getByRole('link', { name: 'Location' })).toHaveAttribute(
+      'href',
+      plant.location_source,
+    )
+    await expect(dialog.locator('.read-more')).toBeVisible()
     await expect(dialog.locator('.source-directory')).toHaveCount(0)
     await expect(dialog.locator(`a[href="${catalogue.publications.GURS.url}"]`)).toHaveCount(0)
     await expect(dialog).not.toContainText(/(?:chart|details|resolution|plants|sources)\.[a-z]/)
@@ -294,9 +318,14 @@ test('Map context, region outlines and mobile theme', async ({ page }) => {
     const region = page.locator(`.region[aria-label="${name}"]`)
     const pos = await pointIn(page, (await region.getAttribute('data-id')) ?? '')
     await page.mouse.move(pos.x, pos.y)
-    expect(await page.locator('.hover-outline').getAttribute('d')).toBe(await region.getAttribute('d'))
+    expect(await page.locator('.hover-outline').getAttribute('d')).toBe(
+      await region.getAttribute('d'),
+    )
     await page.mouse.click(pos.x, pos.y)
-    await expect(page.locator('.lifted')).toHaveAttribute('d', await region.getAttribute('d') ?? '')
+    await expect(page.locator('.lifted')).toHaveAttribute(
+      'd',
+      (await region.getAttribute('d')) ?? '',
+    )
   }
   await page.keyboard.press('Escape')
   await page.locator('.theme').click()
@@ -404,11 +433,16 @@ test('Data sources groups the local catalogue and retains open sections across l
   const urls = await directory
     .locator('a')
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')))
-  for (const entry of Object.values(catalogue.publications) as { year?: number; url: string }[]) {
+  for (const entry of Object.values(catalogue.publications) as {
+    group: string
+    year?: number
+    url: string
+  }[]) {
+    if (entry.group === 'history') continue
     if (!entry.year || entry.year === Number(year)) expect(urls).toContain(entry.url)
   }
   for (const plant of plants) {
-    if (plant.location_source) expect(urls).toContain(plant.location_source)
+    if (plant.location_source) expect(urls).not.toContain(plant.location_source)
   }
   const reports = directory.locator('[data-group="reports"]')
   await reports.getByText('Operating reports', { exact: true }).press('Enter')
@@ -451,9 +485,12 @@ test('Data sources follows new publications, category order and reporting years 
 }) => {
   const modified = structuredClone(catalogue)
   modified.categories = Object.fromEntries(Object.entries(modified.categories).reverse())
-  modified.publications['Test publisher'] = { group: 'history', url: 'https://example.org/report' }
+  modified.publications['Test publisher'] = {
+    group: 'operators',
+    url: 'https://example.org/report',
+  }
   modified.publications['Outdated report'] = {
-    group: 'history',
+    group: 'operators',
     url: 'https://example.org/older',
     year: 1990,
   }
@@ -469,7 +506,7 @@ test('Data sources follows new publications, category order and reporting years 
   await page.locator('.sources').click()
   const directory = page.locator('.source-directory')
   await expect(directory.locator('h2').first()).toHaveText('Geography and attribution')
-  await directory.locator('[data-group=history] summary').click()
+  await directory.locator('[data-group=operators] summary').click()
   await expect(directory.getByRole('link', { name: 'Test publisher' })).toHaveAttribute(
     'href',
     'https://example.org/report',

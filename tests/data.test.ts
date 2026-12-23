@@ -11,7 +11,7 @@ import { ChartState } from '../web/src/charts/model.ts'
 import { annualOutput, exchanges, periodReading } from '../web/src/map/layers.ts'
 import { State } from '../web/src/state.ts'
 import { seasons } from '../web/src/charts/comparison.ts'
-import { overlaps, place } from '../web/src/map/labels.ts'
+import { nearestSpace, overlaps, place } from '../web/src/map/labels.ts'
 
 const read = (file: string) => readFileSync(`data/${file}`, 'utf8')
 const register = csvParse(read('plants.csv'))
@@ -28,7 +28,7 @@ const data = normalize(
 test('Every registered plant has localized details in both languages', () => {
   const dictionary = JSON.parse(read('localization.json'))
   for (const { plant_id } of register) {
-    for (const field of ['fuel_or_resource', 'milestone', 'context']) {
+    for (const field of ['fuel_or_resource', 'milestone', 'fact', 'context']) {
       for (const language of ['en', 'sl']) {
         const value = dictionary[language].plants[plant_id]?.[field]
         assert.ok(value?.trim(), `${language}: ${plant_id}.${field}`)
@@ -138,6 +138,47 @@ test('Each series has independent chart selections and leaves geographic state u
   }
 })
 
+test('Each waterway is continuous and both Drava canals connect at both ends', () => {
+  const waterways: Record<string, number[][][]> = {
+    ...JSON.parse(read('rivers.json')),
+    ...JSON.parse(read('waterways.json')),
+  }
+  for (const [name, lines] of Object.entries(waterways)) {
+    const links = new Map<string, Set<string>>()
+    for (const line of lines) {
+      assert.ok(line.length >= 2, name)
+      const start = line[0].join(',')
+      const end = line[line.length - 1].join(',')
+      for (const [a, b] of [
+        [start, end],
+        [end, start],
+      ]) {
+        if (!links.has(a)) links.set(a, new Set())
+        links.get(a)?.add(b)
+      }
+    }
+    const visited = new Set([lines[0][0].join(',')])
+    for (const node of visited) {
+      for (const next of links.get(node) ?? []) visited.add(next)
+    }
+    assert.equal(visited.size, links.size, `Disconnected reaches on ${name}`)
+  }
+
+  const drava = new Set(waterways.Drava.flat().map((p) => p.join(',')))
+  for (const name of ['Kanal hidroelektrarne Zlatoličje', 'Kanal Hidroelektrarne Formin']) {
+    const points = waterways[name].flat()
+    assert.ok(drava.has(points[0].join(',')), name)
+    assert.ok(drava.has(points[points.length - 1].join(',')), name)
+  }
+})
+
+test('Bounded placement rejects distant gaps behind an obstruction', () => {
+  const panel = [{ x: 0, y: 0, w: 300, h: 400 }]
+  assert.equal(nearestSpace(100, 200, 56, 36, 700, 400, panel, 36), undefined)
+  assert.ok(nearestSpace(290, 200, 56, 36, 700, 400, panel, 36))
+  assert.equal(place(210, 200, 90, 700, 400, panel, false, 64), undefined)
+})
+
 test('Label candidates avoid nearby pins and previously placed labels', () => {
   const pin = { x: 200, y: 90, w: 25, h: 40 }
   const a = place(210, 100, 120, 500, 300, [pin], true)
@@ -179,7 +220,8 @@ test('Only the Adriatic coast is unshared along the dissolved municipality bound
   const segment = (a: number[], b: number[]) => [a.join(','), b.join(',')].sort().join('|')
   for (const f of data.neighbors.features) {
     if (f === outline) continue
-    const rings = f.geometry.type === 'Polygon' ? f.geometry.coordinates : f.geometry.coordinates.flat()
+    const rings =
+      f.geometry.type === 'Polygon' ? f.geometry.coordinates : f.geometry.coordinates.flat()
     for (const ring of rings) {
       for (let i = 1; i < ring.length; i++) edges.add(segment(ring[i - 1], ring[i]))
     }

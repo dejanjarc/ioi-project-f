@@ -64,7 +64,7 @@ test('The chart filter distinguishes plants of the same type and resets the map'
   await expect(page.locator('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await chartSource.selectOption('nafta')
-  await expect(page.locator('#national aside')).toBeEmpty()
+  await expect(page.locator('#national aside')).toHaveCount(0)
   await expect(page.locator('.pin:visible')).toHaveCount(1)
   await expect(page.locator('[data-plant=teb]')).toBeVisible()
   await chartSource.selectOption('odpadki')
@@ -97,7 +97,7 @@ test('Clicking a source band filters the power plants on the map', async ({ page
   await expect(page.locator('.pin:visible')).toHaveCount(2)
 })
 
-test('National, source and plant views keep the same local hour', async ({ page }) => {
+test('Opening plant profiles preserves the national source and local hour', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/')
   const national = page.locator('#national')
@@ -123,9 +123,10 @@ test('National, source and plant views keep the same local hour', async ({ page 
   await page.locator('[data-plant=nek]').press('Enter')
   await expect(page.locator('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page.locator('[data-plant=nek]')).toHaveClass(/chosen/)
-  await expect(chart.getByRole('heading')).toContainText('Nuklearna elektrarna Krško')
-  await expect(chart.locator('.national-values li')).toHaveCount(2)
+  await expect(page.locator('[data-plant=nek]')).toBeFocused()
+  await expect(page.locator('[data-label=nek]')).not.toHaveClass(/active|chosen/)
+  await expect(chart.getByRole('heading')).toHaveText('Nuclear generation in Slovenia')
+  await expect(chart.locator('.national-values li')).toHaveCount(1)
   await expect(hour).toHaveAttribute('aria-valuetext', '14:00 UTC+02:00')
 
   await chartSource.selectOption('veter')
@@ -135,11 +136,9 @@ test('National, source and plant views keep the same local hour', async ({ page 
   await page.locator('[data-plant=razdrto]').press('Enter')
   await expect(page.locator('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page.locator('[data-plant=razdrto]')).toHaveClass(/chosen/)
-  await expect(national.locator('aside')).toContainText('1.2 MW')
-  await expect(national.locator('aside')).toContainText(
-    'Hourly data for this turbine are unavailable.',
-  )
+  await expect(page.locator('[data-plant=razdrto]')).toBeFocused()
+  await expect(page.locator('[data-label=razdrto]')).not.toHaveClass(/active|chosen/)
+  await expect(national.locator('aside')).toHaveCount(0)
   await expect(chart.getByRole('heading')).toHaveText('Wind generation in Slovenia')
   await expect(wind).toHaveText(windValue ?? '')
   await expect(calendar).toHaveValue('2025-07-14')
@@ -165,24 +164,115 @@ test('Electricity generation guide has navigable articles in both languages', as
 
   const dialog = page.getByRole('dialog', { name: 'Electricity generation' })
   const articles = dialog.locator('.production-guide section')
-  await expect(articles).toHaveCount(6)
-  await expect(articles.locator('p')).toHaveCount(18)
-  await expect(articles.locator('a').first()).toHaveAttribute('href', /^https:/)
+  await expect(articles).toHaveCount(0)
+  await expect(dialog.locator('.topic-cards button')).toHaveCount(6)
   await dialog.getByRole('button', { name: 'Pumped storage', exact: true }).click()
   const topic = page.getByRole('heading', { name: 'Pumped storage', exact: true })
   const heading = dialog.locator(topic)
+  await expect(articles).toHaveCount(1)
+  await expect(articles.locator('p')).toHaveCount(3)
+  await expect(articles.locator('a').first()).toHaveAttribute('href', /^https:/)
   await expect(heading).toBeFocused()
   await expect(heading).toBeInViewport()
   await expect(articles.filter({ has: topic })).toContainText('Avče')
 
   await dialog.getByRole('button', { name: 'SL', exact: true }).click()
   const translated = page.getByRole('dialog', { name: 'Proizvodnja elektrike' })
+  await expect(translated.locator('section')).toContainText('Avče')
+  await translated.locator('.all-topics').click()
   await expect(translated.getByRole('heading', { name: 'Vrste elektrarn' })).toBeVisible()
   expect(await translated.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
   await page.keyboard.press('Escape')
   await expect(
     page.getByRole('button', { name: 'Proizvodnja elektrike', exact: true }),
   ).toBeFocused()
+})
+
+test('Panning past the chart hides western plants and their clusters until they return', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.locator('#show-unmeasured').check()
+  const west = page.locator('.cluster[data-members~=marof]:visible, .pin[data-plant=marof]:visible')
+  const moste = page.locator('[data-label=moste]')
+  await page.locator('.zoom input').fill('1.55')
+  await expect(west).toHaveCount(1)
+  await expect(moste).toBeVisible()
+
+  async function pan(from: number, to: number) {
+    await page.mouse.move(from, 480)
+    await page.mouse.down()
+    await page.mouse.move(to, 480, { steps: 8 })
+    await page.mouse.up()
+  }
+
+  await pan(900, 775)
+  await expect(west).toHaveCount(0)
+  await expect(moste).toBeHidden()
+  await expect(page.locator('[data-plant=moste]')).toBeHidden()
+  await expect(page.locator('[data-label=nek]')).toBeVisible()
+  const lengths = await page
+    .locator('.label:visible line, .cluster:visible line')
+    .evaluateAll((lines) => lines.map((line) => (line as SVGLineElement).getTotalLength()))
+  expect(Math.max(...lengths)).toBeLessThan(70)
+  await pan(775, 900)
+  await expect(west).toHaveCount(1)
+  await expect(moste).toBeVisible()
+})
+
+test('River lines persist while nearby names make room for plants and each other', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const names = page.locator('.river-labels text:visible')
+  const tolminka = page.locator('.river-labels text', { hasText: /^Tolminka$/ })
+  const stream = page.locator('.rivers path[data-river=Tolminka]')
+  await expect(stream).toBeVisible()
+  await expect(tolminka).toBeHidden()
+  await expect(page.locator('.rivers path[data-river*=Zlatoličje]')).toBeVisible()
+  await expect(page.locator('.rivers path[data-river*=Formin]')).toBeVisible()
+  const path = await stream.getAttribute('d')
+
+  async function checkSpacing() {
+    const labels = await names.allTextContents()
+    expect(new Set(labels).size).toBe(labels.length)
+    const overlaps = await names.evaluateAll((elements) => {
+      const obstacles = [...document.querySelectorAll('.pin circle, .label rect, .cluster rect')]
+        .map((el) => el.getBoundingClientRect())
+        .filter((box) => box.width)
+      const boxes = elements.map((el) => el.getBoundingClientRect())
+      const collides = (a: DOMRect, b: DOMRect, gap: number) =>
+        a.left < b.right + gap &&
+        a.right + gap > b.left &&
+        a.top < b.bottom + gap &&
+        a.bottom + gap > b.top
+      return boxes.some(
+        (box, i) =>
+          boxes.slice(i + 1).some((other) => collides(box, other, 14)) ||
+          obstacles.some((other) => collides(box, other, 0)),
+      )
+    })
+    expect(overlaps).toBe(false)
+  }
+
+  await checkSpacing()
+  await page.locator('#show-unmeasured').check()
+  await page.selectOption('.keyboard-select', 'SI043')
+  const cluster = page.locator('.cluster[data-members~=tolmin]:visible')
+  await cluster.press('Enter')
+  await page.locator('.zoom input').fill('6')
+  await expect(tolminka).toBeVisible()
+  await expect(names).toContainText(['Tolminka', 'Zadlaščica'])
+  await checkSpacing()
+  await page.getByRole('button', { name: 'Reset map' }).click()
+  await expect(tolminka).toBeHidden()
+  await expect(stream).toHaveAttribute('d', path ?? '')
+  await expect(stream).toBeVisible()
+  await checkSpacing()
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.selectOption('.keyboard-select', 'SI043')
+  await expect(names).toContainText(['Soča'])
+  await checkSpacing()
 })
 
 test('The map labels rivers and lists regions matching the active filters', async ({ page }) => {
@@ -669,9 +759,7 @@ test('Desktop chart collapses into the map edge and restores its state after res
   await collapse.click()
   await expect(expand).toHaveAttribute('aria-expanded', 'false')
   await expect(sources).toBeHidden()
-  await expect
-    .poll(async () => (await region.boundingBox())?.x)
-    .toBeLessThan(initial?.x ?? 0)
+  await expect.poll(async () => (await region.boundingBox())?.x).toBeLessThan(initial?.x ?? 0)
   await page.setViewportSize({ width: 390, height: 760 })
   await expect(expand).toBeHidden()
   await expect(sources).toBeVisible()
