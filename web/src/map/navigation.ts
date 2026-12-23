@@ -1,4 +1,5 @@
 import { select, zoom, zoomIdentity, type ZoomTransform } from 'd3'
+import { desktop } from '../app/layout.ts'
 import { t } from '../i18n.ts'
 import type { State } from '../state.ts'
 import { button, el } from '../ui.ts'
@@ -39,7 +40,7 @@ export function mapNavigation(
     .filter((event) => {
       if (event.ctrlKey || event.button) return false
       // At country scale a single finger scrolls the page. Pinch to zoom before panning.
-      if (root.clientWidth < 900 && state.transform.k === 1 && event.type === 'touchstart')
+      if (!desktop() && state.transform.k === 1 && event.type === 'touchstart')
         return event.touches.length > 1
       return true
     })

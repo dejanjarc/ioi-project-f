@@ -8,12 +8,13 @@ import {
   type GeoProjection,
   type ZoomTransform,
 } from 'd3'
+import { measurementBasis } from '../sources.ts'
 import { numeric, type Dataset, type Plant } from '../data.ts'
 import { date, language, number, t, type Language } from '../i18n.ts'
 import type { Observation, Resolution, Series } from '../charts/series.ts'
 import type { State } from '../state.ts'
 import { el, type tooltip } from '../ui.ts'
-import type { Box } from './labels.ts'
+import { overlaps, type Box } from './labels.ts'
 
 // Display anchors near the midpoint of each shared border, with bearings pointing out of Slovenia.
 const borders = new Map<string, [number, number, number]>([
@@ -137,7 +138,13 @@ export function productionHeat(data: Dataset, state: State, legend: HTMLElement)
   let lastPeak: number | undefined
   let lastLanguage: Language | undefined
 
+  const annual = new Map<Plant, ReturnType<typeof annualOutput>>()
+  let cachedYear: number
   return (period?: HeatPeriod) => {
+    if (cachedYear !== state.year) {
+      annual.clear()
+      cachedYear = state.year
+    }
     const highest = new Map<string, NonNullable<ReturnType<typeof annualOutput>>>()
     let peak = 0
     if (state.heat) {
@@ -155,7 +162,8 @@ export function productionHeat(data: Dataset, state: State, legend: HTMLElement)
             if (row?.value == null) continue
             output = { plant: site, value: row.value, partial: row.observed !== row.expected }
           } else {
-            output = annualOutput(data, site, state.year)
+            if (!annual.has(site)) annual.set(site, annualOutput(data, site, state.year))
+            output = annual.get(site) ?? null
             if (!output) continue
             peak = Math.max(peak, output.value)
           }
@@ -174,7 +182,7 @@ export function productionHeat(data: Dataset, state: State, legend: HTMLElement)
     ])
     title.textContent = t('map.heatKey', { unit })
     timeLabel.textContent = time
-    scale.hidden = highest.size === 0
+    scale.hidden = highest.size === 0 || peak === 0
     if (highest.size && (peak !== lastPeak || language !== lastLanguage)) {
       // Sample the map's colour scale at regular intervals of the measured value.
       if (peak !== lastPeak) {
@@ -195,7 +203,12 @@ export function productionHeat(data: Dataset, state: State, legend: HTMLElement)
     }
     withdrawals.hidden = !Array.from(highest.values()).some((d) => d.value < 0)
     withdrawals.textContent = t('map.withdrawals')
-    missingNote.textContent = missing
+    missingNote.textContent = !highest.size
+      ? t(period ? 'map.emptyPeriod' : 'map.emptyAnnual')
+      : !peak && Array.from(highest.values()).some((d) => d.value === 0)
+        ? t('map.zero', { unit, value: number(0) })
+        : missing
+    const descriptions = new Map<string, string>()
     return {
       color(id: string) {
         const output = highest.get(id)
@@ -206,16 +219,53 @@ export function productionHeat(data: Dataset, state: State, legend: HTMLElement)
         if (!state.heat) return ''
         const output = highest.get(id)
         if (!output) return missing
+        const cached = descriptions.get(id)
+        if (cached) return cached
         const { plant, value, partial } = output
-        return `${plant.label} (${time}): ${number(value)} ${unit}${partial ? `, ${t('chart.partial')}` : ''}`
+        const months = data.monthsFor(plant.plant_id, state.year)
+        const providers =
+          !period && months.some((month) => month.value === null)
+            ? [data.annualFor(plant.plant_id, state.year)?.source]
+            : period
+              ? [periodReading(data.seriesFor(plant.plant_id, state.year), period)?.source]
+              : months.map((month) => month.source)
+        const basis = measurementBasis(new Set(providers.filter((p): p is string => !!p)))
+        const reading = `${plant.label} (${time}): ${number(value)} ${unit}${partial ? `, ${t('chart.partial')}` : ''}`
+        const description = basis ? `${reading}. ${basis}` : reading
+        descriptions.set(id, description)
+        return description
       },
     }
   }
 }
 
+function sharedBorders(geography: Dataset['neighbors'], project: GeoProjection) {
+  // The neighbouring polygons share exact vertices with Slovenia's clockwise outline.
+  const country = geography.features.find((f) => f.properties.key === 'slovenia')
+  const ring = country?.geometry.type === 'Polygon' ? country.geometry.coordinates[0] : []
+  const projected = ring.map(([x, y]) => project([x, y]) as [number, number])
+  const borderPoints = new Map<string, number[]>()
+  const keys = ring.map((point) => point.join(','))
+  for (const { properties, geometry } of geography.features) {
+    if (!borders.has(properties.key)) continue
+    const rings = geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()
+    const vertices = new Set(rings.flat().map((p) => p.join(',')))
+    const indices: number[] = []
+    keys.forEach((key, i) => {
+      if (!vertices.has(key)) return
+      const previous = projected[indices[indices.length - 1]]
+      const [x, y] = projected[i]
+      if (!previous || Math.hypot(previous[0] - x, previous[1] - y) > 3) indices.push(i)
+    })
+    borderPoints.set(properties.key, indices)
+  }
+  return { projected, borderPoints }
+}
+
 export function flowLayer(
   root: SVGSVGElement,
   project: GeoProjection,
+  geography: Dataset['neighbors'],
   tip: ReturnType<typeof tooltip>,
 ) {
   const layer = select(root).append('g').attr('class', 'exchanges')
@@ -224,6 +274,7 @@ export function flowLayer(
     const point = project([lon, lat])
     if (point) points.set(key, point)
   }
+  let shared: ReturnType<typeof sharedBorders> | undefined
   let groups = layer.selectAll<SVGGElement, Exchange>('g.flow')
 
   function update(values: Exchange[]) {
@@ -276,12 +327,62 @@ export function flowLayer(
     })
   }
 
-  function position(transform: ZoomTransform, small: boolean, occupied: Box[]) {
-    const size = small ? 0.68 : 1
-    groups.attr('transform', (d) => {
-      const [x, y] = transform.apply(points.get(d.country) ?? [0, 0])
-      occupied.push({ x: x - 39 * size, y: y - 39 * size, w: 78 * size, h: 78 * size })
-      return `translate(${x},${y}) rotate(${borders.get(d.country)?.[2]}) scale(${size})`
+  /** Keep the overview anchors, then follow the visible portion of each shared border. */
+  function position(
+    transform: ZoomTransform,
+    zoom: number,
+    width: number,
+    height: number,
+    panel: number,
+    occupied: Box[],
+  ) {
+    const size = width < 700 ? 0.68 : 1
+    const r = 39 * size
+    groups.each(function ({ country }) {
+      const group = select(this)
+      let [x, y] = transform.apply(points.get(country) ?? [0, 0])
+      let angle = borders.get(country)?.[2] ?? 0
+      if (zoom > 1) {
+        shared ??= sharedBorders(geography, project)
+        const { projected, borderPoints } = shared
+        let best = Infinity
+        let anchor = -1
+        for (const i of borderPoints.get(country) ?? []) {
+          const [cx, cy] = transform.apply(projected[i])
+          if (cx < r || cy < r || cx > width - r || cy > height - r) continue
+          const score = (cx - (width + panel) / 2) ** 2 + (cy - height / 2) ** 2
+          if (
+            score >= best ||
+            occupied.some((b) => overlaps(b, { x: cx - r, y: cy - r, w: r * 2, h: r * 2 }))
+          )
+            continue
+          best = score
+          anchor = i
+          x = cx
+          y = cy
+        }
+        if (anchor < 0) {
+          group.attr('display', 'none')
+          return
+        }
+        // Estimate the tangent across a stretch roughly as long as an arrow.
+        function along(step: number) {
+          let i = anchor
+          for (let n = 0; n < projected.length; n++) {
+            i = (i + step + projected.length) % projected.length
+            const [px, py] = transform.apply(projected[i])
+            if (Math.hypot(px - x, py - y) >= r) break
+          }
+          return projected[i]
+        }
+        const [ax, ay] = along(-1)
+        const [bx, by] = along(1)
+        angle = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI - 90
+      }
+      occupied.push({ x: x - r, y: y - r, w: r * 2, h: r * 2 })
+      group
+        .attr('display', null)
+        .attr('transform', `translate(${x},${y}) rotate(${angle}) scale(${size})`)
     })
   }
   return { update, position }

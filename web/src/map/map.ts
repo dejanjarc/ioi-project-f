@@ -1,6 +1,7 @@
 import { productionHeat, flowLayer, type exchanges, type HeatPeriod } from './layers.ts'
 import { geoMercator, geoPath, select, zoomIdentity } from 'd3'
 import type { Dataset, Plant } from '../data.ts'
+import { desktop } from '../app/layout.ts'
 import { t } from '../i18n.ts'
 import type { State } from '../state.ts'
 import { button, el, get, icon, tooltip } from '../ui.ts'
@@ -8,7 +9,7 @@ import { regionPicker } from './region-picker.ts'
 import { plantLayer } from './plants.ts'
 import { mapNavigation } from './navigation.ts'
 import { basemap } from './basemap.ts'
-import type { Box } from './labels.ts'
+import { overlaps, type Box } from './labels.ts'
 
 export function createMap(
   main: HTMLElement,
@@ -16,7 +17,6 @@ export function createMap(
   data: Dataset,
   state: State,
   trade: ReturnType<typeof exchanges>,
-  onChange: () => void,
   showDetails: (plant: Plant) => void,
 ) {
   const root = get<SVGSVGElement>('#map', main)
@@ -37,7 +37,6 @@ export function createMap(
     () => {
       state.showUnmeasured = showUnmeasured.checked
       refreshFilters()
-      onChange()
     },
     { signal },
   )
@@ -118,6 +117,31 @@ export function createMap(
     .data(data.regions.features)
     .join('path')
     .attr('class', 'region')
+    .attr('role', 'button')
+    .attr('tabindex', (_, i) => (i === 0 ? 0 : -1))
+    .on('keydown', function (event: KeyboardEvent, d) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        toggleRegion(d.properties.region_id)
+        return
+      }
+      const step = ['ArrowLeft', 'ArrowUp'].includes(event.key)
+        ? -1
+        : ['ArrowRight', 'ArrowDown'].includes(event.key)
+          ? 1
+          : 0
+      if (!step) return
+      event.preventDefault()
+      const nodes = regions.nodes()
+      const next = nodes[(nodes.indexOf(this) + step + nodes.length) % nodes.length]
+      this.setAttribute('tabindex', '-1')
+      next.setAttribute('tabindex', '0')
+      next.focus({ preventScroll: true })
+    })
+    .on('focus', function () {
+      hover.attr('d', this.getAttribute('d'))
+    })
+    .on('blur', () => hover.attr('d', null))
     .attr('d', (d) => path(d))
     .attr('data-id', (d) => d.properties.region_id)
     .on('pointerenter pointermove', function (event, d) {
@@ -197,7 +221,7 @@ export function createMap(
   const neighbors = svg
     .append('g')
     .attr('class', 'neighbors')
-    .selectAll('text')
+    .selectAll<SVGTextElement, unknown>('text')
     .data([
       { key: 'austria', x: 0.46, y: 0.076 },
       { key: 'italy', x: -0.065, y: 0.57 },
@@ -208,13 +232,16 @@ export function createMap(
     .join('text')
     .attr('class', (d) => d.key)
 
-  const flow = flowLayer(root, projection, tip)
+  const flow = flowLayer(root, projection, data.neighbors, tip)
   function updateHeat() {
     legend.hidden = !state.heat
     if (!state.heat) toggleLegend(false)
     follow.disabled = !cursor
+    if (!cursor) follow.checked = false
     followText.textContent = t('map.follow')
-    heat = renderHeat(follow.checked ? cursor : undefined)
+    const linked = follow.checked && cursor
+    legend.classList.toggle('linked', !!linked)
+    heat = renderHeat(linked || undefined)
     regions.style('fill', (d) => heat.color(d.properties.region_id))
   }
 
@@ -252,7 +279,6 @@ export function createMap(
   function selectionChanged() {
     hover.attr('d', null)
     refreshFilters()
-    onChange()
   }
 
   svg.on('click.background', (event) => {
@@ -278,6 +304,7 @@ export function createMap(
       const feature = features.get(id)
       return feature ? path(feature) : ''
     })
+    regions.attr('aria-pressed', (d) => String(state.regions.has(d.properties.region_id)))
     lifted.attr('d', outlines.join('') || null)
     hint.hidden = !!state.regions.size
   }
@@ -298,7 +325,6 @@ export function createMap(
   }
 
   function refreshFilters() {
-    if (state.selected && !state.matchesRegion(state.selected)) state.selected = undefined
     plants.filter()
     updateChooser()
     showUnmeasured.checked = state.showUnmeasured
@@ -359,11 +385,11 @@ export function createMap(
   /** Fit the cached paths to the available space and preserve the zoomed centre. */
   function resize() {
     const nextWidth = main.clientWidth
-    const nextPanelWidth = nextWidth < 900 ? 0 : national.offsetWidth + 44
+    const nextPanelWidth = !desktop() ? 0 : national.offsetWidth + 44
     if (
       width === nextWidth &&
       height === main.clientHeight &&
-      width >= 900 &&
+      desktop() &&
       panelWidth === nextPanelWidth
     ) {
       obstacles = undefined
@@ -377,7 +403,7 @@ export function createMap(
     obstacles = undefined
     width = nextWidth
     height = main.clientHeight
-    const small = width < 900
+    const small = !desktop()
     const pad = small ? 54 : Math.max(80, Math.min(width * 0.085, 145))
     panelWidth = nextPanelWidth
     const left = small ? 16 : panelWidth
@@ -408,7 +434,7 @@ export function createMap(
 
   /** Read layout only when controls move, before writing any SVG attributes. */
   function measureControls(): Box[] {
-    const top = main.getBoundingClientRect().top
+    const { top, left } = main.getBoundingClientRect()
     return [
       filterBar,
       nav,
@@ -426,8 +452,9 @@ export function createMap(
       .filter((n): n is HTMLElement => n instanceof HTMLElement && !n.hidden)
       .map((n) => {
         const rect = n.getBoundingClientRect()
-        return { x: rect.left, y: rect.top - top, w: rect.width, h: rect.height }
+        return { x: rect.left - left, y: rect.top - top, w: rect.width, h: rect.height }
       })
+      .filter((box) => box.w && box.h)
   }
 
   /** Move the terrain as one layer and position pins and labels in screen pixels. */
@@ -438,18 +465,34 @@ export function createMap(
     const transform = tr.translate(fit.x, fit.y).scale(fit.k)
     root.classList.toggle('zoomed', tr.k > 1)
     terrain.attr('transform', transform.toString())
-    flow.position(transform, width < 700, occupied)
+    flow.position(transform, tr.k, width, height, panelWidth, occupied)
 
     const [[left, top], [right, bottom]] = bounds
-    neighbors
-      .attr('x', (d) => tr.applyX(Math.min(width - 65, left + d.x * (right - left))))
-      .attr('y', (d) => tr.applyY(top + d.y * (bottom - top)))
     const km = tr.k > 5 ? 5 : tr.k > 2 ? 10 : 20
     if (scale.textContent !== `${km} km`) scale.textContent = `${km} km`
     scale.style.width = `${(km * tr.k * fit.k * projection.scale()) / (6371 * Math.cos((46 * Math.PI) / 180))}px`
 
     plants.draw(transform, occupied, width, height, panelWidth, tr.applyX((left + right) / 2))
-    background.draw(transform, width, height, occupied)
+    // Keep place names near their anchors, omitting them if the map is crowded.
+    neighbors.each(function (d) {
+      const w = (this.textContent?.length ?? 0) * 11
+      const x = tr.applyX(Math.min(width - w / 2 - 6, left + d.x * (right - left)))
+      const y = tr.applyY(top + d.y * (bottom - top))
+      const label = select(this)
+      for (const shift of [0, -26, 26, -52, 52]) {
+        const box = { x: x - w / 2, y: y + shift - 13, w, h: 16 }
+        if (box.x < 0 || box.x + w > width || box.y < 0 || box.y + box.h > height) continue
+        if (occupied.some((b) => overlaps(box, b))) continue
+        label
+          .attr('x', x)
+          .attr('y', y + shift)
+          .attr('display', null)
+        occupied.push(box)
+        return
+      }
+      if (!this.hasAttribute('display')) label.attr('display', 'none')
+    })
+    background.draw(transform, tr.k, width, height, occupied)
   }
 
   function translate() {
@@ -468,13 +511,27 @@ export function createMap(
   updateRegionOutline()
   resize()
 
-  const observer = new ResizeObserver(resize)
+  let frame = 0
+  const observer = new ResizeObserver(() => {
+    if (frame) return
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      resize()
+    })
+  })
   observer.observe(main)
   observer.observe(nav)
   observer.observe(keys)
   observer.observe(legendPanel)
   observer.observe(filterBar)
   observer.observe(national)
-  signal.addEventListener('abort', () => observer.disconnect(), { once: true })
+  signal.addEventListener(
+    'abort',
+    () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    },
+    { once: true },
+  )
   return { translate, setPeriod }
 }

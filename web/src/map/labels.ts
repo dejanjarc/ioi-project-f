@@ -18,6 +18,7 @@ export function place(
   height: number,
   occupied: Box[],
   preferLeft: boolean,
+  maxLeader = Infinity,
 ) {
   const h = 26
   const side = preferLeft ? -1 : 1
@@ -33,6 +34,7 @@ export function place(
   ]
   for (const gap of [22, 44, 75, 110, 150]) {
     for (const [dx, dy] of directions) {
+      if (Math.hypot(dx, dy) * gap > maxLeader) continue
       const left = x + dx * (gap + w / 2) - w / 2
       const top = y + dy * (gap + h / 2) - h / 2
       const rect = { x: left, y: top, w, h }
@@ -67,6 +69,7 @@ export function nearestSpace(
   width: number,
   height: number,
   occupied: Box[],
+  maxLeader = Infinity,
 ) {
   const { x: left, y: top } = centeredBox(x, y, w, h, width, height)
   const rows = new Set([top, 6, height - h - 6])
@@ -85,6 +88,10 @@ export function nearestSpace(
       if (column < 6 || column + w > width - 6) continue
       const d = Math.hypot(column - left, row - top)
       if (d >= distance) continue
+      // Only the distance to the edge of the box is visible as a leader.
+      const dx = Math.max(column - x, x - column - w, 0)
+      const dy = Math.max(row - y, y - row - h, 0)
+      if (Math.hypot(dx, dy) > maxLeader) continue
       const candidate = { x: column, y: row, w, h }
       if (blocked.some((b) => overlaps(candidate, b))) continue
       best = candidate

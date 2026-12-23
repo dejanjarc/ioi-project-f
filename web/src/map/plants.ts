@@ -34,6 +34,7 @@ export function plantLayer(
     .attr('role', 'button')
     .attr('tabindex', 0)
   pins.append('line').attr('class', 'pin-leader').attr('pointer-events', 'none')
+  pins.append('path').attr('d', 'M-12,-12h24v24h-24Z').attr('fill', 'transparent')
   pins.append('circle').attr('class', 'plant-dot').attr('r', 5.5)
 
   const labels = labelLayer
@@ -47,17 +48,6 @@ export function plantLayer(
   labels.append('rect').attr('rx', 6)
   labels.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em')
 
-  function open(plant: Plant) {
-    state.selected = plant
-    markSelected()
-    onOpen(plant)
-  }
-
-  function markSelected() {
-    pins.classed('chosen', (p) => p === state.selected)
-    labels.classed('chosen', (p) => p === state.selected)
-  }
-
   function highlight(id: string | null) {
     pins.classed('active', (p) => p.plant_id === id)
     labels.classed('active', (p) => p.plant_id === id)
@@ -69,6 +59,11 @@ export function plantLayer(
       .style('--source', (p) => colors[p.source_type])
       .on('pointerenter focus', function (event, p) {
         if ('pointerType' in event && event.pointerType === 'touch') return
+        if (event.type === 'focus') {
+          // A closing dialog restores focus to its opener without starting a new hover.
+          const from = event.relatedTarget
+          if (from instanceof Element && from.closest('dialog')) return
+        }
         highlight(p.plant_id)
         const box = this.getBoundingClientRect()
         tip.show(
@@ -82,13 +77,13 @@ export function plantLayer(
       .on('pointerleave blur', () => highlight(null))
       .on('click', (_, p) => {
         highlight(null)
-        open(p)
+        onOpen(p)
       })
       .on('keydown', (event, p) => {
         if (['Enter', ' '].includes(event.key)) {
           event.preventDefault()
           highlight(null)
-          open(p)
+          onOpen(p)
         }
       })
   }
@@ -96,7 +91,7 @@ export function plantLayer(
   const clusters = clusterLayer(root, tip, expand)
   let visiblePlants: Plant[] = []
   let clusterCache:
-    | { scale: number; crowded: boolean; selected?: Plant; groups: ReturnType<typeof groupPlants> }
+    | { scale: number; crowded: boolean; plants: Plant[]; groups: ReturnType<typeof groupPlants> }
     | undefined
 
   const measure = document.createElement('canvas').getContext('2d')
@@ -105,16 +100,17 @@ export function plantLayer(
     if (!measure) return Math.ceil(label.length * 7.5 + 17)
     const cached = widths.get(label)
     if (cached) return cached
-    measure.font = '680 12.5px "DM Sans Variable", sans-serif'
+    measure.font = '680 12.5px "Roboto Variable", sans-serif'
     const width = Math.ceil(measure.measureText(label).width + 20)
     widths.set(label, width)
     return width
   }
 
+  const offsets = new Map<Plant, { dx: number; dy: number; scale: number }>()
   function filter() {
+    offsets.clear()
     visiblePlants = data.plants.filter((p) => state.matchesRegion(p))
     clusterCache = undefined
-    markSelected()
     highlight(null)
   }
 
@@ -129,54 +125,74 @@ export function plantLayer(
     const selected = state.regions.size === 1
     const positions = new Map<string, [number, number]>()
 
+    // A site behind the chart must not pull a cluster or a label to the chart edge.
+    const zoomed = state.transform.k > 1
+    const maxLeader = zoomed ? 64 : Infinity
+    const [west, north] = transform.invert([panelWidth, 0])
+    const [east, south] = transform.invert([width, height])
+    const inView = visiblePlants.filter((p) => {
+      const point = projected.get(p.plant_id)
+      return point && point[0] >= west && point[0] <= east && point[1] >= north && point[1] <= south
+    })
+
     // Reserve space for each label and its leader in the fitted map.
     const dense = visiblePlants.length * 30000 > (width - panelWidth) * height
     const crowded =
       state.transform.k < 12 &&
       visiblePlants.length > (width < 610 ? 4 : 8) &&
       (dense || state.showUnmeasured)
+    // Small zoom steps should not repeatedly split and merge the same cluster.
     if (
-      clusterCache?.scale !== transform.k ||
+      !clusterCache ||
+      Math.abs(transform.k / clusterCache.scale - 1) > 0.04 ||
       clusterCache.crowded !== crowded ||
-      clusterCache.selected !== state.selected
+      clusterCache.plants.length !== inView.length ||
+      clusterCache.plants.some((plant, i) => plant !== inView[i])
     ) {
-      const groups = crowded
-        ? groupPlants(
-            visiblePlants.filter((p) => p !== state.selected),
-            projected,
-            transform.k,
-          )
-        : []
-      clusterCache = { scale: transform.k, crowded, selected: state.selected, groups }
+      const groups = crowded ? groupPlants(inView, projected, transform.k) : []
+      clusterCache = { scale: transform.k, crowded, plants: inView, groups }
     }
     const { groups } = clusterCache
-    const singles = new Set(visiblePlants)
+    const singles = new Set(inView)
     for (const group of groups) for (const plant of group.members) singles.delete(plant)
-    const dots: Box[] = []
+    const focused = document.activeElement
+    const activeMarker = focused?.closest('.cluster, .pin')
     pins.each(function (p) {
       const point = projected.get(p.plant_id)
-      if (!point) return
+      if (!point || !singles.has(p)) {
+        if (!this.hasAttribute('display')) this.setAttribute('display', 'none')
+        return
+      }
       const [x, y] = transform.apply(point)
-      const visible = singles.has(p) && x >= 0 && x <= width && y >= 0 && y <= height
-      const group = select(this).attr('display', visible ? null : 'none')
-      if (!visible) return
+      const group = select(this)
 
       // Separate touching circles, including different sources or collocated sites.
       const size = 14
       const anchor = { x: x - size / 2, y: y - size / 2, w: size, h: size }
-      const dot = dots.some((other) => overlaps(anchor, other))
-        ? (nearestSpace(x, y, size, size, width, height, occupied) ?? anchor)
-        : anchor
+      const dot =
+        x < size ||
+        y < size ||
+        x > width - size ||
+        y > height - size ||
+        occupied.some((other) => overlaps(anchor, other))
+          ? nearestSpace(x, y, size, size, width, height, occupied, zoomed ? 20 : Infinity)
+          : anchor
+      if (!dot) {
+        group.attr('display', 'none')
+        return
+      }
+      if (this.hasAttribute('display')) this.removeAttribute('display')
       const cx = dot.x + size / 2
       const cy = dot.y + size / 2
       group.attr('transform', `translate(${cx},${cy})`)
-      group
-        .select('line')
-        .attr('display', cx === x && cy === y ? 'none' : null)
-        .attr('x2', x - cx)
-        .attr('y2', y - cy)
+      const leader = group.select('line')
+      if (cx !== x || cy !== y) {
+        leader
+          .attr('display', null)
+          .attr('x2', x - cx)
+          .attr('y2', y - cy)
+      } else if (leader.attr('display') !== 'none') leader.attr('display', 'none')
       positions.set(p.plant_id, [cx, cy])
-      dots.push(dot)
       occupied.push(dot)
     })
 
@@ -184,31 +200,51 @@ export function plantLayer(
       const group = select(this)
       const pos = positions.get(p.plant_id)
       if (!pos) {
-        group.attr('display', 'none')
+        if (!this.hasAttribute('display')) this.setAttribute('display', 'none')
         return
       }
       const [x, y] = pos
       let label = selected && width > 750 ? p.name : p.label
       const preferLeft = x < centerX
       let w = labelWidth(label)
-      let rect = place(x, y, w, width, height, occupied, preferLeft)
+      let rect: Box | undefined
+      const previous = offsets.get(p)
+      if (previous?.scale === transform.k) {
+        const candidate = { x: x + previous.dx, y: y + previous.dy, w, h: 26 }
+        if (
+          candidate.x >= 6 &&
+          candidate.y >= 6 &&
+          candidate.x + w <= width - 6 &&
+          candidate.y + candidate.h <= height - 6 &&
+          !occupied.some((b) => overlaps(candidate, b))
+        ) {
+          rect = candidate
+        }
+      }
+      rect ??= place(x, y, w, width, height, occupied, preferLeft, maxLeader)
+      if (rect) offsets.set(p, { dx: rect.x - x, dy: rect.y - y, scale: transform.k })
       if (!rect && label !== p.label) {
         label = p.label
         w = labelWidth(label)
-        rect = place(x, y, w, width, height, occupied, preferLeft)
+        rect = place(x, y, w, width, height, occupied, preferLeft, maxLeader)
       }
-      rect ??= nearestSpace(x, y, w, 26, width, height, occupied)
+      rect ??= nearestSpace(x, y, w, 26, width, height, occupied, maxLeader)
       // A narrow map may only have room for an abbreviated label.
       if (!rect && label.length > 4) {
         const original = label
         for (let length = original.length - 1; length >= 4 && !rect; length -= 1) {
           label = `${original.slice(0, length).trimEnd()}…`
-          rect = nearestSpace(x, y, labelWidth(label), 26, width, height, occupied)
+          rect = nearestSpace(x, y, labelWidth(label), 26, width, height, occupied, maxLeader)
         }
+      }
+      if (!rect && zoomed) {
+        group.attr('display', 'none')
+        pins.filter((plant) => plant === p).attr('display', 'none')
+        return
       }
       rect ??= centeredBox(x, y, labelWidth(label), 26, width, height)
       occupied.push(rect)
-      group.attr('display', null)
+      if (this.hasAttribute('display')) this.removeAttribute('display')
       group
         .select('line')
         .attr('x1', x)
@@ -225,7 +261,13 @@ export function plantLayer(
       if (text.text() !== label) text.text(label)
       text.attr('x', rect.x + rect.w / 2).attr('y', rect.y + 13)
     })
-    clusters(groups, transform, occupied, width, height)
+    clusters(groups, transform, occupied, width, height, zoomed)
+    if (activeMarker && (!activeMarker.isConnected || activeMarker.hasAttribute('display'))) {
+      const fallback =
+        root.querySelector<SVGElement>('.pin:not([display]), .cluster:not([display])') ??
+        root.querySelector<SVGElement>('.region[tabindex="0"]')
+      fallback?.focus({ preventScroll: true })
+    }
   }
 
   function translate() {

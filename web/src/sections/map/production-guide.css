@@ -1,41 +1,102 @@
 .production-guide {
-  max-width: 72ch;
+  margin: 20px auto 0;
+  line-height: 1.55;
+}
+.production-guide > p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.topic-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.topic-cards button {
+  display: block;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.topic-cards button:where(:hover, :focus-visible) {
+  border-color: var(--source);
+  background: color-mix(in srgb, var(--source) 10%, var(--surface));
+}
+.topic-cards .illustration {
+  color: var(--source);
+  background: color-mix(in srgb, var(--source) 12%, var(--surface));
+}
+.topic-cards .illustration svg {
+  width: 100%;
+  max-height: 19dvh;
+}
+.production-guide :where(nav) span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topic-cards span {
+  padding: 12px;
+}
+.production-guide :where(nav) span .icon:first-child {
+  color: var(--source);
+  flex-shrink: 0;
+}
+.topic-cards span .icon:last-child {
+  margin-left: auto;
+  width: 16px;
+}
+.topic-strip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.topic-strip button {
+  font-size: 14px;
+  border: 1px solid var(--border);
+}
+.topic-strip [aria-pressed="true"] {
+  border-color: var(--source);
+  background: color-mix(in srgb, var(--source) 14%, var(--surface));
+}
+.production-guide section {
+  max-width: 70ch;
   margin: 24px auto 0;
+  font-size: 16px;
   line-height: 1.65;
 }
-
-.production-guide nav {
-  margin-block: 20px;
-  padding: 14px;
-  background: var(--subtle);
-  border-radius: 12px;
-}
-
-.production-guide nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  list-style: none;
-  padding: 0;
-  margin: 8px 0 0;
-}
-
-.production-guide nav button {
-  color: var(--teal);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.production-guide section {
-  border-top: 1px solid var(--border);
-  padding-block: 24px 12px;
-}
-
 .production-guide section p {
   margin-top: 12px;
 }
-
 .production-guide h3 {
   font-size: 15px;
-  margin: 12px 0 4px;
+  margin: 20px 0 4px;
+}
+.return-plant, .read-more {
+  margin-top: 10px;
+  color: var(--teal);
+  background: var(--subtle);
+}
+@media (max-width: 699px) {
+  .topic-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .topic-cards span {
+    font-size: 14px;
+    padding: 8px;
+    min-height: 56px;
+  }
+  .topic-cards span .icon:last-child {
+    display: none;
+  }
+  .topic-strip button {
+    padding: 6px;
+    font-size: 13px;
+  }
 }

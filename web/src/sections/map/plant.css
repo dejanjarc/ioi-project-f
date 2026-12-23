@@ -9,7 +9,7 @@
   display: grid;
   border-radius: 16px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--source) 13%, white);
+  background: color-mix(in srgb, var(--source) 13%, var(--surface));
   color: var(--source);
   min-height: 184px;
 }
@@ -29,12 +29,39 @@
   box-shadow: var(--shadow);
 }
 .plant-details .type {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 7px;
   font-size: 14px;
   color: color-mix(in srgb, var(--source) 78%, black);
   margin-bottom: 6px;
+}
+.type-help {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.type-help .icon {
+  width: 17px;
+  height: 17px;
+}
+.type-description {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 100%;
+  width: min(42ch, 100%);
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-weight: 400;
+  line-height: 1.5;
 }
 .plant-details .facts dl {
   display: flex;
@@ -60,7 +87,10 @@
   color: var(--muted);
 }
 .plant-details .context strong {
-  font-weight: 600;
+  display: block;
+  font-weight: 650;
+  color: var(--ink);
+  margin-bottom: 4px;
 }
 
 .plant-details .annual-output {
@@ -128,4 +158,12 @@
 
 [data-theme="dark"] .plant-details .type {
   color: color-mix(in srgb, var(--source) 66%, white);
+}
+
+[data-theme="dark"] .illustration .daylight {
+  display: none;
+}
+[data-theme="dark"] .illustration .station {
+  fill: color-mix(in srgb, var(--source) 16%, #0c1929);
+  stroke: color-mix(in srgb, var(--source) 65%, white);
 }

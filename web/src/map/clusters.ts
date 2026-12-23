@@ -16,7 +16,8 @@ interface Cluster {
 /** Distances use screen pixels, so panning cannot change membership. */
 export function groupPlants(plants: Plant[], points: Map<string, Point>, scale: number) {
   const groups: Cluster[] = []
-  for (const plant of plants) {
+  const ordered = [...plants].sort((a, b) => a.plant_id.localeCompare(b.plant_id, 'en'))
+  for (const plant of ordered) {
     const point = points.get(plant.plant_id)
     if (!point) continue
     const [x, y] = point
@@ -52,6 +53,7 @@ export function clusterLayer(
     occupied: Box[],
     width: number,
     height: number,
+    zoomed: boolean,
   ) => {
     layer
       .selectAll<SVGGElement, Cluster>('g.cluster')
@@ -95,17 +97,28 @@ export function clusterLayer(
         const [x, y] = transform.apply(center)
         const source = members[0].source_type
         const node = select(this)
-        const visible = x >= 0 && y >= 0 && x <= width && y <= height
-        node.attr('display', visible ? null : 'none')
-        if (!visible) return
-        const box =
-          nearestSpace(x, y, widthPx, heightPx, width, height, occupied) ??
-          centeredBox(x, y, widthPx, heightPx, width, height)
+        let box = nearestSpace(
+          x,
+          y,
+          widthPx,
+          heightPx,
+          width,
+          height,
+          occupied,
+          zoomed ? 36 : Infinity,
+        )
+        if (!box && zoomed) {
+          node.attr('display', 'none')
+          return
+        }
+        node.attr('display', null)
+        box ??= centeredBox(x, y, widthPx, heightPx, width, height)
         const cx = box.x + box.w / 2
         const cy = box.y + box.h / 2
         occupied.push(box)
         node
           .attr('transform', `translate(${cx},${cy})`)
+          .attr('data-members', members.map((plant) => plant.plant_id).join(' '))
           .style('--source', colors[source])
           .attr(
             'aria-label',

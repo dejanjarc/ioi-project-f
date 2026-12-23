@@ -8,33 +8,43 @@ import { t, type Language } from '../../i18n.ts'
 import { createThemeSwitch } from '../../app/header.ts'
 import { button, el, get, icon, languages } from '../../ui.ts'
 import { exchanges, type HeatPeriod } from '../../map/layers.ts'
-import { normalize, type Dataset } from '../../data.ts'
+import { normalize } from '../../data.ts'
 import { plantDetails } from '../../details.ts'
 import { createMap } from '../../map/map.ts'
 import { State } from '../../state.ts'
 import template from './view.html?raw'
 
 export interface MapSection extends Section {
-  data: Dataset
   state: State
   container: HTMLElement
   setPeriod: (period?: HeatPeriod) => void
 }
 
 export default async function prepareMap(
-  onChange: () => void,
   changeLanguage: (language: Language) => void,
   showSources: () => void,
 ): Promise<MapSection> {
-  const [points, regions, monthly, daily, hourly, neighbors, csv, annual] = await Promise.all([
+  let incomplete = false
+  function unavailable(error: unknown) {
+    incomplete = true
+    console.warn('Plant measurements unavailable', error)
+    return ''
+  }
+
+  const [points, regions, monthly, daily, hourly, neighbors, trade, annual] = await Promise.all([
     loadRegister(),
     readAsset(new URL('../../../../data/regions.geojson', import.meta.url)),
-    readAsset(new URL('../../../../data/monthly.csv', import.meta.url)),
-    readAsset(new URL('../../../../data/daily.csv', import.meta.url)),
-    readAsset(new URL('../../../../data/hourly.csv', import.meta.url)),
+    readAsset(new URL('../../../../data/monthly.csv', import.meta.url)).catch(unavailable),
+    readAsset(new URL('../../../../data/daily.csv', import.meta.url)).catch(unavailable),
+    readAsset(new URL('../../../../data/hourly.csv', import.meta.url)).catch(unavailable),
     readAsset(new URL('../../../../data/neighbors.geojson', import.meta.url)),
-    readAsset(new URL('../../../../data/exchanges.csv', import.meta.url)),
-    readAsset(new URL('../../../../data/reported_annual.csv', import.meta.url)),
+    readAsset(new URL('../../../../data/exchanges.csv', import.meta.url))
+      .then(exchanges)
+      .catch((error) => {
+        console.warn('Exchange data unavailable', error)
+        return exchanges('')
+      }),
+    readAsset(new URL('../../../../data/reported_annual.csv', import.meta.url)).catch(unavailable),
   ])
   const data = normalize(
     points,
@@ -44,17 +54,17 @@ export default async function prepareMap(
     hourly,
     JSON.parse(neighbors),
     annual,
+    unavailable,
   )
   const state = new State(data, data.years[0])
 
-  const trade = exchanges(csv)
+  if (incomplete && !data.years.length) state.showUnmeasured = true
   const container = el('div', 'map-page')
   container.innerHTML = template
   let map: ReturnType<typeof createMap> | undefined
   return {
     setPeriod: (period) => map?.setPeriod(period),
     container,
-    data,
     state,
     years: [...data.years, ...trade.keys()],
     mount(root, showDialog, signal) {
@@ -62,8 +72,10 @@ export default async function prepareMap(
       const sources = button('', showSources, 'sources')
       container.append(sources)
       root.append(tools, container)
-      map = createMap(container, signal, data, state, trade, onChange, (plant) => {
-        onChange()
+      const notice = el('div', 'muted')
+      notice.role = 'status'
+      if (incomplete) tools.after(notice)
+      map = createMap(container, signal, data, state, trade, (plant) => {
         showDialog(plantDetails(data, state.year, plant))
       })
       const refresh = map.translate
@@ -93,12 +105,13 @@ export default async function prepareMap(
         refresh()
       }
       const guide = button('', () => showDialog(mapGuide()))
-      const book = button('', () => showDialog(productionGuide))
+      const book = button('', () => showDialog(productionGuide()))
       const settings = el('div', 'settings')
       const theme = createThemeSwitch()
       tools.append(guide, book, settings)
 
       function update(year: number) {
+        if (incomplete) notice.textContent = t('map.missingData')
         state.year = year
         root.setAttribute('aria-label', t('map.title'))
         sources.textContent = t('ui.sources')

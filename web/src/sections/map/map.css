@@ -5,18 +5,18 @@
   position: relative;
   overflow: hidden;
   background: var(--water);
-  --water: #c8e5f4;
-  --land: #efe7d9;
-  --austria: #e7ead9;
-  --italy: #f3e7d2;
-  --croatia: #efdfd3;
-  --hungary: #eee2eb;
-  --outline: #a49e90;
-  --country-line: #537f79;
-  --region: #b5d7cf;
-  --line: #789f98;
-  --highlight: #95cec3;
-  --selected: #80c4b8;
+  --water: #b7dcf3;
+  --land: #ebf0f7;
+  --austria: #e8edf8;
+  --italy: #e4eff4;
+  --croatia: #edf2fb;
+  --hungary: #e3e5f6;
+  --outline: #a6b6cc;
+  --country-line: #367671;
+  --region: #9dcfc0;
+  --line: #63998e;
+  --highlight: #7ac5b2;
+  --selected: #67beac;
   --label-highlight: 52%;
 }
 [data-theme="dark"] .map-page {
@@ -126,7 +126,7 @@
   stroke: var(--surface);
   stroke-width: 1.5px;
 }
-:where(.map-page) .pin:is(.active, .chosen, :focus-visible) .plant-dot {
+:where(.map-page) .pin:is(.active, :focus-visible) .plant-dot {
   stroke: var(--ink);
   stroke-width: 2px;
 }
@@ -150,11 +150,11 @@
   font-size: 12.5px;
   font-weight: 680;
 }
-:where(.map-page) .label:is(.active, .chosen) rect {
+:where(.map-page) .label.active rect {
   fill: color-mix(in srgb, var(--source) var(--label-highlight), var(--surface));
   stroke-width: 2;
 }
-:where(.map-page) .label:is(.active, .chosen) line {
+:where(.map-page) .label.active line {
   stroke-width: 2;
 }
 
@@ -596,6 +596,9 @@
   vector-effect: non-scaling-stroke;
   fill: none;
 }
+#map .rivers .tributary {
+  stroke-width: 1.15;
+}
 .river-labels text {
   text-anchor: middle;
   font-size: 12px;
@@ -610,6 +613,16 @@
   filter: grayscale(1);
 }
 @media (min-width: 900px) {
+  .map-page:has(#national.collapsed) .map-source {
+    display: block;
+    width: 165px;
+  }
+  .map-page:has(#national.collapsed) .map-options {
+    flex: 1 1 auto;
+  }
+  .map-page:has(#national.collapsed) #filters {
+    min-width: 126px;
+  }
   .map-page:has(#national.collapsed) {
     --chart-width: 44px;
   }
@@ -949,4 +962,27 @@
   #filters .region-menu label:not([hidden]) {
     min-height: 44px;
   }
+}
+
+#map :focus {
+  outline: none;
+}
+#map .region:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-dasharray: 6 3;
+}
+#map .flow:focus-visible path:not(.motion) {
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+[data-theme="light"] .river-labels text {
+  fill: #06477a;
+  stroke-width: 4px;
+  font-weight: 750;
+}
+
+.heat-legend.linked .heat-time {
+  color: var(--teal);
+  font-weight: 700;
 }

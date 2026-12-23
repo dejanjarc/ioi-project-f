@@ -11,9 +11,9 @@ const station = {
   hydro:
     '<path d="M48 77h184v14H48ZM60 91l-12 45h28l6-45Zm53 0-5 45h28V91Zm55 0 6 45h28l-12-45ZM72 77V53h40v24m40 0V53h40v24M48 68h184"/><path d="M95 95q0 26-9 37m17-37q0 27-6 37m50-37 4 37m4-37 7 37"/>',
   pumped_storage:
-    '<path d="M30 50h92v15H30Zm14 15v20h55V65m-10 20 64 46h72v-28h-53v15l-73-53M43 40h66m36 102h91m-78 7h68M150 76V35l-9 10m9-10 9 10m20-10v42l-9-10m9 10 9-10"/>',
+    '<path d="M30 50h92v15H30Zm14 15v20h55V65m-10 20 64 46h72v-28h-53v15l-73-53M43 40h66m36 102h91m-78 7h68"/><path fill="none" d="M150 76V35m-9 10 9-10 9 10M179 35v42m-9-10 9 10 9-10"/>',
   solar:
-    '<circle cx="92" cy="58" r="18"/><path d="M92 30v-9M64 58h-9m17-20-7-7m47 7 7-7M84 135l7-30h12l-6 30m74 0 7-30h12l-6 30M53 119l25-45h150l-25 45Z"/><path d="M61 104h150M70 89h150M108 74l-25 45m55-45-25 45m55-45-25 45m55-45-25 45"/>',
+    '<g class="daylight"><circle cx="92" cy="58" r="18"/><path d="M92 30v-9M64 58h-9m17-20-7-7m47 7 7-7"/></g><path d="M84 135l7-30h12l-6 30m74 0 7-30h12l-6 30M53 119l25-45h150l-25 45Z"/><path d="M61 104h150M70 89h150M108 74l-25 45m55-45-25 45m55-45-25 45m55-45-25 45"/>',
   wind:
     '<path d="M100 136l4-69h5l4 69m61-5 3-44h4l3 44"/><path d="M106 68Q97 48 106 23l3 41q24 6 36 27l-39-19q-16 17-39 19Z"/><circle cx="106" cy="68" r="5"/><path d="M179 86q-17-8-22-25l23 22q10-14 30-10l-28 15q3 14-9 29Z"/><circle cx="179" cy="86" r="4"/>',
   biomass:
@@ -24,14 +24,14 @@ const station = {
     '<path d="M84 134V82l60-23v24h43v51ZM165 83l3-46h12l3 46m-15-34h12M98 95h61m-61 9h61"/><path d="M46 96h52l-6 38H52ZM41 88h61v8H41Zm20 0v-7h21v7m-20 16 2 21m17-21-2 21"/>',
 }
 
-export function illustration(plant: Plant) {
+export function illustration(plant: Pick<Plant, 'source_type' | 'image' | 'name'>) {
   const block = el('div', 'illustration')
   const fallback = () => {
     block.innerHTML = `<svg viewBox="0 0 300 180" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-    <circle cx="92" cy="58" r="36" fill="white" opacity=".8"/>
+    <circle class="daylight" cx="92" cy="58" r="36" fill="white" opacity=".8"/>
     <path d="M0 108 70 60 124 102 208 26 300 102V180H0Z" fill="currentColor" opacity=".16"/>
     <path d="M0 124 55 95 141 134 241 74 300 99V180H0Z" fill="currentColor" opacity=".26"/>
-    <g fill="#f8fcfc" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">${station[plant.source_type]}</g>
+    <g class="station" fill="#f8fcfc" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">${station[plant.source_type]}</g>
     <path d="M0 117Q65 139 133 134T300 114V180H0Z" fill="currentColor" opacity=".75"/>
     <path d="M0 151Q80 127 171 146T300 133V180H0Z" fill="currentColor"/>
     <path d="M66 154h67m-38 7h53m25-8h32" stroke="white" opacity=".45" stroke-width="2"/>
