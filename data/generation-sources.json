@@ -1,0 +1,18 @@
+{
+  "types": {
+    "nuclear": ["jedrska"],
+    "hydro": ["pretocne_he"],
+    "pumped_storage": ["crpalne_he"],
+    "wind": ["veter"],
+    "solar": ["sonce"],
+    "biomass": ["biomasa"],
+    "waste": ["odpadki"]
+  },
+  "plants": {
+    "tes": ["rjavi_premog_lignit", "plin"],
+    "te_tol": ["plin", "rjavi_premog_lignit", "biomasa"],
+    "teb": ["plin", "nafta"],
+    "spte_siska": ["plin"],
+    "moste": []
+  }
+}

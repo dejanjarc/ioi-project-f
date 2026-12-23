@@ -1,0 +1,234 @@
+{
+  "categories": {
+    "electricity": [
+      "generation",
+      "reports",
+      "operators"
+    ],
+    "geography": [
+      "maps"
+    ]
+  },
+  "publications": {
+    "Energy-Charts": {
+      "group": "generation",
+      "url": "https://api.energy-charts.info/v2/public_power?country=si&start=2025-01-01&end=2025-12-31",
+      "year": 2025,
+      "note": "ui.attribution",
+      "licence": "CC BY 4.0"
+    },
+    "ELES": {
+      "group": "generation",
+      "url": "https://www.eles.si/porocila-o-obratovanju"
+    },
+    "NEK": {
+      "group": "operators",
+      "url": "https://www.nek.si/upload/publications/letno-porocilo-nek-2025.pdf",
+      "year": 2025
+    },
+    "SENG": {
+      "group": "operators",
+      "url": "https://www.seng.si/file/10484466316211873_seng-lp-web.pdf",
+      "year": 2025
+    },
+    "DEM plant catalogue": {
+      "group": "operators",
+      "url": "https://www.dem.si/sl/elektrarne-in-proizvodnja"
+    },
+    "HSE solar plant catalogue": {
+      "group": "operators",
+      "url": "https://www.hse.si/en/hse-projects/solar-power-plant"
+    },
+    "SEL": {
+      "group": "operators",
+      "url": "https://www.sel.si/wp-content/uploads/SavskeElektrarne_LetnoPorocilo2025.pdf#page=19",
+      "year": 2025
+    },
+    "HESS": {
+      "group": "operators",
+      "url": "https://www.he-ss.si/wp-content/uploads/2026/08/LETNO-POROCILO-HESS-2025_KONCNO.pdf#page=30",
+      "year": 2025
+    },
+    "Energetika Ljubljana annual report": {
+      "group": "operators",
+      "url": "https://www.energetika.si/sites/www.jhl.si/files/dokumenti/letno_porocilo_enlj_2025.pdf#page=52",
+      "year": 2025
+    },
+    "Natural Earth": {
+      "group": "maps",
+      "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/"
+    },
+    "GURS": {
+      "group": "maps",
+      "url": "https://github.com/stefanb/gurs-obcine",
+      "note": "ui.references.mapCredits"
+    },
+    "CC BY 4.0": {
+      "group": "maps",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "DRSV": {
+      "group": "maps",
+      "url": "https://podatki.gov.si/dataset/hidrografija1",
+      "note": "ui.references.waterways",
+      "licence": "CC BY 4.0"
+    },
+    "OpenStreetMap": {
+      "group": "maps",
+      "url": "https://www.openstreetmap.org/copyright",
+      "note": "ui.credits"
+    },
+    "nekHistory": {
+      "group": "history",
+      "url": "https://www.nek.si/upload/publications/nek_leaflet.pdf"
+    },
+    "tesHistory": {
+      "group": "history",
+      "url": "https://www.te-sostanj.si/wp-content/uploads/2019/12/Bro%C5%A1ura-60-let-TE%C5%A0.pdf"
+    },
+    "tebFuels": {
+      "group": "history",
+      "url": "https://www.teb.si/si/proizvodnja/pomozni-sistemi/oskrba-z-gorivi/"
+    },
+    "ljubljanaHistory": {
+      "group": "history",
+      "url": "https://www.jhl.si/sites/default/files/jhl_si/stran/datoteke/4430_urban_03_2011_09.pdf#page=8"
+    },
+    "Energetika Ljubljana": {
+      "group": "history",
+      "url": "https://www.energetika-lj.si/sites/www.jhl.si/files/dokumenti/energetika-id-brosura-final-web_1.pdf"
+    },
+    "sengProfile": {
+      "group": "history",
+      "url": "https://www.seng.si/sl/nase-elektrarne/crpalna-hidroelektrarna/?powerplant=che-avce"
+    },
+    "sengHistory": {
+      "group": "history",
+      "url": "https://www.seng.si/file/9073527410848485_letno-porocilo-2009.pdf#page=27"
+    },
+    "selProfiles": {
+      "group": "history",
+      "url": "https://www.sel.si/proizvodni-objekti/"
+    },
+    "selHistory": {
+      "group": "history",
+      "url": "https://www.sel.si/izobrazevalno-sredisce/"
+    },
+    "Mišičev vodarski dan, 2022": {
+      "group": "history",
+      "url": "https://www.izs.si/assets/media/izsnovo/ZBORNIKI-FINANCIRANI-MSG/Zbornik-33-MVD-oktober-2022.pdf#page=19"
+    },
+    "ELES-exchange": {
+      "group": "generation",
+      "year": 2025,
+      "url": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202025.pdf#page=8"
+    },
+    "GISCO": {
+      "group": "maps",
+      "url": "https://gisco-services.ec.europa.eu/distribution/v2/nuts/geojson/NUTS_RG_03M_2024_4326_LEVL_3.geojson"
+    },
+    "agenElectricity": {
+      "group": "generation",
+      "url": "https://agen-rs.si/documents/54870/68629/Report%2Bon%2Bthe%2Benergy%2Bsituation%2Bin%2BSlovenia%2B2025/43cae97c-e179-411e-86ed-7fc1f1964ebb"
+    },
+    "solarCells": {
+      "group": "generation",
+      "url": "https://www.energy.gov/cmei/systems/solar-photovoltaic-cell-basics"
+    },
+    "windTurbines": {
+      "group": "generation",
+      "url": "https://www.energy.gov/cmei/systems/how-do-wind-turbines-work"
+    },
+    "pumpedHydro": {
+      "group": "generation",
+      "url": "https://www.energy.gov/cmei/water/pumped-storage-hydropower"
+    },
+    "ENTSO-E": {
+      "group": "production-mix",
+      "url": "https://transparency.entsoe.eu/generation/actual/perType/generation"
+    },
+    "smallHydro": {
+      "group": "history",
+      "url": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/"
+    }
+  },
+  "plants": {
+    "nek": {
+      "2025": {
+        "hourlySource": "Energy-Charts",
+        "report": "NEK",
+        "notice": "https://www.nek.si/en/news/news/nek-reconnected-to-the-grid-after-successful-outage",
+        "events": {
+          "2025-10": {
+            "label": "maintenance",
+            "note": "outage"
+          },
+          "2025-10-28": {
+            "label": "restart",
+            "note": "outage"
+          }
+        }
+      }
+    },
+    "avce": {
+      "2025": {
+        "hourlySource": "Energy-Charts",
+        "report": "SENG"
+      }
+    }
+  },
+  "basis": {
+    "Energy-Charts": "attributed",
+    "ELES": "net",
+    "SEL": "measured",
+    "Energetika Ljubljana annual report": "mosteAnnualBasis"
+  },
+  "provenance": {
+    "2025": {
+      "retrieved": "2026-12-13",
+      "Energy-Charts": {
+        "series": {
+          "values.nuclear": "nek",
+          "values.hydro_pumped_storage": "avce"
+        },
+        "measurement": "Slovenian public net generation, hourly mean MW. Each category was attributed to its sole domestic generating site."
+      },
+      "ELES": {
+        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202025.pdf#page=16",
+        "coverage": "https://www.eles.si/zemljevid-proizvodnja-in-prevzem",
+        "measurement": "Single-month net grid deliveries in GWh, REALIZACIJA, rows 7, 11, 15 and 16. May uses the corrected report.",
+        "annualCalculation": "TEŠ and TEB: sum of all 12 signed monthly net grid deliveries in reported_monthly.csv, in GWh.",
+        "monthlyReports": {
+          "01": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Januar_2025.pdf#page=4",
+          "02": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Februar_2025.pdf#page=4",
+          "03": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Marec_2025.pdf#page=4",
+          "04": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/April_2025.pdf#page=4",
+          "05": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Maj_2025_korekcija.pdf#page=4",
+          "06": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Junij_2025_.pdf#page=4",
+          "07": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Julij_2025_.pdf#page=4",
+          "08": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Avgust_2025_.pdf#page=4",
+          "09": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/September_2025_.pdf#page=4",
+          "10": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Oktober_2025.pdf#page=4",
+          "11": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/November_2025.pdf#page=4",
+          "12": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/December_2025.pdf#page=4"
+        }
+      },
+      "SEL": {
+        "measurement": "Annual report, page 19. Actual monthly output at the plant boundary (proiz. na pragu), excluding plans and percentages.",
+        "annualCalculation": "Vrhovo, Medvode, Mavčiče and Moste: sum of all 12 monthly plant-boundary values in reported_monthly.csv, in GWh."
+      },
+      "SENG": {
+        "measurement": "Annual report, Proizvodnja električne energije v kWh. Generation excludes pumping demand."
+      },
+      "HESS": {
+        "measurement": "Annual report, page 30. Actual calendar-year electricity production in GWh for each named hydro plant; excludes solar production."
+      },
+      "Energetika Ljubljana annual report": {
+        "measurement": "Section 2.5.2.2, LETO 2025, MWh divided by 1000. Šiška: solar 79 MWh and SPTE 56,653 MWh, separate rows. Moste (TE-TOL): PPE-TOL 456,650 MWh plus boilers 1 and 3 at 135,876 MWh. Operator production differs from ELES net grid deliveries."
+      }
+    },
+    "geography": {
+      "GURS": "Register prostorskih enot, data/OB.geojson, fields OB_ID and OB_UIME. Shared edges simplified with Shapely coverage_simplify at 0.00055 degrees."
+    }
+  }
+}

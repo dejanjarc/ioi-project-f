@@ -1,0 +1,32 @@
+{
+  "name": "slovenia-electricity",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "data:prepare": "python3 data/scripts/aggregate.py && python3 data/scripts/validate_localization.py",
+    "dev": "npm run data:prepare && vite web",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run data:prepare && npm run typecheck && vite build web --base=./ && node scripts/snapshot.mjs",
+    "preview": "vite preview web --base=./",
+    "lint": "biome lint web/src web/vite.config.ts scripts tests",
+    "test": "node --test tests/*.test.ts",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/roboto": "^5.3.1",
+    "d3": "^7.9.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.0",
+    "@playwright/test": "^1.56.0",
+    "@types/d3": "^7.4.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

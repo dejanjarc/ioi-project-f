@@ -1,0 +1,426 @@
+#national {
+  position: absolute;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  left: 20px;
+  top: 72px;
+  width: var(--chart-width);
+  max-height: calc(100% - 112px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: var(--shadow);
+  border-radius: 12px;
+  font-size: 14px;
+  scrollbar-width: thin;
+}
+#national h2 {
+  font-size: 19px;
+}
+.national-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.national-panel-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.national-toggle {
+  display: none;
+}
+@media (min-width: 900px) {
+  .national-toggle {
+    display: flex;
+    flex: none;
+    color: var(--teal);
+    padding: 6px;
+  }
+  #national.collapsed {
+    width: auto;
+    padding: 5px;
+    overflow: visible;
+  }
+  #national.collapsed :is(h2, .national-panel-content) {
+    display: none;
+  }
+  #national.collapsed .national-toggle .icon {
+    transform: rotate(180deg);
+  }
+}
+#national h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.national-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+#national label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+}
+.national-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#national .national-field label {
+  flex: none;
+}
+#national select,
+#national input[type="date"] {
+  min-width: 0;
+  padding: 6px;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-overflow: ellipsis;
+}
+#national select {
+  flex: 1;
+}
+.national-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+@media (max-width: 899px) {
+  #national {
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: none;
+    border-radius: 0;
+  }
+}
+.mix-overview,
+.mix-timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--subtle);
+}
+.mix-overview[hidden],
+.mix-timeline[hidden] {
+  display: none;
+}
+.mix-units {
+  justify-self: end;
+  border-radius: 20px;
+}
+.mix-units button {
+  padding: 2px 10px;
+  font-size: 12px;
+  border-radius: 20px;
+}
+.national-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mix-reading {
+  margin-right: auto;
+  min-width: 0;
+}
+.national-time {
+  font-size: 13px;
+}
+#national .mix-scale {
+  flex: 0 1 auto;
+  font-size: 12px;
+  padding: 4px;
+  background: var(--surface);
+}
+.mix-reset {
+  padding: 3px;
+}
+.mix-reset .icon {
+  width: 15px;
+  height: 15px;
+}
+.mix-slider {
+  width: 100%;
+  margin: 3px 0;
+  accent-color: var(--teal);
+}
+.mix-ticks {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 6px;
+  background:
+    repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 5px) no-repeat top / 100%
+    4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.mix-ticks.monthly {
+  padding: 0 5px;
+  background: none;
+}
+.mix-bar span {
+  border-radius: 0 2px 2px 0;
+}
+.mix-ticks.monthly span {
+  min-width: 1ch;
+  text-align: center;
+}
+.mix-ticks.monthly span::before {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 4px;
+  margin: 0 auto 2px;
+  background: var(--border);
+}
+#national .mix-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+  font-size: 11px;
+}
+#national .mix-date[hidden] {
+  display: none;
+}
+#national .mix-date input {
+  padding: 2px 4px;
+  font-size: 11px;
+}
+
+.national-chart svg text {
+  fill: var(--ink);
+}
+
+.national-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.mix-layer {
+  cursor: pointer;
+}
+.mix-layer:hover {
+  filter: brightness(1.15);
+}
+.national-cursor {
+  pointer-events: none;
+}
+
+.national-cursor line {
+  stroke: var(--ink);
+}
+
+.national-grid .tick line {
+  stroke: var(--border);
+}
+
+.national-cursor circle {
+  stroke: var(--surface);
+}
+
+.national-time,
+.national-values {
+  font-variant-numeric: tabular-nums;
+}
+
+.national-values {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--border);
+}
+.national-values li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 6px;
+}
+.national-values strong {
+  text-align: right;
+  white-space: nowrap;
+}
+.mix-source {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.national-values button.mix-source {
+  justify-content: flex-start;
+  padding: 2px 0;
+  border-radius: 2px;
+  font-weight: inherit;
+  text-align: left;
+}
+.national-values button.mix-source:hover {
+  text-decoration: underline;
+}
+.national-swatch {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.mix-bar {
+  display: flex;
+  align-items: stretch;
+  height: 12px;
+  border-left: 1px solid var(--border);
+  background: var(--subtle);
+}
+
+.national-note {
+  font-size: 0.9rem;
+}
+
+.national-note:empty {
+  display: none;
+}
+
+.mix-current,
+.mix-step {
+  display: none;
+}
+.mix-plot {
+  touch-action: pan-y;
+  user-select: none;
+}
+@media (max-width: 899px) {
+  #national {
+    padding: 0 12px 20px;
+    min-height: 100dvh;
+    align-content: start;
+    gap: 10px;
+    background: var(--surface);
+    overscroll-behavior: auto;
+  }
+  .national-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    padding-block: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .national-panel-content {
+    gap: 10px;
+  }
+  .national-header h2 {
+    font-size: 17px;
+  }
+  .national-header .map-link {
+    flex: none;
+  }
+  #national .national-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  #national select,
+  #national .mix-date input {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 16px;
+  }
+  .mix-overview {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .mix-plot,
+  .mix-overview .national-note {
+    grid-column: 1 / -1;
+  }
+  .mix-units {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 2px;
+  }
+  .mix-units button {
+    min-width: 44px;
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .mix-plot svg text {
+    font-size: 11px;
+  }
+  .mix-track {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+  }
+  .mix-step {
+    display: flex;
+    color: var(--teal);
+  }
+  .mix-step,
+  .mix-slider,
+  .mix-reset {
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+  }
+  .mix-reset {
+    width: 44px;
+    flex: none;
+  }
+  .mix-reset .icon {
+    width: 20px;
+    height: 20px;
+  }
+  .mix-ticks {
+    margin: -6px 44px 4px;
+  }
+  .mix-current {
+    display: block;
+    font-weight: 650;
+    color: var(--teal);
+  }
+  .national-time {
+    font-size: 14px;
+  }
+  #national .mix-scale {
+    flex: none;
+    max-width: 42%;
+  }
+  #national .mix-date {
+    font-size: 13px;
+    justify-content: space-between;
+  }
+  .national-values {
+    font-size: 14px;
+    gap: 0;
+    padding: 0;
+  }
+  .national-values li {
+    position: relative;
+    min-height: 48px;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(82px, auto);
+    border-bottom: 1px solid var(--border);
+  }
+  .national-values button.mix-source {
+    min-height: 44px;
+  }
+  .national-values button.mix-source::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .national-values li:has(button:active) {
+    background: var(--hover);
+  }
+  .mix-source {
+    overflow-wrap: anywhere;
+  }
+}
