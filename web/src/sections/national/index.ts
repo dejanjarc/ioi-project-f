@@ -5,9 +5,9 @@ import { panelControls, label } from './controls.ts'
 import { timelineFor } from './timeline.ts'
 import { date, number, t } from '../../i18n.ts'
 import { button, el } from '../../ui.ts'
+import { loadMonthlyOil, loadProduction, productionYears } from './assets.ts'
 import { drawProduction } from './chart.ts'
 import {
-  loadProduction,
   type Hour,
   sources,
   sourceIds,
@@ -22,21 +22,22 @@ import './national.css'
 export default async function prepareNational(
   map: Promise<MapSection>,
   updateMap: () => void,
-): Promise<Section> {
-  const [production, { state, container, setPeriod }] = await Promise.all([
-    loadProduction().catch((error) => {
-      console.warn('National data unavailable', error)
-      return null
+): Promise<Section & { loadYear(year: number): Promise<void> }> {
+  const [monthlyOil, { state, container, setPeriod }] = await Promise.all([
+    loadMonthlyOil().catch((error) => {
+      console.warn('Monthly oil data unavailable', error)
+      return new Map<string, number | null>()
     }),
     map,
   ])
-  const days = production ?? new Map<string, Hour[]>()
-  const selectPeriod = timelineFor(days)
-  const dates = [...days.keys()]
-  const years = [...new Set(dates.map((day) => Number(day.slice(0, 4))))]
+  const days = new Map<string, Hour[]>()
+  const datesByYear = new Map<number, string[]>()
+  const failed = new Set<number>()
+  const selectPeriod = timelineFor(days, monthlyOil)
   const domains = new Map<string, [number, number]>()
 
   function yearDomain(year: number, scale: MixScale, source: SourceId | '', yearDays: string[]) {
+    if (!yearDays.length) return [0, 0] as [number, number]
     const key = `${year}/${scale}/${source}`
     const cached = domains.get(key)
     if (cached) return cached
@@ -62,10 +63,24 @@ export default async function prepareNational(
   }
 
   return {
-    years,
+    years: productionYears,
+    async loadYear(year) {
+      if (datesByYear.has(year)) return
+      try {
+        const records = await loadProduction(year)
+        const dates = [...records.keys()].filter((day) => day.startsWith(`${year}-`))
+        if (dates.length !== records.size) throw new Error(`Unexpected reporting year in ${year} data`)
+        for (const [day, rows] of records) days.set(day, rows)
+        datesByYear.set(year, dates)
+        failed.delete(year)
+      } catch (error) {
+        failed.add(year)
+        console.warn('National data unavailable', error)
+      }
+    },
     mount(root, _showDialog, signal) {
       let source: SourceId | '' = ''
-      let day = dates.at(-1) ?? ''
+      let day = ''
       let scale: MixScale = 'month'
       let percent = false
       let cursor = 0
@@ -212,7 +227,7 @@ export default async function prepareNational(
         setPeriod(row ? { scale, key: row.key } : undefined)
         if (!row) {
           selectedTime.textContent = currentValue.textContent = ''
-          note.textContent = production ? t('national.noYear', { year }) : t('national.unavailable')
+          note.textContent = failed.has(year) ? t('national.unavailable') : t('national.noYear', { year })
           return
         }
         slider.setAttribute(
@@ -222,23 +237,31 @@ export default async function prepareNational(
         selectedTime.textContent = timeLabel(row)
         calendar.value = day
         const selected = source ? row.values[source] : row.total
-        currentValue.textContent = measurement(selected, row.total, percent && !!source)
+        const shareTotal = row.observed === row.expected ? row.total : null
+        currentValue.textContent = percent && !source && shareTotal === null
+          ? '—'
+          : measurement(selected, shareTotal, percent && !!source)
+        if (!percent && !source && row.total !== null && shareTotal === null) {
+          currentValue.textContent += ` · ${t('national.partialMix')}`
+        }
         const current = valueRows.map(({ read }) => read(row))
         const max = Math.max(0, ...current.map((value) => Math.abs(value ?? 0)))
-        const denominator = percent ? row.total : max
+        const denominator = percent ? shareTotal : max
         for (const [i, { fill, value }] of valueRows.entries()) {
-          fill.style.width = denominator
-            ? `${(100 * Math.abs(current[i] ?? 0)) / denominator}%`
-            : '0%'
-          value.textContent = measurement(current[i], row.total, percent)
+          fill.style.width = denominator ? `${(100 * Math.abs(current[i] ?? 0)) / denominator}%` : '0%'
+          value.textContent = measurement(current[i], shareTotal, percent)
         }
-        note.textContent =
-          row.observed < row.expected
-            ? [
-                t('national.coverage', { observed: row.observed, expected: row.expected }),
-                t('national.incomplete'),
-              ].join(' ')
-            : ''
+        const observed = source ? row.coverage[source] : row.observed
+        const notes = []
+        if (observed < row.expected) {
+          notes.push(t('national.coverage', { observed, expected: row.expected }))
+        }
+        if (percent && shareTotal === null) notes.push(t('national.noShare'))
+        if (!source || source === 'nafta') {
+          if (row.reportedOil) notes.push(t('national.oilMonthly'))
+          else if (row.estimatedOil) notes.push(t('national.oilEstimate'))
+        }
+        note.textContent = notes.join(' ')
       }
 
       function inspect(i: number) {
@@ -280,8 +303,14 @@ export default async function prepareNational(
       }
 
       function refresh() {
-        yearDays = dates.filter((value) => Number(value.slice(0, 4)) === year)
-        if (!yearDays.includes(day)) day = yearDays.at(-1) ?? ''
+        yearDays = datesByYear.get(year) ?? []
+        if (yearDays.length && !yearDays.includes(day)) {
+          const target = `${year}${day.slice(4)}`
+          const month = target.slice(0, 7)
+          day = yearDays.includes(target)
+            ? target
+            : (yearDays.findLast((value) => value.startsWith(month)) ?? yearDays.at(-1) ?? '')
+        }
         const selection = selectPeriod(year, scale, day, preferredHour)
         periods = selection.periods
         windowStart = selection.windowStart

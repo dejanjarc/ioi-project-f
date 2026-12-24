@@ -1,9 +1,9 @@
 import type { FeatureCollection, Point } from 'geojson'
 import type { Plant } from '../data.ts'
 
-export async function readAsset(url: URL) {
+export async function readAsset(url: URL | string) {
   const response = await fetch(url)
-  if (!response.ok) throw new Error(`${url.pathname}: ${response.status}`)
+  if (!response.ok) throw new Error(`${response.url || url}: ${response.status}`)
   return response.text()
 }
 

@@ -95,7 +95,7 @@ export function normalize(
   neighbors: Dataset['neighbors'] = { type: 'FeatureCollection', features: [] },
   annual = '',
   onUnavailable?: (error: unknown) => void,
-): Dataset {
+): Dataset & { addHours(text: string): void } {
   const membership = new Map<string, string>()
   for (const { properties } of regions.features) {
     for (const id of properties.municipalities) {
@@ -157,6 +157,18 @@ export function normalize(
     regions,
     neighbors,
     years,
+    addHours(text) {
+      for (const [year, sites] of parse(text, 'start_local', 'avg_mw')) {
+        hours.set(year, sites)
+        const measuredSites = measured.get(year) ?? new Set<string>()
+        measured.set(year, measuredSites)
+        for (const [id, observations] of sites) {
+          cache.delete(`${year}/${id}`)
+          if (Array.from(observations.values()).some((row) => row.value !== null))
+            measuredSites.add(id)
+        }
+      }
+    },
     seriesFor,
     monthsFor(id, year) {
       return cache.get(`${year}/${id}`)?.months ?? calendarMonths(year, months.get(year)?.get(id))

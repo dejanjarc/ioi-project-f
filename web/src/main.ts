@@ -37,7 +37,8 @@ async function start() {
   const years = [...new Set([...(map.years ?? []), ...(national.years ?? [])])].sort(
     (a, b) => b - a,
   )
-  const year = years[0] ?? new Date().getFullYear()
+  let year = years[0] ?? new Date().getFullYear()
+  await Promise.all([map.loadYear(year), national.loadYear(year)])
   main.replaceChildren()
 
   function mount(id: string, section: Section) {
@@ -54,12 +55,49 @@ async function start() {
     controller.signal,
   )
   const views = [updateMap, updateNational]
+  const yearField = el('label', 'reporting-year')
+  const yearLabel = el('span')
+  const yearSelect = el('select')
+  yearSelect.append(...years.map((value) => new Option(String(value))))
+  yearSelect.value = String(year)
+  yearField.append(yearLabel, yearSelect)
+  const yearStatus = el('span', 'reporting-status')
+  yearStatus.setAttribute('role', 'status')
+  get('.map-tools').prepend(yearField, yearStatus)
+  let yearRequest = 0
+  let status: 'loading' | 'error' | undefined
+
+  yearSelect.addEventListener('change', async () => {
+    const next = Number(yearSelect.value)
+    const request = ++yearRequest
+    status = 'loading'
+    translateYear()
+    try {
+      await Promise.all([map.loadYear(next), national.loadYear(next)])
+      if (request !== yearRequest || controller.signal.aborted) return
+      year = next
+      status = undefined
+      refresh()
+    } catch (error) {
+      if (request !== yearRequest || controller.signal.aborted) return
+      console.error(error)
+      yearSelect.value = String(year)
+      status = 'error'
+      translateYear()
+    }
+  })
   const projectLink = get('.project-link')
   projectLink.prepend(icon('github'))
+
+  function translateYear() {
+    yearLabel.textContent = t('ui.year')
+    yearStatus.textContent = status ? t(`ui.${status}`) : ''
+  }
 
   function refresh() {
     get('footer strong').textContent = t('ui.group')
     projectLink.setAttribute('aria-label', t('ui.projectLink'))
+    translateYear()
     for (const update of views) update(year)
   }
   refresh()

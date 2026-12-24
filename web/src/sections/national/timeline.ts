@@ -9,13 +9,13 @@ function hourIndex(rows: MixPeriod[], preferred: string) {
   return next === -1 ? Math.max(0, rows.length - 1) : next
 }
 
-export function timelineFor(days: Map<string, Hour[]>) {
+export function timelineFor(days: Map<string, Hour[]>, monthlyOil?: ReadonlyMap<string, number | null>) {
   const periodCache = new Map<string, MixPeriod[]>()
   function periodsFor(year: number, scale: MixScale, day: string) {
     const key = scale === 'hour' ? day : `${year}/${scale}`
     const cached = periodCache.get(key)
     if (cached) return cached
-    const periods = mixPeriods(days, year, scale, day)
+    const periods = mixPeriods(days, year, scale, day, monthlyOil)
     periodCache.set(key, periods)
     return periods
   }

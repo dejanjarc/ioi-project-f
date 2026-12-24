@@ -343,6 +343,20 @@
 .map-tools .settings {
   margin-left: auto;
 }
+.reporting-year {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.reporting-year select {
+  min-height: 38px;
+}
+.reporting-status {
+  color: var(--muted);
+}
+.reporting-status:empty {
+  display: none;
+}
 .flow-key:not([hidden]) {
   display: grid;
   gap: 6px;

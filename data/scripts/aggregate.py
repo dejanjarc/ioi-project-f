@@ -125,6 +125,8 @@ def measured_periods(points):
         key = site, period[:7]
         if sources.setdefault(key, provider) != provider:
             raise ValueError(f"Different measurement sources for {key}")
+        if period in records[key]:
+            raise ValueError(f"Duplicate measurement for {site} {period}")
         records[key][period] = number(value)
 
     if (DATA / "reported_daily.csv").exists():
@@ -134,20 +136,24 @@ def measured_periods(points):
             add(site, date, row["energy_mwh"], row["source"])
 
     references = json.loads((DATA / "references.json").read_text(encoding="utf-8"))
-    for site, stamp, row in measurements("hourly.csv", "start_local", points):
-        instant = datetime.fromisoformat(stamp)
-        if (
-            instant.tzinfo is None
-            or instant.minute
-            or instant.second
-            or instant.microsecond
-            or instant.astimezone(LOCAL).isoformat() != stamp
-        ):
-            raise ValueError(f"Expected a Ljubljana hour with offset: {stamp}")
+    hourly_files = ["hourly.csv", *(path.name for path in sorted(DATA.glob("*_plant_hourly.csv")))]
+    for file in hourly_files:
+        for site, stamp, row in measurements(file, "start_local", points):
+            instant = datetime.fromisoformat(stamp)
+            if (
+                instant.tzinfo is None
+                or instant.minute
+                or instant.second
+                or instant.microsecond
+                or instant.astimezone(LOCAL).isoformat() != stamp
+            ):
+                raise ValueError(f"Expected a Ljubljana hour with offset: {stamp}")
+            if file != "hourly.csv" and not file.startswith(f"{stamp[:4]}_"):
+                raise ValueError(f"Wrong reporting year in {file}: {stamp}")
 
-        report = references["plants"].get(site, {}).get(stamp[:4], {})
-        provider = row.get("source") or report.get("hourlySource", "")
-        add(site, stamp, row["avg_mw"], provider)
+            report = references["plants"].get(site, {}).get(stamp[:4], {})
+            provider = row.get("source") or report.get("hourlySource", "")
+            add(site, stamp, row["avg_mw"], provider)
 
     for (site, month), values in records.items():
         yield site, month, sources[site, month], values

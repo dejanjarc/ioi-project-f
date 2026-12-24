@@ -25,6 +25,7 @@ interface Report {
   annual?: string
   coverage?: string
   monthlyReports?: Record<string, string>
+  monthlyOil?: string
 }
 
 interface Catalogue {
@@ -69,7 +70,8 @@ function publications(year: number) {
 }
 
 function publicationTitle(key: string, item: Publication) {
-  const title = t(`ui.references.titles.${key}`, {}, item.provider ?? key)
+  const provider = item.provider ?? key
+  const title = t(`ui.references.titles.${provider}`, {}, provider)
   return item.year ? `${title} ${item.year}` : title
 }
 
@@ -231,6 +233,10 @@ function sourceDirectory(year: number, plants: Site[], expanded: Set<string>) {
       }
       const sources = groups.get('production-mix')
       if (sources) appendGroup(mix, sources)
+      const report = catalogue.provenance[year]?.['Energy-Charts']
+      if (typeof report === 'object' && report.monthlyOil) {
+        mix.append(link(t('national.oilMonthlyLink'), report.monthlyOil))
+      }
       section.append(mix)
     }
 

@@ -514,7 +514,7 @@ test('Data sources follows new publications, category order and reporting years 
   await expect(directory.locator('a[href="https://example.org/older"]')).toHaveCount(0)
   await directory.getByText('Operating reports', { exact: true }).click()
   const years = directory.locator('.source-year > summary')
-  await expect(years).toHaveText(['2025', '2024'])
+  await expect(years).toHaveText(['2025', '2024', '2023', '2022'])
   await directory.locator('[data-group="reports-2024"] > summary').click()
   await expect(directory.getByRole('link', { name: 'ELES annual report' })).toHaveAttribute(
     'href',

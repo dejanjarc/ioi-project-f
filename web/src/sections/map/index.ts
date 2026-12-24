@@ -18,7 +18,14 @@ export interface MapSection extends Section {
   state: State
   container: HTMLElement
   setPeriod: (period?: HeatPeriod) => void
+  loadYear: (year: number) => Promise<void>
 }
+
+const historicalHours = import.meta.glob<string>('../../../../data/*_plant_hourly.csv', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+})
 
 export default async function prepareMap(
   changeLanguage: (language: Language) => void,
@@ -31,12 +38,11 @@ export default async function prepareMap(
     return ''
   }
 
-  const [points, regions, monthly, daily, hourly, neighbors, trade, annual] = await Promise.all([
+  const [points, regions, monthly, daily, neighbors, trade, annual] = await Promise.all([
     loadRegister(),
     readAsset(new URL('../../../../data/regions.geojson', import.meta.url)),
     readAsset(new URL('../../../../data/monthly.csv', import.meta.url)).catch(unavailable),
     readAsset(new URL('../../../../data/daily.csv', import.meta.url)).catch(unavailable),
-    readAsset(new URL('../../../../data/hourly.csv', import.meta.url)).catch(unavailable),
     readAsset(new URL('../../../../data/neighbors.geojson', import.meta.url)),
     readAsset(new URL('../../../../data/exchanges.csv', import.meta.url))
       .then(exchanges)
@@ -51,18 +57,33 @@ export default async function prepareMap(
     JSON.parse(regions),
     monthly,
     daily,
-    hourly,
+    '',
     JSON.parse(neighbors),
     annual,
     unavailable,
   )
   const state = new State(data, data.years[0])
+  const loaded = new Map<number, Promise<void>>()
 
   if (incomplete && !data.years.length) state.showUnmeasured = true
   const container = el('div', 'map-page')
   container.innerHTML = template
   let map: ReturnType<typeof createMap> | undefined
   return {
+    loadYear(year) {
+      const url =
+        historicalHours[`../../../../data/${year}_plant_hourly.csv`] ??
+        (year === 2025 ? new URL('../../../../data/hourly.csv', import.meta.url) : undefined)
+      if (!url) return Promise.resolve()
+      const cached = loaded.get(year)
+      if (cached) return cached
+      const request = readAsset(url).then(data.addHours).catch((error) => {
+        loaded.delete(year)
+        unavailable(error)
+      })
+      loaded.set(year, request)
+      return request
+    },
     setPeriod: (period) => map?.setPeriod(period),
     container,
     state,
@@ -74,7 +95,7 @@ export default async function prepareMap(
       root.append(tools, container)
       const notice = el('div', 'muted')
       notice.role = 'status'
-      if (incomplete) tools.after(notice)
+      tools.after(notice)
       map = createMap(container, signal, data, state, trade, (plant) => {
         showDialog(plantDetails(data, state.year, plant))
       })
@@ -111,6 +132,7 @@ export default async function prepareMap(
       tools.append(guide, book, settings)
 
       function update(year: number) {
+        notice.hidden = !incomplete
         if (incomplete) notice.textContent = t('map.missingData')
         state.year = year
         root.setAttribute('aria-label', t('map.title'))

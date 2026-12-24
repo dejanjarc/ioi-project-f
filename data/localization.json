@@ -15,8 +15,12 @@
       "hour": "Hour in Slovenia",
       "total": "Total for the sources shown",
       "noYear": "National hourly data are unavailable for {year}.",
-      "oilEstimate": "Oil generation estimates use monthly totals from ENTSO-E.",
-      "credit": "Hatched periods sum only the hours with data for all sources. Missing hours are not estimated.",
+      "oilEstimate": "Some 2025 hourly oil values are estimates based on monthly totals from ENTSO-E.",
+      "oilMonthly": "Oil: published monthly total from Energy-Charts (ENTSO-E data).",
+      "oilMonthlyLink": "Published monthly oil totals",
+      "partialMix": "Partial total",
+      "noShare": "Shares are unavailable when coverage is incomplete.",
+      "credit": "Hatched periods have incomplete coverage. The chart adds the reported values for each source and labels an incomplete mix as a partial total. Mix coverage counts the hours with data for all sources where hourly data are needed.",
       "sources": {
         "jedrska": "Nuclear generation",
         "pretocne_he": "Run-of-river hydro generation",
@@ -254,6 +258,7 @@
       "partialSeason": "Marked totals exclude missing measurements.",
       "noYear": "No measurements for {year}.",
       "mosteAnnualBasis": "The operator reports electricity production, including electricity used on site. Where available, the monthly chart shows net deliveries to the grid.",
+      "roundedAnnual": "Approximate annual total. It is the sum of monthly amounts that HESS rounded to 0.1 GWh.",
       "daysOnly": "Hourly measurements are unavailable."
     },
     "sources": {
@@ -595,8 +600,12 @@
       "hour": "Ura v Sloveniji",
       "total": "Skupaj za prikazane vire",
       "noYear": "Državni urni podatki za leto {year} niso na voljo.",
-      "oilEstimate": "Ocene proizvodnje iz nafte temeljijo na mesečnih vsotah ENTSO-E.",
-      "credit": "Šrafirana obdobja prikazujejo vsoto samo za ure s podatki za vse vire. Manjkajočih ur ne ocenjujemo.",
+      "oilEstimate": "Nekatere urne vrednosti proizvodnje iz nafte za leto 2025 so ocene na podlagi mesečnih vsot ENTSO-E.",
+      "oilMonthly": "Nafta: objavljena mesečna vsota portala Energy-Charts (podatki ENTSO-E).",
+      "oilMonthlyLink": "Objavljene mesečne vsote proizvodnje iz nafte",
+      "partialMix": "Delna vsota",
+      "noShare": "Deleži pri nepopolni pokritosti niso na voljo.",
+      "credit": "Šrafirana obdobja imajo nepopolno pokritost. Graf sešteje objavljene vrednosti za vsak vir in nepopolno sestavo označi kot delno vsoto. Pri sestavi štejejo ure s podatki za vse vire, za katere so potrebni urni podatki.",
       "sources": {
         "jedrska": "Jedrska proizvodnja",
         "pretocne_he": "Proizvodnja pretočnih HE",
@@ -834,6 +843,7 @@
       "partialSeason": "Označene vsote ne vključujejo manjkajočih meritev.",
       "noYear": "Za leto {year} ni meritev.",
       "mosteAnnualBasis": "Upravljavec v proizvodnjo vključuje lastno rabo. Kjer so na voljo mesečni podatki, graf prikazuje neto oddajo v omrežje.",
+      "roundedAnnual": "Približna letna vsota. Vsota vključuje mesečne vrednosti, ki jih je HESS zaokrožil na 0,1 GWh.",
       "daysOnly": "Urne meritve niso na voljo."
     },
     "sources": {

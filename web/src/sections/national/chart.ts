@@ -40,7 +40,9 @@ export function drawProduction(
     .range([left, right])
   const display = (row: MixPeriod, value: number | null) => {
     if (!percent) return value
-    return value !== null && row.total ? (100 * value) / row.total : null
+    return value !== null && row.total && row.observed === row.expected
+      ? (100 * value) / row.total
+      : null
   }
   const national = rows.map((row) => display(row, source ? row.values[source] : row.total))
   const [min, max] = absoluteDomain
@@ -101,7 +103,7 @@ export function drawProduction(
     const layers = stack<MixPeriod, SourceId>()
       .keys(sourceIds)
       .offset(y.domain()[0] < 0 ? stackOffsetDiverging : stackOffsetNone)
-      .value((row, id) => display(row, row.values[id]) ?? Number.NaN)(rows)
+      .value((row, id) => display(row, row.values[id]) ?? 0)(rows)
     for (const layer of layers) {
       svg
         .append('path')
@@ -112,7 +114,7 @@ export function drawProduction(
           'd',
           area<(typeof layer)[number]>()
             .curve(curveStep)
-            .defined(({ data }) => data.total !== null && (!percent || data.total > 0))
+            .defined(({ data }) => display(data, data.total) !== null)
             .x((_row, i) => x(i))
             .y0(([low]) => y(low))
             .y1(([_low, high]) => y(high))(layer),
@@ -125,9 +127,12 @@ export function drawProduction(
     }
   }
 
-  const partial = rows.flatMap((row, i) =>
-    row.observed > 0 && row.observed < row.expected ? [i] : [],
-  )
+  const partial = rows.flatMap((row, i) => {
+    const observed = source && !percent ? row.coverage[source] : row.observed
+    return observed < row.expected && (source ? row.values[source] !== null : row.total !== null)
+      ? [i]
+      : []
+  })
   if (partial.length) {
     svg
       .append('defs')

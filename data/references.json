@@ -150,6 +150,84 @@
     "smallHydro": {
       "group": "history",
       "url": "https://www.seng.si/sl/nase-elektrarne/male-hidroelektrarne/"
+    },
+    "SEL 2024": {
+      "group": "operators",
+      "provider": "SEL",
+      "year": 2024,
+      "url": "https://www.sel.si/wp-content/uploads/LP-2024.pdf#page=30"
+    },
+    "Energetika Ljubljana 2024": {
+      "group": "operators",
+      "provider": "Energetika Ljubljana annual report",
+      "year": 2024,
+      "url": "https://www.energetika.si/sites/www.jhl.si/files/dokumenti/letno_porocilo_enlj_2024.pdf#page=48"
+    },
+    "HESS 2024": {
+      "group": "operators",
+      "provider": "HESS",
+      "year": 2024,
+      "url": "https://www.he-ss.si/wp-content/uploads/2025/09/letno-porocilo-hess-2024.pdf#page=33"
+    },
+    "Energy-Charts 2024": {
+      "group": "generation",
+      "provider": "Energy-Charts",
+      "year": 2024,
+      "url": "https://www.energy-charts.info/charts/power/chart.htm?c=SI&interval=year&l=en&year=2024",
+      "note": "ui.attribution",
+      "licence": "CC BY 4.0"
+    },
+    "SEL 2023": {
+      "group": "operators",
+      "provider": "SEL",
+      "year": 2023,
+      "url": "https://www.sel.si/wp-content/uploads/LP_2023_SEL-z-mnenjem.pdf#page=22"
+    },
+    "Energetika Ljubljana 2023": {
+      "group": "operators",
+      "provider": "Energetika Ljubljana annual report",
+      "year": 2023,
+      "url": "https://www.energetika.si/sites/www.jhl.si/files/dokumenti/energetika_ljubljana_lp_2023.pdf#page=47"
+    },
+    "HESS 2023": {
+      "group": "operators",
+      "provider": "HESS",
+      "year": 2023,
+      "url": "https://www.he-ss.si/wp-content/uploads/2025/05/letno-porocilo-hess-2023.pdf#page=34"
+    },
+    "Energy-Charts 2023": {
+      "group": "generation",
+      "provider": "Energy-Charts",
+      "year": 2023,
+      "url": "https://www.energy-charts.info/charts/power/chart.htm?c=SI&interval=year&l=en&year=2023",
+      "note": "ui.attribution",
+      "licence": "CC BY 4.0"
+    },
+    "SEL 2022": {
+      "group": "operators",
+      "provider": "SEL",
+      "year": 2022,
+      "url": "https://www.sel.si/wp-content/uploads/LP-2022.pdf#page=22"
+    },
+    "Energetika Ljubljana 2022": {
+      "group": "operators",
+      "provider": "Energetika Ljubljana annual report",
+      "year": 2022,
+      "url": "https://www.energetika.si/sites/www.jhl.si/files/dokumenti/energetika_ljubljana_letno_porocilo_2022.pdf#page=46"
+    },
+    "HESS 2022": {
+      "group": "operators",
+      "provider": "HESS",
+      "year": 2022,
+      "url": "https://www.he-ss.si/wp-content/uploads/2025/05/letno-porocilo-hess-2022.pdf#page=42"
+    },
+    "Energy-Charts 2022": {
+      "group": "generation",
+      "provider": "Energy-Charts",
+      "year": 2022,
+      "url": "https://www.energy-charts.info/charts/power/chart.htm?c=SI&interval=year&l=en&year=2022",
+      "note": "ui.attribution",
+      "licence": "CC BY 4.0"
     }
   },
   "plants": {
@@ -181,7 +259,8 @@
     "Energy-Charts": "attributed",
     "ELES": "net",
     "SEL": "measured",
-    "Energetika Ljubljana annual report": "mosteAnnualBasis"
+    "Energetika Ljubljana annual report": "mosteAnnualBasis",
+    "HESS 2022": "roundedAnnual"
   },
   "provenance": {
     "2025": {
@@ -191,7 +270,8 @@
           "values.nuclear": "nek",
           "values.hydro_pumped_storage": "avce"
         },
-        "measurement": "Slovenian public net generation, hourly mean MW. Each category was attributed to its sole domestic generating site."
+        "measurement": "Slovenian public net generation, hourly mean MW. Each category was attributed to its sole domestic generating site.",
+        "monthlyOil": "https://www.energy-charts.info/charts/energy/data/si/month_2025.json"
       },
       "ELES": {
         "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202025.pdf#page=16",
@@ -229,6 +309,117 @@
     },
     "geography": {
       "GURS": "Register prostorskih enot, data/OB.geojson, fields OB_ID and OB_UIME. Shared edges simplified with Shapely coverage_simplify at 0.00055 degrees."
+    },
+    "2024": {
+      "Energy-Charts": {
+        "measurement": "Hourly public net generation from the Slovenian Energy-Charts power archive. Nuclear and pumped-storage generation are attributed to NEK Krško and Avče, the sole domestic generating sites in those categories. Pumping demand is excluded.",
+        "series": {
+          "Nuclear": "nek",
+          "Hydro pumped storage": "avce"
+        },
+        "monthlyOil": "https://www.energy-charts.info/charts/energy/data/si/month_2024.json"
+      },
+      "ELES": {
+        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202024.pdf",
+        "measurement": "Actual current-year values (REALIZACIJA) for a single month: net deliveries to the transmission grid, GWh. Plant rows 7, 11, 15 and 16.",
+        "monthlyReports": {
+          "01": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Januar_2024.pdf#page=4",
+          "02": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Februar_2024.pdf#page=4",
+          "03": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Marec_2024.pdf#page=4",
+          "04": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/April_2024.pdf#page=4",
+          "05": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Maj_2024.pdf#page=4",
+          "06": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Junij_2024.pdf#page=4",
+          "07": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Julij_2024.pdf#page=4",
+          "08": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Avgust_2024.pdf#page=4",
+          "09": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/September_2024.pdf#page=4",
+          "10": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Oktober_2024.pdf#page=4",
+          "11": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/November_2024.pdf#page=4",
+          "12": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/December_2024.pdf#page=4"
+        }
+      },
+      "SEL": {
+        "measurement": "Actual monthly plant-boundary electricity production (proiz. na pragu), GWh."
+      },
+      "HESS": {
+        "measurement": "Calendar-year hydro production at each named plant, excluding solar."
+      },
+      "Energetika Ljubljana annual report": {
+        "measurement": "Actual calendar-year Šiška solar and TOŠ cogeneration output in section 2.5.2.2. MWh divided by 1000."
+      }
+    },
+    "2023": {
+      "Energy-Charts": {
+        "measurement": "Hourly public net generation from the Slovenian Energy-Charts power archive. Nuclear and pumped-storage generation are attributed to NEK Krško and Avče, the sole domestic generating sites in those categories. Pumping demand is excluded.",
+        "series": {
+          "Nuclear": "nek",
+          "Hydro pumped storage": "avce"
+        },
+        "monthlyOil": "https://www.energy-charts.info/charts/energy/data/si/month_2023.json"
+      },
+      "ELES": {
+        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202023.pdf",
+        "measurement": "Actual current-year values (REALIZACIJA) for a single month: net deliveries to the transmission grid, GWh. Plant rows 7, 11, 15 and 16.",
+        "monthlyReports": {
+          "01": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Januar_2023.pdf#page=4",
+          "02": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Februar_2023.pdf#page=4",
+          "03": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Marec_2023.pdf#page=4",
+          "04": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/April_2023.pdf#page=4",
+          "05": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Maj_2023.pdf#page=4",
+          "06": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Junij_2023.pdf#page=4",
+          "07": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Julij_2023.pdf#page=4",
+          "08": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Avgust_2023.pdf#page=4",
+          "09": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/September_2023.pdf#page=4",
+          "10": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Oktober_2023.pdf#page=4",
+          "11": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/November_2023.pdf#page=4",
+          "12": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/December_2023.pdf#page=4"
+        }
+      },
+      "SEL": {
+        "measurement": "Actual monthly plant-boundary electricity production (proiz. na pragu), GWh."
+      },
+      "HESS": {
+        "measurement": "Calendar-year hydro production at each named plant, excluding solar."
+      },
+      "Energetika Ljubljana annual report": {
+        "measurement": "Actual calendar-year Šiška solar and TOŠ cogeneration output in section 2.5.2.2. MWh divided by 1000."
+      }
+    },
+    "2022": {
+      "Energy-Charts": {
+        "measurement": "Hourly public net generation from the Slovenian Energy-Charts power archive. Nuclear and pumped-storage generation are attributed to NEK Krško and Avče, the sole domestic generating sites in those categories. Pumping demand is excluded.",
+        "series": {
+          "Nuclear": "nek",
+          "Hydro pumped storage": "avce"
+        },
+        "monthlyOil": "https://www.energy-charts.info/charts/energy/data/si/month_2022.json"
+      },
+      "ELES": {
+        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202022.pdf",
+        "measurement": "Actual current-year values (REALIZACIJA) for a single month: net deliveries to the transmission grid, GWh. Plant rows 7, 11, 15 and 16.",
+        "monthlyReports": {
+          "01": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Januar_2022_obratovalni_podatki.pdf#page=4",
+          "02": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Februar_2022_obratovalni_podatki.pdf#page=4",
+          "03": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Marec_2022_obratovalni_podatki.pdf#page=4",
+          "04": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/April_2022_obratovalni_podatki.pdf#page=4",
+          "05": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Maj_2022_obratovalni_podatki.pdf#page=4",
+          "06": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Junij_2022_obratovalni_podatki.pdf#page=4",
+          "07": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Julij_2022_obratovalni_podatki.pdf#page=4",
+          "08": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Avgust_2022_obratovalni_podatki.pdf#page=4",
+          "09": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/September_2022.pdf#page=4",
+          "10": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Oktober_2022.pdf#page=4",
+          "11": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/November_2022.pdf#page=4",
+          "12": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/December_2022.pdf#page=4"
+        }
+      },
+      "SEL": {
+        "measurement": "Actual monthly plant-boundary electricity production (proiz. na pragu), GWh."
+      },
+      "HESS": {
+        "measurement": "Calendar-year hydro production at each named plant, excluding solar. Annual values sum the 12 monthly bar labels rounded to 0.1 GWh (page 42), so they are approximate."
+      },
+      "Energetika Ljubljana annual report": {
+        "measurement": "Actual calendar-year Šiška solar and TOŠ cogeneration output in section 2.5.2.2. MWh divided by 1000."
+      }
     }
   }
 }

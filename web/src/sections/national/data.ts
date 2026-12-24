@@ -1,7 +1,6 @@
 import associations from '../../../../data/generation-sources.json' with { type: 'json' }
 import { localDay, localTimestamp } from '../../charts/calendar.ts'
 import { csvParse } from 'd3'
-import { readAsset } from '../../app/assets.ts'
 import { colors, numeric, type Plant } from '../../data.ts'
 
 export const sources = {
@@ -31,28 +30,48 @@ export interface Hour {
   instant: number
   local: string
   values: Record<SourceId, number | null>
-  total: number | null
+  estimatedOil: boolean
 }
 
 export type MixScale = 'hour' | 'day' | 'month'
 
 export interface MixPeriod extends Omit<Hour, 'instant'> {
   key: string
+  total: number | null
+  coverage: Record<SourceId, number>
+  reportedOil: boolean
   observed: number
   expected: number
 }
 
-/** Sum one-hour readings over common coverage. Unreported intervals are never estimated. */
-export function mixPeriods(days: Map<string, Hour[]>, year: number, scale: MixScale, day: string) {
+function total(values: Hour['values']) {
+  const known = Object.values(values).filter((value) => value !== null)
+  return known.length ? known.reduce((sum, value) => sum + value, 0) : null
+}
+
+/** Sum the hours observed for each source and keep its coverage with the result. */
+export function mixPeriods(
+  days: Map<string, Hour[]>,
+  year: number,
+  scale: MixScale,
+  day: string,
+  monthlyOil: ReadonlyMap<string, number | null> = new Map(),
+): MixPeriod[] {
   if (scale === 'hour') {
-    return (days.get(day) ?? []).map(
-      (row): MixPeriod => ({
+    return (days.get(day) ?? []).map((row) => {
+      const coverage = Object.fromEntries(
+        sourceIds.map((id) => [id, Number(row.values[id] !== null)]),
+      ) as MixPeriod['coverage']
+      return {
         ...row,
         key: row.local,
-        observed: Number(row.total !== null),
+        total: total(row.values),
+        coverage,
+        observed: Math.min(...Object.values(coverage)),
         expected: 1,
-      }),
-    )
+        reportedOil: false,
+      }
+    })
   }
   const dates = [...days.keys()].filter((key) => key.startsWith(`${year}-`))
   const keys = scale === 'day' ? dates : [...new Set(dates.map((key) => key.slice(0, 7)))]
@@ -63,22 +82,31 @@ export function mixPeriods(days: Map<string, Hour[]>, year: number, scale: MixSc
       scale === 'day'
         ? (days.get(key) ?? [])
         : dates.filter((value) => value.startsWith(key)).flatMap((date) => days.get(date) ?? [])
-    const recorded = rows.filter((row) => row.total !== null)
-    const values = Object.fromEntries(
-      sourceIds.map((id) => [
-        id,
-        recorded.length
-          ? recorded.reduce((sum, row) => sum + Number(row.values[id]), 0) / 1000
-          : null,
-      ]),
-    ) as Hour['values']
-    const parts = Object.values(values)
+    const coverage = {} as MixPeriod['coverage']
+    const values = {} as Hour['values']
+    for (const id of sourceIds) {
+      const readings = rows.map((row) => row.values[id]).filter((value) => value !== null)
+      coverage[id] = readings.length
+      values[id] = readings.length ? readings.reduce((sum, value) => sum + value, 0) / 1000 : null
+    }
+    const estimatedOil = rows.some((row) => row.estimatedOil)
+    const oil = monthlyOil.get(key)
+    const reportedOil = scale === 'month' && oil != null
+    if (reportedOil) {
+      values.nafta = oil
+      coverage.nafta = count
+    }
+    const required = sourceIds.filter((id) => id !== 'nafta' || !reportedOil)
+    const observed = rows.filter((row) => required.every((id) => row.values[id] !== null)).length
     return {
       key,
       local: first,
       values,
-      total: parts.every((value) => value !== null) ? parts.reduce((a, b) => a + b, 0) : null,
-      observed: recorded.length,
+      total: total(values),
+      estimatedOil: estimatedOil && !reportedOil,
+      reportedOil,
+      coverage,
+      observed,
       expected: count,
     }
   })
@@ -117,9 +145,12 @@ export function parseProduction(files: string[]) {
       const values = Object.fromEntries(
         sourceIds.map((id) => [id, numeric(row[`${id}_mw`])]),
       ) as Hour['values']
-      const parts = Object.values(values)
-      const total = parts.every((v) => v !== null) ? parts.reduce((a, b) => a + b, 0) : null
-      readings.set(instant, { instant, local, values, total })
+      readings.set(instant, {
+        instant,
+        local,
+        values,
+        estimatedOil: row.nafta_status === 'iz_mesecne_vsote_entsoe',
+      })
       const key = local.slice(0, 4)
       const day = local.slice(0, 10)
       const range = ranges.get(key)
@@ -142,23 +173,11 @@ export function parseProduction(files: string[]) {
               instant,
               local: localTimestamp(instant),
               values: missing,
-              total: null,
+              estimatedOil: false,
             },
         ),
       )
     }
   }
   return days
-}
-
-export async function loadProduction() {
-  const files = import.meta.glob<string>('../../../../data/*_production_by_source.csv', {
-    query: '?url',
-    import: 'default',
-    eager: true,
-  })
-  const responses = await Promise.all(
-    Object.values(files).map((url) => readAsset(new URL(url, document.baseURI))),
-  )
-  return parseProduction(responses)
 }
