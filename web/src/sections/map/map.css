@@ -1,17 +1,17 @@
 .map-page {
-  --chart-width: clamp(310px, 28vw, 396px);
+  --chart-width: clamp(320px, 30vw, 432px);
   flex: 1;
   min-height: 380px;
   position: relative;
   overflow: hidden;
   background: var(--water);
-  --water: #b7dcf3;
-  --land: #ebf0f7;
-  --austria: #e8edf8;
-  --italy: #e4eff4;
-  --croatia: #edf2fb;
-  --hungary: #e3e5f6;
-  --outline: #a6b6cc;
+  --water: #c9dde4;
+  --land: #eeece4;
+  --austria: #efebe1;
+  --italy: #e8e9df;
+  --croatia: #f2ede4;
+  --hungary: #ece6dc;
+  --outline: #a8ada8;
   --country-line: #367671;
   --region: #9dcfc0;
   --line: #63998e;
@@ -327,13 +327,19 @@
   --exports: #c24d16;
 }
 
-.map-tools {
+.atlas-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   padding: 8px clamp(14px, 3vw, 54px);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+}
+.map-tools {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
 }
 .map-tools button {
@@ -343,19 +349,10 @@
 .map-tools .settings {
   margin-left: auto;
 }
-.reporting-year {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.reporting-year select {
-  min-height: 38px;
-}
-.reporting-status {
-  color: var(--muted);
-}
-.reporting-status:empty {
-  display: none;
+.atlas-title {
+  margin-inline-end: 8px;
+  font: 560 clamp(26px, 2.8vw, 39px) / 1 var(--editorial-serif);
+  letter-spacing: -0.02em;
 }
 .flow-key:not([hidden]) {
   display: grid;
@@ -494,9 +491,14 @@
   }
 }
 @media (max-width: 699px) {
-  .map-tools {
+  .atlas-header {
     padding: 5px 8px;
     flex-wrap: wrap;
+    gap: 4px;
+  }
+  .atlas-title {
+    flex-basis: 100%;
+    padding: 8px 4px 2px;
   }
   .map-tools button {
     min-width: 36px;
@@ -651,7 +653,7 @@
 }
 @media (max-width: 899px) {
   .map-page {
-    min-height: 630px;
+    min-height: min(630px, max(420px, calc(100dvh - 150px)));
     overflow: visible;
   }
   .map-filter-bar {

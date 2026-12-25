@@ -389,7 +389,7 @@ test('The mix switches time scales and units and reports incomplete local days',
   await mix.getByRole('button', { name: 'Share of national generation' }).click()
   await expect(mix.locator('.national-values li').first()).toContainText('%')
   await date.fill('2025-10-26')
-  await expect(mix).toContainText('Coverage: 23 of 25 hours.')
+  await expect(mix).toContainText('Data are missing for the selected period.')
   await expect(mix.locator('.mix-partial rect')).toHaveCount(1)
   await mix.getByRole('button', { name: 'GWh', exact: true }).click()
   await expect(
@@ -423,12 +423,14 @@ test('Reporting year keeps the date and source and loads only the selected hourl
   const requests: string[] = []
   page.on('request', (request) => requests.push(new URL(request.url()).pathname))
   await page.goto('/')
-  const year = page.getByRole('combobox', { name: 'Year', exact: true })
   const mix = page.locator('#national')
-  const scale = mix.getByLabel('Time scale')
+  const timeline = mix.locator('.mix-timeline')
+  const year = timeline.getByRole('combobox', { name: 'Year', exact: true })
+  const scale = timeline.getByLabel('Time scale')
   const date = mix.getByLabel('Date in Slovenia')
   const source = mix.getByLabel('Generation source', { exact: true })
   await expect(year).toHaveValue('2025')
+  await expect(page.locator('.map-tools').getByRole('combobox', { name: 'Year' })).toHaveCount(0)
   expect(requests.some((url) => url.includes('/2024_'))).toBe(false)
   await scale.selectOption('day')
   await date.fill('2025-03-16')
@@ -438,7 +440,7 @@ test('Reporting year keeps the date and source and loads only the selected hourl
   await expect(year).toHaveValue('2024')
   await expect(date).toHaveValue('2024-03-16')
   await expect(source).toHaveValue('nafta')
-  await expect(mix).toContainText('Coverage: 0 of 24 hours.')
+  await expect(mix).toContainText('Data are missing for the selected period.')
   expect(requests).toContain('/data/2024_production_by_source.csv')
   expect(requests).toContain('/data/2024_plant_hourly.csv')
   expect(requests.some((url) => url.includes('/2023_'))).toBe(false)
@@ -449,11 +451,20 @@ test('Reporting year keeps the date and source and loads only the selected hourl
   await scale.selectOption('month')
   await expect(mix).toContainText('published monthly total')
   await expect(mix).not.toContainText('Partial total')
+  await expect(mix).not.toContainText('Data are missing for the selected period.')
 
   await page.locator('[data-plant="se_siska"]').press('Enter')
   const dialog = page.locator('dialog')
   await expect(dialog).toContainText('Only the annual total is available for 2024.')
+  const plantYear = dialog.locator('.chart-tools').getByRole('combobox', { name: 'Year', exact: true })
+  await expect(plantYear).toHaveValue('2024')
+  await plantYear.selectOption('2022')
+  await expect(dialog).toContainText('Only the annual total is available for 2022.')
+  await expect(plantYear).toBeFocused()
+  await plantYear.selectOption('2024')
+  await expect(dialog).toContainText('Only the annual total is available for 2024.')
   await page.keyboard.press('Escape')
+  await expect(year).toHaveValue('2024')
   await page.getByRole('button', { name: 'Data sources' }).click()
   await dialog.locator('[data-group="operators"] > summary').click()
   await expect(dialog.locator('a[href$="letno_porocilo_enlj_2024.pdf#page=48"]')).toBeVisible()
@@ -462,6 +473,21 @@ test('Reporting year keeps the date and source and loads only the selected hourl
   await date.fill('2024-02-29')
   await year.selectOption('2023')
   await expect(date).toHaveValue('2023-02-28')
+  await page.locator('[data-plant="nek"]').press('Enter')
+  await dialog.getByRole('button', { name: 'Monthly', exact: true }).click()
+  await dialog.locator('[data-key="2023-10"]').click()
+  await dialog.locator('[data-key="2023-10-26"]').click()
+  await plantYear.selectOption('2024')
+  await expect(dialog.getByRole('button', { name: 'Hourly', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(dialog.getByRole('slider', { name: 'Day' })).toHaveAttribute(
+    'aria-valuetext',
+    '26 October 2024',
+  )
+  await page.keyboard.press('Escape')
+  await expect(year).toHaveValue('2024')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
 

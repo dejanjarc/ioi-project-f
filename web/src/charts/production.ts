@@ -7,6 +7,7 @@ import { supported, type Observation, type Resolution } from './series.ts'
 
 interface ProductionOptions extends ChartOptions {
   annual?: HTMLElement
+  yearControl: HTMLElement
   monthlyBasis?: HTMLElement
   onYearlyChange?: (yearly: boolean) => void
   annotations?: Annotations
@@ -142,7 +143,7 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     const heading = el('h2', '', title)
     const controls = el('div', 'controls')
 
-    const tabs = el('div', 'segmented resolution-tabs')
+    const tabs = el('wa-button-group', 'resolution-tabs')
     tabs.role = 'group'
     tabs.setAttribute('aria-label', t('chart.resolution'))
     for (const choice of ['year', 'month', 'day', 'hour'] as const) {
@@ -173,7 +174,7 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     } else {
       timeline.hidden = true
     }
-    controls.append(tabs)
+    controls.append(options.yearControl, tabs)
     toolbar.replaceChildren(heading, controls)
     description.textContent = yearly ? '' : instructions(mode)
     description.hidden = !description.textContent

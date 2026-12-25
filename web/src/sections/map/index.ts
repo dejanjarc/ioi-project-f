@@ -6,6 +6,7 @@ import type { Section } from '../../app/sections.ts'
 import type { DialogView } from '../../app/dialog.ts'
 import { t, type Language } from '../../i18n.ts'
 import { createThemeSwitch } from '../../app/header.ts'
+import type { ReportingYears } from '../../app/reporting-year.ts'
 import { button, el, get, icon, languages } from '../../ui.ts'
 import { exchanges, type HeatPeriod } from '../../map/layers.ts'
 import { normalize } from '../../data.ts'
@@ -30,6 +31,7 @@ const historicalHours = import.meta.glob<string>('../../../../data/*_plant_hourl
 export default async function prepareMap(
   changeLanguage: (language: Language) => void,
   showSources: () => void,
+  reportingYears: () => ReportingYears,
 ): Promise<MapSection> {
   let incomplete = false
   function unavailable(error: unknown) {
@@ -89,15 +91,18 @@ export default async function prepareMap(
     state,
     years: [...data.years, ...trade.keys()],
     mount(root, showDialog, signal) {
+      const mastheadBar = el('div', 'atlas-header')
       const tools = el('header', 'map-tools')
+      const masthead = el('h1', 'atlas-title')
       const sources = button('', showSources, 'sources')
       container.append(sources)
-      root.append(tools, container)
+      mastheadBar.append(masthead, tools)
+      root.append(mastheadBar, container)
       const notice = el('div', 'muted')
       notice.role = 'status'
-      tools.after(notice)
+      mastheadBar.after(notice)
       map = createMap(container, signal, data, state, trade, (plant) => {
-        showDialog(plantDetails(data, state.year, plant))
+        showDialog(plantDetails(data, plant, reportingYears()))
       })
       const refresh = map.translate
       function mapGuide(): DialogView {
@@ -136,6 +141,7 @@ export default async function prepareMap(
         if (incomplete) notice.textContent = t('map.missingData')
         state.year = year
         root.setAttribute('aria-label', t('map.title'))
+        masthead.textContent = t('ui.title')
         sources.textContent = t('ui.sources')
         theme.translate()
         settings.replaceChildren(theme.theme, languages(changeLanguage))

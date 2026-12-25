@@ -11,20 +11,24 @@
   overscroll-behavior: contain;
   padding: 16px;
   border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  background: var(--surface);
+  border-top: 3px solid var(--editorial-rule);
   box-shadow: var(--shadow);
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 14px;
   scrollbar-width: thin;
 }
 #national h2 {
-  font-size: 19px;
+  font: 560 26px / 1.05 var(--editorial-serif);
+  letter-spacing: -0.02em;
 }
 .national-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
 }
 .national-panel-content {
   display: grid;
@@ -46,6 +50,10 @@
     padding: 5px;
     overflow: visible;
   }
+  #national.collapsed .national-header {
+    padding: 0;
+    border-bottom: 0;
+  }
   #national.collapsed :is(h2, .national-panel-content) {
     display: none;
   }
@@ -55,7 +63,7 @@
 }
 #national h3 {
   margin: 0;
-  font-size: 15px;
+  font: 600 18px / 1.2 var(--editorial-serif);
 }
 .national-note {
   color: var(--muted);
@@ -79,9 +87,9 @@
 #national input[type="date"] {
   min-width: 0;
   padding: 6px;
-  background: var(--subtle);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 4px;
   text-overflow: ellipsis;
 }
 #national select {
@@ -105,38 +113,54 @@
 .mix-timeline {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 5px;
-  padding: 10px;
-  border-radius: 8px;
-  background: var(--subtle);
+  gap: 6px;
+  padding-block: 8px;
+  border-top: 1px solid var(--border);
 }
 .mix-overview[hidden],
-.mix-timeline[hidden] {
+.mix-track[hidden],
+.mix-ticks[hidden] {
   display: none;
 }
 .mix-units {
   justify-self: end;
-  border-radius: 20px;
 }
 .mix-units button {
   padding: 2px 10px;
-  font-size: 12px;
-  border-radius: 20px;
+  font-size: 13px;
 }
-.national-controls {
+.mix-plot {
+  background: var(--plot-surface);
+  border-block: 1px solid var(--border);
+}
+#national .mix-credit {
+  font-size: 12px;
+}
+.national-controls,
+.mix-period-controls {
   display: flex;
   align-items: center;
   gap: 6px;
 }
+.national-controls {
+  flex-wrap: wrap;
+}
+.mix-period-controls {
+  margin-inline-start: auto;
+}
 .mix-reading {
-  margin-right: auto;
   min-width: 0;
 }
 .national-time {
   font-size: 13px;
 }
-#national .mix-scale {
+#national .mix-period-controls .reporting-year label {
+  display: flex;
+  gap: 6px;
+}
+#national .mix-period-controls select {
   flex: 0 1 auto;
+  min-height: 28px;
   font-size: 12px;
   padding: 4px;
   background: var(--surface);
@@ -236,7 +260,7 @@
 .national-values {
   display: grid;
   gap: 4px;
-  font-size: 12px;
+  font-size: 14px;
   list-style: none;
   margin: 0;
   padding: 8px 0 0;
@@ -311,14 +335,14 @@
     top: 0;
     z-index: 1;
     background: var(--surface);
-    padding-block: 4px;
+    padding-block: 8px;
     border-bottom: 1px solid var(--border);
   }
   .national-panel-content {
     gap: 10px;
   }
   .national-header h2 {
-    font-size: 17px;
+    font-size: 23px;
   }
   .national-header .map-link {
     flex: none;
@@ -390,9 +414,10 @@
   .national-time {
     font-size: 14px;
   }
-  #national .mix-scale {
-    flex: none;
-    max-width: 42%;
+  #national .mix-period-controls select {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 16px;
   }
   #national .mix-date {
     font-size: 13px;

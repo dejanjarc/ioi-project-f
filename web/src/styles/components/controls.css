@@ -25,6 +25,24 @@ button:where(:hover:enabled) {
 button:disabled {
   cursor: default;
 }
+.reporting-year label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.reporting-year select {
+  min-height: 36px;
+  padding: 6px 8px;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.reporting-status {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
 :focus-visible {
   outline: 3px solid #057481;
   outline-offset: 3px;
@@ -62,6 +80,24 @@ button:disabled {
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 1px 5px #132f4826;
+}
+:is(.mix-units, .resolution-tabs)::part(base) {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+:is(.mix-units, .resolution-tabs) > button {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 0;
+  color: var(--muted);
+}
+:is(.mix-units, .resolution-tabs) > button + button {
+  border-inline-start: 1px solid var(--border);
+}
+:is(.mix-units, .resolution-tabs) > button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--subtle);
+  box-shadow: inset 0 -2px var(--editorial-rule);
 }
 .segmented button:disabled {
   color: #71818f;

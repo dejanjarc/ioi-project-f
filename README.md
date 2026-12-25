@@ -54,7 +54,8 @@ The source dropdown filters both map markers and the national chart. Use the cha
 and monthly energy. Opening a plant preserves the national chart’s source and time selection. The chart covers all of
 Slovenia even when the map shows only a subset of plants.
 
-1. The map opens on the latest year in the loaded data. Use **Year** above the map to select 2022–2025. The map and
+1. The map opens on the latest year in the loaded data. Use **Year** beside the time scale above the slider in
+   **Production by source**, or beside the resolution buttons in a plant profile, to select 2022–2025. The map and
    charts use the same year. The national chart keeps the source and local date when available. Use the menu bar to
    change the language or theme. The browser
    remembers these preferences when local storage is available.

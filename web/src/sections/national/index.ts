@@ -1,4 +1,5 @@
 import type { Section } from '../../app/sections.ts'
+import { yearPicker, type ReportingYears } from '../../app/reporting-year.ts'
 import { period } from '../../charts/plot.ts'
 import { desktop } from '../../app/layout.ts'
 import { panelControls, label } from './controls.ts'
@@ -22,6 +23,7 @@ import './national.css'
 export default async function prepareNational(
   map: Promise<MapSection>,
   updateMap: () => void,
+  reportingYears: () => ReportingYears,
 ): Promise<Section & { loadYear(year: number): Promise<void> }> {
   const [monthlyOil, { state, container, setPeriod }] = await Promise.all([
     loadMonthlyOil().catch((error) => {
@@ -101,7 +103,7 @@ export default async function prepareNational(
       const overview = el('div', 'mix-overview')
       const title = el('h3')
       const range = el('p', 'national-note')
-      const modes = el('div', 'segmented mix-units')
+      const modes = el('wa-button-group', 'mix-units')
       const percentage = button('%', () => {
         percent = true
         refresh()
@@ -112,9 +114,11 @@ export default async function prepareNational(
       })
       modes.append(percentage, amount)
       const plot = el('div', 'mix-plot')
-      overview.append(title, range, modes, plot)
+      const credit = el('p', 'national-note mix-credit')
+      overview.append(title, range, modes, plot, credit)
       const timeline = el('div', 'mix-timeline')
       const controls = el('div', 'national-controls')
+      const reportingYear = yearPicker(reportingYears(), signal)
       const selectedTime = el('strong', 'national-time')
       const currentValue = el('span', 'mix-current')
       const granularity = el('select', 'mix-scale')
@@ -130,7 +134,9 @@ export default async function prepareNational(
       )
       const reading = el('div', 'mix-reading')
       reading.append(selectedTime, currentValue)
-      controls.append(reading, granularity, reset)
+      const periodControls = el('div', 'mix-period-controls')
+      periodControls.append(reportingYear.field, granularity, reset)
+      controls.append(reading, periodControls)
       const slider = el('input')
       slider.type = 'range'
       slider.min = '0'
@@ -150,7 +156,7 @@ export default async function prepareNational(
       timeline.append(controls, track, ticks, dayLabel)
       const values = el('ul', 'national-values')
       const note = el('p', 'national-note')
-      chart.append(overview, timeline, values, note)
+      chart.append(overview, note, timeline, values)
       const { update, chartSource } = panelControls(root, container, chart, filterSource)
       let yearDays: string[] = []
       calendar.addEventListener('change', () => {
@@ -254,7 +260,7 @@ export default async function prepareNational(
         const observed = source ? row.coverage[source] : row.observed
         const notes = []
         if (observed < row.expected) {
-          notes.push(t('national.coverage', { observed, expected: row.expected }))
+          notes.push(t('national.coverage'))
         }
         if (percent && shareTotal === null) notes.push(t('national.noShare'))
         if (!source || source === 'nafta') {
@@ -328,6 +334,7 @@ export default async function prepareNational(
           ? t('national.sourceTitle', { source: label(source) })
           : t(`national.mix.${scale}`)
         update(state.filter)
+        reportingYear.update()
         for (const [step, key] of [
           [previous, 'previous'],
           [next, 'next'],
@@ -338,7 +345,8 @@ export default async function prepareNational(
         calendar.min = yearDays[0] ?? ''
         calendar.max = yearDays.at(-1) ?? ''
         dayText.textContent = t('national.date')
-        dayLabel.hidden = scale === 'month'
+        const hasPeriods = rows.length > 0
+        dayLabel.hidden = scale === 'month' || !hasPeriods
         granularity.setAttribute('aria-label', t('national.scale'))
         granularity.replaceChildren(
           ...(['hour', 'day', 'month'] as const).map(
@@ -346,6 +354,7 @@ export default async function prepareNational(
           ),
         )
         granularity.value = scale
+        granularity.disabled = reset.disabled = !hasPeriods
         reset.title = t('national.latest')
         reset.setAttribute('aria-label', reset.title)
         slider.setAttribute('aria-label', t(scale === 'hour' ? 'national.hour' : 'national.period'))
@@ -375,7 +384,8 @@ export default async function prepareNational(
         )
         modes.setAttribute('aria-label', t('national.units'))
         modes.setAttribute('role', 'group')
-        overview.hidden = timeline.hidden = !rows.length
+        overview.hidden = track.hidden = ticks.hidden = !hasPeriods
+        credit.textContent = t('national.sourceCredit')
         percentage.setAttribute('aria-label', t('national.share'))
         amount.textContent = unit()
         percentage.setAttribute('aria-pressed', String(percent))
