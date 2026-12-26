@@ -136,7 +136,7 @@ export function plantDetails(data: Dataset, plant: Plant, years: ReportingYears)
       container.addEventListener('touchmove', tip.hide, { signal })
 
       const main = el('section', 'production')
-      const yearControl = yearPicker(years, signal).field
+      const yearControl = yearPicker(years, signal, { inline: true }).field
       const extra = el('section')
       const info = el('div', 'context')
 
@@ -180,7 +180,9 @@ export function plantDetails(data: Dataset, plant: Plant, years: ReportingYears)
       if (!hasMonthly) extra.remove()
       if (!hasMonthly && !summary) {
         const toolbar = el('div', 'chart-tools')
-        toolbar.append(yearControl)
+        const heading = el('h2', '', `${t('chart.title')}, `)
+        heading.append(yearControl)
+        toolbar.append(heading)
         main.append(toolbar, el('p', 'muted', t('chart.noYear', { year })))
         return
       }

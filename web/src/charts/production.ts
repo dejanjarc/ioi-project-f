@@ -43,7 +43,10 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
   if (options.annual) parent.append(options.annual)
 
   /** Offer only periods with finer readings and keep the range input focused. */
-  function setupTimeline(mode: Resolution) {
+  function setupTimeline(
+    mode: Resolution,
+    navigation?: { previous: HTMLButtonElement; next: HTMLButtonElement },
+  ) {
     timeline.replaceChildren()
     timeline.hidden = mode === 'month'
     if (mode === 'month') {
@@ -65,24 +68,8 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     input.max = String(periods.length - 1)
     input.value = String(periods.indexOf(daily ? state.month : state.date))
     input.setAttribute('aria-label', t(daily ? 'chart.month' : 'chart.day'))
-    const previous = button(
-      t('chart.previous'),
-      () => {
-        input.stepDown()
-        update()
-      },
-      '',
-      'back',
-    )
-    const next = button(
-      t('chart.next'),
-      () => {
-        input.stepUp()
-        update()
-      },
-      '',
-      'arrow',
-    )
+    const previous = button(t('chart.previous'), () => step(-1), '', 'back')
+    const next = button(t('chart.next'), () => step(1), '', 'arrow')
 
     const track = el('div', 'track-wrap')
     const captions = el('div', 'captions')
@@ -98,12 +85,24 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     track.append(mobileDate, input, captions)
 
     const updateLabel = () => {
-      previous.disabled = input.value === input.min
-      next.disabled = input.value === input.max
+      const atStart = input.value === input.min
+      const atEnd = input.value === input.max
+      previous.disabled = atStart
+      next.disabled = atEnd
+      if (navigation) {
+        navigation.previous.disabled = atStart
+        navigation.next.disabled = atEnd
+      }
       const value = period(periods[input.valueAsNumber], daily ? 'month' : 'day')
       input.setAttribute('aria-valuetext', value)
       selectedPeriod.textContent = value
       mobileDate.value = value
+    }
+
+    function step(delta: -1 | 1) {
+      if (delta < 0) input.stepDown()
+      else input.stepUp()
+      update()
     }
 
     function update() {
@@ -119,6 +118,10 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
       draw()
     }
     input.oninput = update
+    if (navigation) {
+      navigation.previous.onclick = () => step(-1)
+      navigation.next.onclick = () => step(1)
+    }
     timeline.append(previous, track, next)
     updateLabel()
   }
@@ -139,8 +142,9 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     state.yearly = yearly
     if (!yearly) state.resolution = mode
     tip.hide()
-    const title = yearly ? t('details.annualOutput', { year: series.year }) : t(`chart.${mode}Title`)
+    const title = yearly ? t('details.annualOutput', { year: '' }) : `${t(`chart.${mode}Title`)}, `
     const heading = el('h2', '', title)
+    heading.append(options.yearControl)
     const controls = el('div', 'controls')
 
     const tabs = el('wa-button-group', 'resolution-tabs')
@@ -161,20 +165,21 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
 
     const dates = el('div', 'controls')
     if (!yearly) {
-      setupTimeline(mode)
-      if (mode !== 'month') {
-        const previous = mode === 'hour' && supported(series, 'day') ? 'day' : 'month'
-        dates.append(button(t('ui.back'), () => change(previous, true), '', 'back'))
+      if (mode === 'month') {
+        setupTimeline(mode)
+      } else {
+        const periodName = mode === 'day' ? 'Month' : 'Day'
+        const previous = button(t(`chart.previous${periodName}`), () => {}, '', 'back')
+        const next = button(t(`chart.next${periodName}`), () => {}, '', 'arrow')
+        dates.append(previous, selectedPeriod, next)
+        controls.append(dates)
+        setupTimeline(mode, { previous, next })
       }
-      dates.append(selectedPeriod)
-      if (mode !== 'month')
-        dates.append(button(t('chart.year'), () => change('month', true), 'text-button'))
-      controls.append(dates)
       updateNotes(mode)
     } else {
       timeline.hidden = true
     }
-    controls.append(options.yearControl, tabs)
+    controls.append(tabs)
     toolbar.replaceChildren(heading, controls)
     description.textContent = yearly ? '' : instructions(mode)
     description.hidden = !description.textContent

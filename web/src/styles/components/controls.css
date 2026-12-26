@@ -38,10 +38,34 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 6px;
 }
+.reporting-year.inline {
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: baseline;
+}
+.reporting-year.inline label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0;
+  font: inherit;
+}
+.reporting-year.inline select {
+  min-height: 0;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
 .reporting-status {
   display: block;
   color: var(--muted);
   font-size: 13px;
+}
+.reporting-year.inline .reporting-status {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 400;
 }
 :focus-visible {
   outline: 3px solid #057481;
@@ -106,10 +130,6 @@ button:disabled {
 .languages button[aria-pressed="true"] {
   background: #182f42;
   color: #fff;
-}
-.text-button {
-  font-size: 13px;
-  color: var(--teal);
 }
 .tooltip[hidden] {
   display: none;

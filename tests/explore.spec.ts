@@ -311,6 +311,28 @@ test('Sliders keep yearly scales and comparison choices survive translation', as
   await expect(page.locator('.season')).toHaveCount(4)
 })
 
+test('Plant period arrows step months and days without a full-year button', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('[data-plant="nek"] .plant-dot').click()
+  await showMonthly(page)
+  const production = page.locator('dialog .production')
+  await page.locator('[data-key="2025-10"]').click()
+  await expect(production.getByRole('button', { name: 'Full year' })).toHaveCount(0)
+  await expect(production.getByRole('button', { name: 'Previous month' })).toBeEnabled()
+  await expect(production.getByRole('button', { name: 'Next month' })).toBeEnabled()
+  await production.getByRole('button', { name: 'Next month' }).click()
+  await expect(production.locator('.year')).toHaveText('November 2025')
+  await expect(production.locator('.datum')).toHaveCount(30)
+  await production.getByRole('button', { name: 'Previous month' }).click()
+  await expect(production.locator('.year')).toHaveText('October 2025')
+  await production.locator('[data-key="2025-10-26"]').click()
+  await expect(production.getByRole('button', { name: 'Previous day' })).toBeEnabled()
+  await expect(production.getByRole('button', { name: 'Next day' })).toBeEnabled()
+  await production.getByRole('button', { name: 'Next day' }).click()
+  await expect(production.locator('.year')).toHaveText('27 October 2025')
+  await expect(production.locator('.datum')).toHaveCount(24)
+})
+
 test('Map context, region outlines and mobile theme', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.surroundings path')).toHaveCount(5)
