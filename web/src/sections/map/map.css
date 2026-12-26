@@ -623,6 +623,10 @@
   stroke: white;
   stroke-width: 3px;
 }
+[data-theme="dark"] .river-labels text {
+  fill: #a3d8fa;
+  stroke: none;
+}
 [data-theme="dark"] .map-page .surroundings {
   filter: grayscale(1);
 }
