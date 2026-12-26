@@ -169,7 +169,7 @@ and [course brief](docs/project_spec.pdf).
 4. **Explore a plant.** The [plant dialog](web/src/details.ts) combines metadata, [charts](web/src/charts/) and
    references. The map stays mounted while the dialog is open.
 
-Vite bundles the TypeScript application, CSS, D3 and Roboto from Fontsource. The site runs on static hosting without a
+Vite bundles the TypeScript application, CSS, D3 and IBM Plex Sans, Serif and Mono from Fontsource. The site runs on static hosting without a
 backend or live data API.
 
 <a name="data-files"></a>

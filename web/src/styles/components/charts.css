@@ -32,7 +32,8 @@ section.production,
   white-space: nowrap;
 }
 .production .year {
-  margin-right: 8px;
+  font-family: var(--font-mono);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .production .notes {
@@ -55,6 +56,9 @@ section.production,
   font-family: inherit;
   font-size: 12px;
   fill: var(--muted);
+}
+:where(.production, .comparison) .plot .tick text {
+  font-family: var(--font-mono);
 }
 :where(.production, .comparison) .plot .axis-title,
 :where(.production, .comparison) .plot .annotation {
@@ -183,6 +187,8 @@ section.production,
   font-size: 14px;
 }
 .comparison .season strong {
+  font-family: var(--font-mono);
+  font-weight: 600;
   text-align: right;
 }
 .comparison .track,

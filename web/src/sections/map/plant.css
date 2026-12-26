@@ -27,13 +27,13 @@
   padding-block: 14px;
 }
 .plant-details .facts h1 {
-  font: 560 clamp(28px, 3.2vw, 46px) / 1.04 var(--editorial-serif);
+  font: 600 clamp(28px, 3.2vw, 46px) / 1.04 var(--editorial-serif);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .plant-details .production h2,
 .plant-details .comparison h2 {
-  font: 560 25px / 1.15 var(--editorial-serif);
+  font: 600 25px / 1.15 var(--editorial-serif);
   letter-spacing: -0.01em;
 }
 .plant-details .production .plot:not([hidden]) {
@@ -107,8 +107,9 @@
 
 .plant-details .annual-output {
   margin: 4px 0 8px;
+  font-family: var(--font-mono);
   font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
-  font-weight: 750;
+  font-weight: 600;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }

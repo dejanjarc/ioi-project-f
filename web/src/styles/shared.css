@@ -1,6 +1,9 @@
 :root {
-  font-family: "Source Sans 3 Variable", system-ui, sans-serif;
-  --editorial-serif: "Newsreader Variable", Georgia, serif;
+  font-family: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
+  --font-serif: "IBM Plex Serif", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --editorial-serif: var(--font-serif);
   --surface: #fffcf6;
   --subtle: #f4efe6;
   --hover: #eee7dc;
@@ -48,15 +51,17 @@ svg {
   display: block;
 }
 h1 {
+  font-family: var(--font-serif);
   font-size: clamp(21px, 1.8vw, 31px);
   letter-spacing: -0.043em;
-  font-weight: 730;
+  font-weight: 600;
   line-height: 1.13;
 }
 h2 {
+  font-family: var(--font-serif);
   font-size: 22px;
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
 }
 main {

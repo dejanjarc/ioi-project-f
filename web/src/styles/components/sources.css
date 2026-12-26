@@ -75,6 +75,7 @@
   margin-inline-start: 16px;
 }
 .source-category .source-year > summary {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 .source-category .muted {

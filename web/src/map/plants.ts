@@ -100,7 +100,7 @@ export function plantLayer(
     if (!measure) return Math.ceil(label.length * 7.5 + 17)
     const cached = widths.get(label)
     if (cached) return cached
-    measure.font = '680 12.5px "Roboto Variable", sans-serif'
+    measure.font = '680 12.5px "IBM Plex Sans Variable", sans-serif'
     const width = Math.ceil(measure.measureText(label).width + 20)
     widths.set(label, width)
     return width
