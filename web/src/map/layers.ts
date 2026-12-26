@@ -245,21 +245,46 @@ function sharedBorders(geography: Dataset['neighbors'], project: GeoProjection) 
   const ring = country?.geometry.type === 'Polygon' ? country.geometry.coordinates[0] : []
   const projected = ring.map(([x, y]) => project([x, y]) as [number, number])
   const borderPoints = new Map<string, number[]>()
+  const borderLines = new Map<string, Set<number>>()
   const keys = ring.map((point) => point.join(','))
   for (const { properties, geometry } of geography.features) {
     if (!borders.has(properties.key)) continue
     const rings = geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()
     const vertices = new Set(rings.flat().map((p) => p.join(',')))
-    const indices: number[] = []
+    const shared: number[] = []
     keys.forEach((key, i) => {
-      if (!vertices.has(key)) return
+      if (vertices.has(key)) shared.push(i)
+    })
+    borderLines.set(properties.key, new Set(shared))
+    const indices: number[] = []
+    for (const i of shared) {
       const previous = projected[indices[indices.length - 1]]
       const [x, y] = projected[i]
       if (!previous || Math.hypot(previous[0] - x, previous[1] - y) > 3) indices.push(i)
-    })
+    }
     borderPoints.set(properties.key, indices)
   }
-  return { projected, borderPoints }
+  // Keep tri-border vertices for following the border line, but do not anchor arrows on them.
+  const usage = new Map<number, number>()
+  for (const indices of borderLines.values())
+    for (const i of indices) usage.set(i, (usage.get(i) ?? 0) + 1)
+  const anchors = new Map<string, number[]>()
+  for (const [key, indices] of borderPoints)
+    anchors.set(
+      key,
+      indices.filter((i) => usage.get(i) === 1),
+    )
+  const ends = new Map<string, [number, number][]>()
+  for (const [key, indices] of borderLines) {
+    const points: [number, number][] = []
+    for (const i of indices) {
+      const previous = (i - 1 + projected.length) % projected.length
+      const next = (i + 1) % projected.length
+      if (!indices.has(previous) || !indices.has(next)) points.push(projected[i])
+    }
+    ends.set(key, points)
+  }
+  return { projected, borderPoints, borderLines, anchors, ends }
 }
 
 export function flowLayer(
@@ -344,12 +369,20 @@ export function flowLayer(
       let angle = borders.get(country)?.[2] ?? 0
       if (zoom > 1) {
         shared ??= sharedBorders(geography, project)
-        const { projected, borderPoints } = shared
+        const { projected, borderLines, anchors, ends } = shared
         let best = Infinity
         let anchor = -1
-        for (const i of borderPoints.get(country) ?? []) {
+        for (const i of anchors.get(country) ?? []) {
           const [cx, cy] = transform.apply(projected[i])
           if (cx < r || cy < r || cx > width - r || cy > height - r) continue
+          // Keep the flow marker clear of tri-borders and other ends of shared borders.
+          if (
+            ends.get(country)?.some((point) => {
+              const [ex, ey] = transform.apply(point)
+              return Math.hypot(cx - ex, cy - ey) < r
+            })
+          )
+            continue
           const score = (cx - (width + panel) / 2) ** 2 + (cy - height / 2) ** 2
           if (
             score >= best ||
@@ -365,11 +398,14 @@ export function flowLayer(
           group.attr('display', 'none')
           return
         }
-        // Estimate the tangent across a stretch roughly as long as an arrow.
+        // Follow this country's border only, stopping at tri-border vertices.
+        const border = borderLines.get(country) ?? new Set<number>()
         function along(step: number) {
           let i = anchor
           for (let n = 0; n < projected.length; n++) {
-            i = (i + step + projected.length) % projected.length
+            const next = (i + step + projected.length) % projected.length
+            if (!border.has(next)) break
+            i = next
             const [px, py] = transform.apply(projected[i])
             if (Math.hypot(px - x, py - y) >= r) break
           }

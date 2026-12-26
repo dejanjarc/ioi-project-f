@@ -112,7 +112,9 @@ export function clusterLayer(
           return
         }
         node.attr('display', null)
-        box ??= centeredBox(x, y, widthPx, heightPx, width, height)
+        box ??=
+          nearestSpace(x, y, widthPx, heightPx, width, height, occupied, Infinity, 0) ??
+          centeredBox(x, y, widthPx, heightPx, width, height)
         const cx = box.x + box.w / 2
         const cy = box.y + box.h / 2
         occupied.push(box)

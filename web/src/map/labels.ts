@@ -5,8 +5,13 @@ export interface Box {
   h: number
 }
 
-export function overlaps(a: Box, b: Box) {
-  return a.x < b.x + b.w + 4 && a.x + a.w + 4 > b.x && a.y < b.y + b.h + 4 && a.y + a.h + 4 > b.y
+export function overlaps(a: Box, b: Box, spacing = 4) {
+  return (
+    a.x < b.x + b.w + spacing &&
+    a.x + a.w + spacing > b.x &&
+    a.y < b.y + b.h + spacing &&
+    a.y + a.h + spacing > b.y
+  )
 }
 
 /** Try progressively wider rings of label positions in a stable order. */
@@ -70,20 +75,21 @@ export function nearestSpace(
   height: number,
   occupied: Box[],
   maxLeader = Infinity,
+  spacing = 4,
 ) {
   const { x: left, y: top } = centeredBox(x, y, w, h, width, height)
   const rows = new Set([top, 6, height - h - 6])
   for (const box of occupied) {
-    rows.add(box.y - h - 4)
-    rows.add(box.y + box.h + 4)
+    rows.add(box.y - h - spacing)
+    rows.add(box.y + box.h + spacing)
   }
 
   let best: Box | undefined
   let distance = Infinity
   for (const row of rows) {
     if (row < 6 || row + h > height - 6 || Math.abs(row - top) >= distance) continue
-    const blocked = occupied.filter((b) => b.y < row + h + 4 && b.y + b.h + 4 > row)
-    const columns = [left, ...blocked.flatMap((b) => [b.x - w - 4, b.x + b.w + 4])]
+    const blocked = occupied.filter((b) => b.y < row + h + spacing && b.y + b.h + spacing > row)
+    const columns = [left, ...blocked.flatMap((b) => [b.x - w - spacing, b.x + b.w + spacing])]
     for (const column of columns) {
       if (column < 6 || column + w > width - 6) continue
       const d = Math.hypot(column - left, row - top)
@@ -93,7 +99,7 @@ export function nearestSpace(
       const dy = Math.max(row - y, y - row - h, 0)
       if (Math.hypot(dx, dy) > maxLeader) continue
       const candidate = { x: column, y: row, w, h }
-      if (blocked.some((b) => overlaps(candidate, b))) continue
+      if (blocked.some((b) => overlaps(candidate, b, spacing))) continue
       best = candidate
       distance = d
     }

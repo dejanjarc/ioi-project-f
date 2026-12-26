@@ -196,6 +196,8 @@ export function plantLayer(
       occupied.push(dot)
     })
 
+    // Reserve room for cluster buttons before placing text labels around the remaining pins.
+    clusters(groups, transform, occupied, width, height, zoomed)
     labels.each(function (p) {
       const group = select(this)
       const pos = positions.get(p.plant_id)
@@ -261,7 +263,6 @@ export function plantLayer(
       if (text.text() !== label) text.text(label)
       text.attr('x', rect.x + rect.w / 2).attr('y', rect.y + 13)
     })
-    clusters(groups, transform, occupied, width, height, zoomed)
     if (activeMarker && (!activeMarker.isConnected || activeMarker.hasAttribute('display'))) {
       const fallback =
         root.querySelector<SVGElement>('.pin:not([display]), .cluster:not([display])') ??
