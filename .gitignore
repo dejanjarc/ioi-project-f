@@ -4,3 +4,4 @@ web/dist/
 test-results/
 playwright-report/
 __pycache__/
+AGENTS.md
