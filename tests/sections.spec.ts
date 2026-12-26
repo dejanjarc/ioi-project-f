@@ -389,7 +389,9 @@ test('The mix switches time scales and units and reports incomplete local days',
   await mix.getByRole('button', { name: 'Share of national generation' }).click()
   await expect(mix.locator('.national-values li').first()).toContainText('%')
   await date.fill('2025-10-26')
-  await expect(mix).toContainText('Data are missing for the selected period.')
+  await expect(mix.locator('.national-chart > .national-note')).toHaveText(
+    'Data are missing for the selected period.',
+  )
   await expect(mix.locator('.mix-partial rect')).toHaveCount(1)
   await mix.getByRole('button', { name: 'GWh', exact: true }).click()
   await expect(
@@ -440,7 +442,9 @@ test('Reporting year keeps the date and source and loads only the selected hourl
   await expect(year).toHaveValue('2024')
   await expect(date).toHaveValue('2024-03-16')
   await expect(source).toHaveValue('nafta')
-  await expect(mix).toContainText('Data are missing for the selected period.')
+  await expect(mix.locator('.national-chart > .national-note')).toHaveText(
+    'Data are missing for the selected period.',
+  )
   expect(requests).toContain('/data/2024_production_by_source.csv')
   expect(requests).toContain('/data/2024_plant_hourly.csv')
   expect(requests.some((url) => url.includes('/2023_'))).toBe(false)
@@ -449,9 +453,8 @@ test('Reporting year keeps the date and source and loads only the selected hourl
   await expect(mix).toContainText('Partial total')
   await expect(mix.locator('.national-values li').first()).toContainText('GWh')
   await scale.selectOption('month')
-  await expect(mix).toContainText('published monthly total')
+  await expect(mix.locator('.national-chart > .national-note')).toBeEmpty()
   await expect(mix).not.toContainText('Partial total')
-  await expect(mix).not.toContainText('Data are missing for the selected period.')
 
   await page.locator('[data-plant="se_siska"]').press('Enter')
   const dialog = page.locator('dialog')

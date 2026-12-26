@@ -257,17 +257,8 @@ export default async function prepareNational(
           fill.style.width = denominator ? `${(100 * Math.abs(current[i] ?? 0)) / denominator}%` : '0%'
           value.textContent = measurement(current[i], shareTotal, percent)
         }
-        const observed = source ? row.coverage[source] : row.observed
-        const notes = []
-        if (observed < row.expected) {
-          notes.push(t('national.coverage'))
-        }
-        if (percent && shareTotal === null) notes.push(t('national.noShare'))
-        if (!source || source === 'nafta') {
-          if (row.reportedOil) notes.push(t('national.oilMonthly'))
-          else if (row.estimatedOil) notes.push(t('national.oilEstimate'))
-        }
-        note.textContent = notes.join(' ')
+        const observed = source && !percent ? row.coverage[source] : row.observed
+        note.textContent = observed < row.expected ? t('national.coverage') : ''
       }
 
       function inspect(i: number) {
