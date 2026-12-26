@@ -261,7 +261,6 @@ function sourceDirectory(year: number, plants: Site[], expanded: Set<string>) {
 export function plantLinks(plant: Plant) {
   const section = el('section', 'references')
   const list = el('div', 'links')
-  section.append(el('h2', '', t('ui.sources')))
   if (plant.profile_source) list.append(link(t('details.profileSource'), plant.profile_source))
   if (plant.location_source) list.append(link(t('ui.location'), plant.location_source))
   section.append(list)

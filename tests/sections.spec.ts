@@ -188,7 +188,7 @@ test('Electricity generation guide has navigable articles in both languages', as
   ).toBeFocused()
 })
 
-test('Panning past the chart hides western plants and their clusters until they return', async ({
+test('Panning past the map edge hides western plants and their clusters until they return', async ({
   page,
 }) => {
   await page.goto('/')
@@ -199,14 +199,20 @@ test('Panning past the chart hides western plants and their clusters until they 
   await expect(west).toHaveCount(1)
   await expect(moste).toBeVisible()
 
+  const mapBox = await page.locator('#map').boundingBox()
+  const plantBox = await page.locator('[data-plant=moste]').boundingBox()
+  if (!mapBox || !plantBox) throw new Error('Missing map or western plant')
+  const start = mapBox.x + mapBox.width / 2
+  const distance = plantBox.x + plantBox.width - mapBox.x + 22
+  const y = mapBox.y + mapBox.height * 0.58
   async function pan(from: number, to: number) {
-    await page.mouse.move(from, 480)
+    await page.mouse.move(from, y)
     await page.mouse.down()
-    await page.mouse.move(to, 480, { steps: 8 })
+    await page.mouse.move(to, y, { steps: 8 })
     await page.mouse.up()
   }
 
-  await pan(900, 775)
+  await pan(start, start - distance)
   await expect(west).toHaveCount(0)
   await expect(moste).toBeHidden()
   await expect(page.locator('[data-plant=moste]')).toBeHidden()
@@ -215,7 +221,7 @@ test('Panning past the chart hides western plants and their clusters until they 
     .locator('.label:visible line, .cluster:visible line')
     .evaluateAll((lines) => lines.map((line) => (line as SVGLineElement).getTotalLength()))
   expect(Math.max(...lengths)).toBeLessThan(70)
-  await pan(775, 900)
+  await pan(start - distance, start)
   await expect(west).toHaveCount(1)
   await expect(moste).toBeVisible()
 })
@@ -260,7 +266,7 @@ test('River lines persist while nearby names make room for plants and each other
   await page.selectOption('.keyboard-select', 'SI043')
   const cluster = page.locator('.cluster[data-members~=tolmin]:visible')
   await cluster.press('Enter')
-  await page.locator('.zoom input').fill('6')
+  await page.locator('.zoom input').fill('7')
   await expect(tolminka).toBeVisible()
   await expect(names).toContainText(['Tolminka', 'Zadlaščica'])
   await checkSpacing()
@@ -354,7 +360,7 @@ test('The menu bar and plain sources link fit on a phone', async ({ page }) => {
   const layers = page.getByRole('group', { name: 'Map layers' })
   await expect(layers).toBeInViewport()
   await expect(layers.getByRole('checkbox')).toHaveCount(3)
-  const source = page.getByRole('button', { name: 'Data sources' })
+  const source = page.getByRole('contentinfo').getByRole('button', { name: 'Data sources' })
   await expect(source).toBeInViewport()
   await expect(source).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   await source.click()
@@ -860,7 +866,7 @@ test('Heatmap comparisons preserve a reference scale and follow the chart on req
   expect(await plot?.evaluate((node) => node.isConnected)).toBe(true)
 })
 
-test('Desktop chart collapses into the map edge and restores its state after resizing', async ({
+test('The chart stays collapsed after resizing and restores its filter when reopened', async ({
   page,
 }) => {
   await page.goto('/')
@@ -876,11 +882,12 @@ test('Desktop chart collapses into the map edge and restores its state after res
   await expect(sources).toBeHidden()
   await expect.poll(async () => (await region.boundingBox())?.x).toBeLessThan(initial?.x ?? 0)
   await page.setViewportSize({ width: 390, height: 760 })
-  await expect(expand).toBeHidden()
-  await expect(sources).toBeVisible()
+  await expect(expand).toBeVisible()
+  await expect(sources).toBeHidden()
+  await page.locator('.chart-link').click()
+  await expect(collapse).toHaveAttribute('aria-expanded', 'true')
   await expect(sources).toHaveValue('jedrska')
   await page.setViewportSize({ width: 1366, height: 768 })
-  await expand.click()
   await expect(collapse).toHaveAttribute('aria-expanded', 'true')
   await expect(sources).toHaveValue('jedrska')
   await expect(page.getByRole('link', { name: 'Project on GitHub' })).toHaveAttribute(

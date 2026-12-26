@@ -48,7 +48,7 @@ statistical region or power plant on the map, then use the charts to compare pro
 ### Explore the map
 
 Use **All regions** to filter the map. Double-click a region to zoom to its boundaries.
-On wider screens, use the arrow in the **Production by source** panel to collapse it or reopen it.
+On wider screens, the **Production by source** panel sits to the left of the map. Use its arrow to collapse it or reopen it.
 The source selector remains available above the map when the panel is collapsed.
 The source dropdown filters both map markers and the national chart. Use the chart to inspect hourly power or daily
 and monthly energy. Opening a plant preserves the national chart’s source and time selection. The chart covers all of
@@ -210,7 +210,7 @@ Changing the displayed day or date range keeps that scale.
 
 ### Sources and references
 
-Open **Data sources** on the map for measurement sources, operating reports and map credits.
+Open **Data sources** in the footer for measurement sources, operating reports and map credits.
 Open an individual plant for its **Plant profile** and **Location** links. The [reference catalogue](data/references.json) groups publications, operating reports and map credits.
 Reports follow the selected year. The plant register records location links in `location_source` and capacity and profile links in `profile_source`.
 

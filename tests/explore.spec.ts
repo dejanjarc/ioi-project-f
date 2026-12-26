@@ -414,7 +414,7 @@ test('Additional sites, incomplete years and changing resolutions use the select
   await expect(page.locator('.datum')).toHaveCount(12)
 })
 
-test('Zoom controls follow the compass and resizing reuses projected paths', async ({ page }) => {
+test('Zoom controls stay next to the compass and resizing reuses projected paths', async ({ page }) => {
   await page.goto('/')
   const region = page.locator('.region[aria-label="Obalno-kraška"]')
   await expect(region).toBeVisible()
@@ -428,7 +428,8 @@ test('Zoom controls follow the compass and resizing reuses projected paths', asy
     const compass = await page.locator('#compass').boundingBox()
     const nav = await page.locator('#navigation').boundingBox()
     if (!nav || !compass) throw Error('Missing map navigation')
-    expect(nav.y).toBeGreaterThan(compass.y + compass.height)
+    if (width < 900 && height <= 540) expect(nav.x).toBeGreaterThan(compass.x + compass.width)
+    else expect(nav.y).toBeGreaterThan(compass.y + compass.height)
     expect(nav.y + nav.height).toBeLessThanOrEqual(height)
     expect(await region.getAttribute('d')).toBe(path)
   }

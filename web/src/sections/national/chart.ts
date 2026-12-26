@@ -28,7 +28,7 @@ export function drawProduction(
   filterSource: (source: SourceId) => void,
 ) {
   const width = plot.clientWidth
-  const height = desktop() ? 152 : 212
+  const height = desktop() ? Math.max(104, plot.clientHeight || Math.round(width * 0.4)) : 212
   const left = 16
   const right = width - 55
   const bottom = height - 25

@@ -358,7 +358,6 @@ export function flowLayer(
     zoom: number,
     width: number,
     height: number,
-    panel: number,
     occupied: Box[],
   ) {
     const size = width < 700 ? 0.68 : 1
@@ -383,7 +382,7 @@ export function flowLayer(
             })
           )
             continue
-          const score = (cx - (width + panel) / 2) ** 2 + (cy - height / 2) ** 2
+          const score = (cx - width / 2) ** 2 + (cy - height / 2) ** 2
           if (
             score >= best ||
             occupied.some((b) => overlaps(b, { x: cx - r, y: cy - r, w: r * 2, h: r * 2 }))

@@ -30,7 +30,6 @@ const historicalHours = import.meta.glob<string>('../../../../data/*_plant_hourl
 
 export default async function prepareMap(
   changeLanguage: (language: Language) => void,
-  showSources: () => void,
   reportingYears: () => ReportingYears,
 ): Promise<MapSection> {
   let incomplete = false
@@ -68,7 +67,7 @@ export default async function prepareMap(
   const loaded = new Map<number, Promise<void>>()
 
   if (incomplete && !data.years.length) state.showUnmeasured = true
-  const container = el('div', 'map-page')
+  const container = el('div', 'atlas-workspace')
   container.innerHTML = template
   let map: ReturnType<typeof createMap> | undefined
   return {
@@ -93,9 +92,10 @@ export default async function prepareMap(
     mount(root, showDialog, signal) {
       const mastheadBar = el('div', 'atlas-header')
       const tools = el('header', 'map-tools')
+      const navigation = el('div', 'map-tools-nav')
       const masthead = el('h1', 'atlas-title')
-      const sources = button('', showSources, 'sources')
-      container.append(sources)
+      const settings = el('div', 'settings')
+      tools.append(navigation, settings)
       mastheadBar.append(masthead, tools)
       root.append(mastheadBar, container)
       const notice = el('div', 'muted')
@@ -132,9 +132,8 @@ export default async function prepareMap(
       }
       const guide = button('', () => showDialog(mapGuide()))
       const book = button('', () => showDialog(productionGuide()))
-      const settings = el('div', 'settings')
       const theme = createThemeSwitch()
-      tools.append(guide, book, settings)
+      navigation.append(guide, book)
 
       function update(year: number) {
         notice.hidden = !incomplete
@@ -142,7 +141,6 @@ export default async function prepareMap(
         state.year = year
         root.setAttribute('aria-label', t('map.title'))
         masthead.textContent = t('ui.title')
-        sources.textContent = t('ui.sources')
         theme.translate()
         settings.replaceChildren(theme.theme, languages(changeLanguage))
         for (const [control, name] of [

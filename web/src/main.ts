@@ -38,7 +38,7 @@ async function start() {
   }
 
   main.textContent = t('ui.loading')
-  const mapSection = prepareMap(change, () => dialog.show(sourcesDialog(year)), () => reportingYears)
+  const mapSection = prepareMap(change, () => reportingYears)
   const [map, national, sourcesDialog] = await Promise.all([
     mapSection,
     prepareNational(mapSection, () => updateMap(year), () => reportingYears),
@@ -80,10 +80,13 @@ async function start() {
   )
   const views = [updateMap, updateNational]
   const projectLink = get('.project-link')
+  const sourcesLink = button('', () => dialog.show(sourcesDialog(year)), 'sources')
+  projectLink.before(sourcesLink)
   projectLink.prepend(icon('github'))
 
   function refresh() {
     get('footer strong').textContent = t('ui.group')
+    sourcesLink.textContent = t('ui.sources')
     projectLink.setAttribute('aria-label', t('ui.projectLink'))
     for (const update of views) update(year)
   }

@@ -119,16 +119,14 @@ export function plantLayer(
     occupied: Box[],
     width: number,
     height: number,
-    panelWidth: number,
     centerX: number,
   ) {
     const selected = state.regions.size === 1
     const positions = new Map<string, [number, number]>()
 
-    // A site behind the chart must not pull a cluster or a label to the chart edge.
     const zoomed = state.transform.k > 1
     const maxLeader = zoomed ? 64 : Infinity
-    const [west, north] = transform.invert([panelWidth, 0])
+    const [west, north] = transform.invert([0, 0])
     const [east, south] = transform.invert([width, height])
     const inView = visiblePlants.filter((p) => {
       const point = projected.get(p.plant_id)
@@ -136,7 +134,7 @@ export function plantLayer(
     })
 
     // Reserve space for each label and its leader in the fitted map.
-    const dense = visiblePlants.length * 30000 > (width - panelWidth) * height
+    const dense = visiblePlants.length * 30000 > width * height
     const crowded =
       state.transform.k < 12 &&
       visiblePlants.length > (width < 610 ? 4 : 8) &&

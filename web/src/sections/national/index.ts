@@ -102,7 +102,7 @@ export default async function prepareNational(
       const chart = el('div', 'national-chart')
       const overview = el('div', 'mix-overview')
       const title = el('h3')
-      const range = el('p', 'national-note')
+      const range = el('p', 'national-note mix-range')
       const modes = el('wa-button-group', 'mix-units')
       const percentage = button('%', () => {
         percent = true

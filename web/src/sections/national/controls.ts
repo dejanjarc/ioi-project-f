@@ -24,6 +24,8 @@ export function panelControls(
   filterSource: (source: GenerationFilter) => void,
 ) {
   const heading = el('h2')
+  heading.id = 'national-title'
+  root.setAttribute('aria-labelledby', heading.id)
   const mapSource = el('select', 'map-source')
   get('#filters', container).after(mapSource)
   mapSource.onchange = () => filterSource(mapSource.value as GenerationFilter)
@@ -34,8 +36,16 @@ export function panelControls(
   sourceLabel.htmlFor = chartSource.id
   sourceField.append(sourceLabel, chartSource)
   chartSource.addEventListener('change', () => filterSource(chartSource.value as GenerationFilter))
-  const jump = button('', () => root.scrollIntoView({ block: 'start' }), 'chart-link')
-  const back = button('', () => container.parentElement?.scrollIntoView(), 'map-link')
+  const jump = button(
+    '',
+    () => {
+      root.classList.remove('collapsed')
+      translateToggle()
+      root.scrollIntoView({ block: 'start' })
+    },
+    'chart-link',
+  )
+  const back = button('', () => container.scrollIntoView({ block: 'start' }), 'map-link')
   const content = el('div', 'national-panel-content')
   content.id = 'national-data'
   content.append(sourceField, chart)

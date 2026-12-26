@@ -13,7 +13,6 @@
   display: flex;
   gap: 12px 20px;
   flex-wrap: wrap;
-  margin-top: 12px;
   font-size: 14px;
 }
 :where(.references) .links a,
