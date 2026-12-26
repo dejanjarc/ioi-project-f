@@ -1,4 +1,5 @@
 import type { Section } from '../../app/sections.ts'
+import { yearPicker, type ReportingYears } from '../../app/reporting-year.ts'
 import { period } from '../../charts/plot.ts'
 import { desktop } from '../../app/layout.ts'
 import { panelControls, label } from './controls.ts'
@@ -22,6 +23,7 @@ import './national.css'
 export default async function prepareNational(
   map: Promise<MapSection>,
   updateMap: () => void,
+  reportingYears: () => ReportingYears,
 ): Promise<Section & { loadYear(year: number): Promise<void> }> {
   const [monthlyOil, { state, container, setPeriod }] = await Promise.all([
     loadMonthlyOil().catch((error) => {
@@ -115,6 +117,7 @@ export default async function prepareNational(
       overview.append(title, range, modes, plot)
       const timeline = el('div', 'mix-timeline')
       const controls = el('div', 'national-controls')
+      const reportingYear = yearPicker(reportingYears(), signal)
       const selectedTime = el('strong', 'national-time')
       const currentValue = el('span', 'mix-current')
       const granularity = el('select', 'mix-scale')
@@ -130,7 +133,9 @@ export default async function prepareNational(
       )
       const reading = el('div', 'mix-reading')
       reading.append(selectedTime, currentValue)
-      controls.append(reading, granularity, reset)
+      const periodControls = el('div', 'mix-period-controls')
+      periodControls.append(reportingYear.field, granularity, reset)
+      controls.append(reading, periodControls)
       const slider = el('input')
       slider.type = 'range'
       slider.min = '0'
@@ -252,16 +257,8 @@ export default async function prepareNational(
           value.textContent = measurement(current[i], shareTotal, percent)
         }
         const observed = source ? row.coverage[source] : row.observed
-        const notes = []
-        if (observed < row.expected) {
-          notes.push(t('national.coverage', { observed, expected: row.expected }))
-        }
-        if (percent && shareTotal === null) notes.push(t('national.noShare'))
-        if (!source || source === 'nafta') {
-          if (row.reportedOil) notes.push(t('national.oilMonthly'))
-          else if (row.estimatedOil) notes.push(t('national.oilEstimate'))
-        }
-        note.textContent = notes.join(' ')
+        const incomplete = observed < row.expected || (percent && row.observed < row.expected)
+        note.textContent = incomplete ? t('national.coverage') : ''
       }
 
       function inspect(i: number) {
@@ -328,6 +325,7 @@ export default async function prepareNational(
           ? t('national.sourceTitle', { source: label(source) })
           : t(`national.mix.${scale}`)
         update(state.filter)
+        reportingYear.update()
         for (const [step, key] of [
           [previous, 'previous'],
           [next, 'next'],
@@ -338,7 +336,8 @@ export default async function prepareNational(
         calendar.min = yearDays[0] ?? ''
         calendar.max = yearDays.at(-1) ?? ''
         dayText.textContent = t('national.date')
-        dayLabel.hidden = scale === 'month'
+        const hasPeriods = rows.length > 0
+        dayLabel.hidden = scale === 'month' || !hasPeriods
         granularity.setAttribute('aria-label', t('national.scale'))
         granularity.replaceChildren(
           ...(['hour', 'day', 'month'] as const).map(
@@ -346,6 +345,7 @@ export default async function prepareNational(
           ),
         )
         granularity.value = scale
+        granularity.disabled = reset.disabled = !hasPeriods
         reset.title = t('national.latest')
         reset.setAttribute('aria-label', reset.title)
         slider.setAttribute('aria-label', t(scale === 'hour' ? 'national.hour' : 'national.period'))
@@ -375,7 +375,7 @@ export default async function prepareNational(
         )
         modes.setAttribute('aria-label', t('national.units'))
         modes.setAttribute('role', 'group')
-        overview.hidden = timeline.hidden = !rows.length
+        overview.hidden = track.hidden = ticks.hidden = !hasPeriods
         percentage.setAttribute('aria-label', t('national.share'))
         amount.textContent = unit()
         percentage.setAttribute('aria-pressed', String(percent))

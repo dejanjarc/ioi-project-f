@@ -1,4 +1,5 @@
 import type { DialogView } from './app/dialog.ts'
+import { yearPicker, type ReportingYears } from './app/reporting-year.ts'
 import { colors, type Dataset, type Plant } from './data.ts'
 import { supported, type Series } from './charts/series.ts'
 import { ChartState } from './charts/model.ts'
@@ -97,19 +98,36 @@ function overview(p: Plant, series: Series, hasAnnual: boolean, signal: AbortSig
   return hero
 }
 
-export function plantDetails(data: Dataset, year: number, plant: Plant): DialogView {
-  const series = data.seriesFor(plant.plant_id, year)
-  const reported = data.annualFor(plant.plant_id, year)
-  const calculated = reported?.value == null ? annualOutput(data, plant, year) : null
-  const annual = reported?.value ?? calculated?.value
-  const hasMonthly = supported(series, 'month')
-  const state = new ChartState(series, plant.source_type === 'pumped_storage' ? 'hours' : 'seasons')
-  state.yearly = annual != null
-  const { events } = referencesFor(plant, year)
+export function plantDetails(data: Dataset, plant: Plant, years: ReportingYears): DialogView {
+  let previous: ChartState | undefined
 
   return {
     title: () => plant.label,
     render(container, signal, navigate) {
+      const year = years.current()
+      const series = data.seriesFor(plant.plant_id, year)
+      const reported = data.annualFor(plant.plant_id, year)
+      const calculated = reported?.value == null ? annualOutput(data, plant, year) : null
+      const annual = reported?.value ?? calculated?.value
+      const hasMonthly = supported(series, 'month')
+      const comparisonMode = plant.source_type === 'pumped_storage' ? 'hours' : 'seasons'
+      const state =
+        previous?.series === series
+          ? previous
+          : new ChartState(series, previous?.comparison ?? comparisonMode)
+      if (state !== previous) {
+        state.yearly = annual != null && (previous?.yearly !== false || !hasMonthly)
+        if (previous) {
+          if (supported(series, previous.resolution)) state.resolution = previous.resolution
+          state.setMonth(`${year}${previous.month.slice(4)}`)
+          const date = `${year}${previous.date.slice(4)}`
+          if (series.hours.has(date)) state.date = date
+          else if (previous.date.endsWith('-02-29') && series.hours.has(`${year}-02-28`))
+            state.date = `${year}-02-28`
+        }
+        previous = state
+      }
+      const { events } = referencesFor(plant, year)
       const color = colors[plant.source_type]
       container.classList.add('plant-details')
       container.style.setProperty('--source', color)
@@ -118,6 +136,7 @@ export function plantDetails(data: Dataset, year: number, plant: Plant): DialogV
       container.addEventListener('touchmove', tip.hide, { signal })
 
       const main = el('section', 'production')
+      const yearControl = yearPicker(years, signal).field
       const extra = el('section')
       const info = el('div', 'context')
 
@@ -160,7 +179,9 @@ export function plantDetails(data: Dataset, year: number, plant: Plant): DialogV
 
       if (!hasMonthly) extra.remove()
       if (!hasMonthly && !summary) {
-        main.append(el('p', 'muted', t('chart.noYear', { year })))
+        const toolbar = el('div', 'chart-tools')
+        toolbar.append(yearControl)
+        main.append(toolbar, el('p', 'muted', t('chart.noYear', { year })))
         return
       }
 
@@ -175,6 +196,7 @@ export function plantDetails(data: Dataset, year: number, plant: Plant): DialogV
       const basis = measurementBasis(providers)
       const redraw = production(main, {
         ...charts,
+        yearControl,
         annual: summary,
         monthlyBasis: basis ? el('p', 'muted basis', basis) : undefined,
         onYearlyChange(yearly) {

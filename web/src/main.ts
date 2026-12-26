@@ -1,6 +1,7 @@
 import '@fontsource-variable/roboto'
 import './style.css'
 import { createDialog } from './app/dialog.ts'
+import type { ReportingYears } from './app/reporting-year.ts'
 import type { Section } from './app/sections.ts'
 import { prepareSources } from './sources.ts'
 import { init, setLanguage, t, type Language } from './i18n.ts'
@@ -21,23 +22,37 @@ async function start() {
   function change(language: Language) {
     setLanguage(language)
     refresh()
-    dialog.translate()
+    dialog.refresh('.languages [aria-pressed=true]')
     if (!dialog.open) {
       get('header').querySelector<HTMLButtonElement>('.languages [aria-pressed=true]')?.focus()
     }
   }
 
   main.textContent = t('ui.loading')
-  const mapSection = prepareMap(change, () => dialog.show(sourcesDialog(year)))
+  const mapSection = prepareMap(change, () => dialog.show(sourcesDialog(year)), () => reportingYears)
   const [map, national, sourcesDialog] = await Promise.all([
     mapSection,
-    prepareNational(mapSection, () => updateMap(year)),
+    prepareNational(mapSection, () => updateMap(year), () => reportingYears),
     prepareSources(),
   ])
   const years = [...new Set([...(map.years ?? []), ...(national.years ?? [])])].sort(
     (a, b) => b - a,
   )
   let year = years[0] ?? new Date().getFullYear()
+  let yearRequest = 0
+  const reportingYears: ReportingYears = {
+    available: years,
+    current: () => year,
+    async select(next) {
+      const request = ++yearRequest
+      if (next === year) return
+      await Promise.all([map.loadYear(next), national.loadYear(next)])
+      if (request !== yearRequest || controller.signal.aborted) return
+      year = next
+      refresh()
+      dialog.refresh('.reporting-year select')
+    },
+  }
   await Promise.all([map.loadYear(year), national.loadYear(year)])
   main.replaceChildren()
 
@@ -55,49 +70,12 @@ async function start() {
     controller.signal,
   )
   const views = [updateMap, updateNational]
-  const yearField = el('label', 'reporting-year')
-  const yearLabel = el('span')
-  const yearSelect = el('select')
-  yearSelect.append(...years.map((value) => new Option(String(value))))
-  yearSelect.value = String(year)
-  yearField.append(yearLabel, yearSelect)
-  const yearStatus = el('span', 'reporting-status')
-  yearStatus.setAttribute('role', 'status')
-  get('.map-tools').prepend(yearField, yearStatus)
-  let yearRequest = 0
-  let status: 'loading' | 'error' | undefined
-
-  yearSelect.addEventListener('change', async () => {
-    const next = Number(yearSelect.value)
-    const request = ++yearRequest
-    status = 'loading'
-    translateYear()
-    try {
-      await Promise.all([map.loadYear(next), national.loadYear(next)])
-      if (request !== yearRequest || controller.signal.aborted) return
-      year = next
-      status = undefined
-      refresh()
-    } catch (error) {
-      if (request !== yearRequest || controller.signal.aborted) return
-      console.error(error)
-      yearSelect.value = String(year)
-      status = 'error'
-      translateYear()
-    }
-  })
   const projectLink = get('.project-link')
   projectLink.prepend(icon('github'))
-
-  function translateYear() {
-    yearLabel.textContent = t('ui.year')
-    yearStatus.textContent = status ? t(`ui.${status}`) : ''
-  }
 
   function refresh() {
     get('footer strong').textContent = t('ui.group')
     projectLink.setAttribute('aria-label', t('ui.projectLink'))
-    translateYear()
     for (const update of views) update(year)
   }
   refresh()

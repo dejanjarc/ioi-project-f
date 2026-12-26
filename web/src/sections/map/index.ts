@@ -6,6 +6,7 @@ import type { Section } from '../../app/sections.ts'
 import type { DialogView } from '../../app/dialog.ts'
 import { t, type Language } from '../../i18n.ts'
 import { createThemeSwitch } from '../../app/header.ts'
+import type { ReportingYears } from '../../app/reporting-year.ts'
 import { button, el, get, icon, languages } from '../../ui.ts'
 import { exchanges, type HeatPeriod } from '../../map/layers.ts'
 import { normalize } from '../../data.ts'
@@ -30,6 +31,7 @@ const historicalHours = import.meta.glob<string>('../../../../data/*_plant_hourl
 export default async function prepareMap(
   changeLanguage: (language: Language) => void,
   showSources: () => void,
+  reportingYears: () => ReportingYears,
 ): Promise<MapSection> {
   let incomplete = false
   function unavailable(error: unknown) {
@@ -97,7 +99,7 @@ export default async function prepareMap(
       notice.role = 'status'
       tools.after(notice)
       map = createMap(container, signal, data, state, trade, (plant) => {
-        showDialog(plantDetails(data, state.year, plant))
+        showDialog(plantDetails(data, plant, reportingYears()))
       })
       const refresh = map.translate
       function mapGuide(): DialogView {

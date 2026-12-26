@@ -16,10 +16,8 @@
       "total": "Total for the sources shown",
       "noYear": "National hourly data are unavailable for {year}.",
       "oilEstimate": "Some 2025 hourly oil values are estimates based on monthly totals from ENTSO-E.",
-      "oilMonthly": "Oil: published monthly total from Energy-Charts (ENTSO-E data).",
       "oilMonthlyLink": "Published monthly oil totals",
       "partialMix": "Partial total",
-      "noShare": "Shares are unavailable when coverage is incomplete.",
       "credit": "Hatched periods have incomplete coverage. The chart adds the reported values for each source and labels an incomplete mix as a partial total. Mix coverage counts the hours with data for all sources where hourly data are needed.",
       "sources": {
         "jedrska": "Nuclear generation",
@@ -57,7 +55,7 @@
       "period": "Selected period",
       "latest": "Go to latest period",
       "slovenia": "Slovenia",
-      "coverage": "Coverage: {observed} of {expected} hours.",
+      "coverage": "Data are missing for the selected period.",
       "incomplete": "Totals include only hours with readings for every source.",
       "unavailable": "National production data could not be loaded.",
       "signed": "Shares are unavailable for periods with negative output."
@@ -601,10 +599,8 @@
       "total": "Skupaj za prikazane vire",
       "noYear": "Državni urni podatki za leto {year} niso na voljo.",
       "oilEstimate": "Nekatere urne vrednosti proizvodnje iz nafte za leto 2025 so ocene na podlagi mesečnih vsot ENTSO-E.",
-      "oilMonthly": "Nafta: objavljena mesečna vsota portala Energy-Charts (podatki ENTSO-E).",
       "oilMonthlyLink": "Objavljene mesečne vsote proizvodnje iz nafte",
       "partialMix": "Delna vsota",
-      "noShare": "Deleži pri nepopolni pokritosti niso na voljo.",
       "credit": "Šrafirana obdobja imajo nepopolno pokritost. Graf sešteje objavljene vrednosti za vsak vir in nepopolno sestavo označi kot delno vsoto. Pri sestavi štejejo ure s podatki za vse vire, za katere so potrebni urni podatki.",
       "sources": {
         "jedrska": "Jedrska proizvodnja",
@@ -642,7 +638,7 @@
       "period": "Izbrano obdobje",
       "latest": "Na zadnje obdobje",
       "slovenia": "Slovenija",
-      "coverage": "Pokritost: {observed} od {expected} ur.",
+      "coverage": "Za izbrano obdobje manjkajo podatki.",
       "incomplete": "Vsote vključujejo le ure z meritvami za vse vire.",
       "unavailable": "Podatkov o proizvodnji v Sloveniji ni bilo mogoče naložiti.",
       "signed": "Deleži za obdobja z negativno proizvodnjo niso na voljo."

@@ -111,7 +111,8 @@
   background: var(--subtle);
 }
 .mix-overview[hidden],
-.mix-timeline[hidden] {
+.mix-track[hidden],
+.mix-ticks[hidden] {
   display: none;
 }
 .mix-units {
@@ -123,20 +124,31 @@
   font-size: 12px;
   border-radius: 20px;
 }
-.national-controls {
+.national-controls,
+.mix-period-controls {
   display: flex;
   align-items: center;
   gap: 6px;
 }
+.national-controls {
+  flex-wrap: wrap;
+}
+.mix-period-controls {
+  margin-inline-start: auto;
+}
 .mix-reading {
-  margin-right: auto;
   min-width: 0;
 }
 .national-time {
   font-size: 13px;
 }
-#national .mix-scale {
+#national .mix-period-controls .reporting-year label {
+  display: flex;
+  gap: 6px;
+}
+#national .mix-period-controls select {
   flex: 0 1 auto;
+  min-height: 28px;
   font-size: 12px;
   padding: 4px;
   background: var(--surface);
@@ -390,9 +402,10 @@
   .national-time {
     font-size: 14px;
   }
-  #national .mix-scale {
-    flex: none;
-    max-width: 42%;
+  #national .mix-period-controls select {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 16px;
   }
   #national .mix-date {
     font-size: 13px;

@@ -7,6 +7,7 @@ import { supported, type Observation, type Resolution } from './series.ts'
 
 interface ProductionOptions extends ChartOptions {
   annual?: HTMLElement
+  yearControl: HTMLElement
   monthlyBasis?: HTMLElement
   onYearlyChange?: (yearly: boolean) => void
   annotations?: Annotations
@@ -173,7 +174,7 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     } else {
       timeline.hidden = true
     }
-    controls.append(tabs)
+    controls.append(options.yearControl, tabs)
     toolbar.replaceChildren(heading, controls)
     description.textContent = yearly ? '' : instructions(mode)
     description.hidden = !description.textContent
