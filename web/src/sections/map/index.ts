@@ -95,6 +95,13 @@ export default async function prepareMap(
       const heat = get<HTMLInputElement>('#show-heat', options)
       const flows = get<HTMLInputElement>('#show-flows', options)
       const key = get('.flow-key', container)
+      const exchangeYear = el('select')
+      const years = [...trade.keys()].sort((a, b) => b - a)
+      exchangeYear.append(...years.map((year) => new Option(String(year))))
+      exchangeYear.onchange = () => {
+        state.exchangeYear = Number(exchangeYear.value)
+        refresh()
+      }
       heat.onchange = () => {
         state.heat = heat.checked
         refresh()
@@ -128,7 +135,10 @@ export default async function prepareMap(
         options.setAttribute('aria-label', t('map.layers'))
         get('label[for="show-heat"] span', options).textContent = t('map.heat')
         get('label[for="show-flows"] span', options).textContent = t('map.flows')
-        flows.disabled = !trade.has(year)
+        state.exchangeYear ??= trade.has(year) ? year : years[0]
+        exchangeYear.value = String(state.exchangeYear)
+        exchangeYear.setAttribute('aria-label', [t('map.flows'), t('ui.year')].join(', '))
+        flows.disabled = !trade.size
         flows.title = flows.disabled ? t('map.noTrade') : ''
         heat.checked = state.heat
         flows.checked = state.flows && !flows.disabled
@@ -136,6 +146,7 @@ export default async function prepareMap(
         key.replaceChildren(
           el('span', 'imports', t('map.imports')),
           el('span', 'exports', t('map.exports')),
+          exchangeYear,
         )
         refresh()
       }
