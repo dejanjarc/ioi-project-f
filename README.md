@@ -28,6 +28,10 @@ statistical region or power plant on the map, then use the charts to compare pro
 
 ## 1. Section for users
 
+[Open Electricity in Slovenia](https://ioi.dejay.eu/)
+
+If the public site is unavailable, you can [run the site locally](#run-locally).
+
 <a name="features"></a>
 
 ### Features
@@ -253,6 +257,18 @@ The public [ELES hourly reports](https://www.eles.si/porocila-o-obratovanju) gro
 <a name="run-locally"></a>
 
 ### Run locally
+
+#### With Docker
+
+Install Docker Desktop or Docker Engine with Docker Compose. From the repository root, run
+
+```sh
+docker compose up --build -d
+```
+
+Open [the local site](http://127.0.0.1:8080/). To stop it, run `docker compose down` from the same directory.
+
+#### With Node.js and Python
 
 Use Node.js 24 LTS with its bundled npm. The minimum supported Node.js version is 22.18.
 Install Python 3.10 or later as `python3`. Python needs the Europe/Ljubljana time zone database.
