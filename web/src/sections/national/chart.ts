@@ -29,8 +29,8 @@ export function drawProduction(
 ) {
   const width = plot.clientWidth
   const height = desktop() ? Math.max(104, plot.clientHeight || Math.round(width * 0.4)) : 212
-  const left = 16
-  const right = width - 55
+  const left = 25
+  const right = width - 65
   const bottom = height - 25
   plot.replaceChildren()
   if (!rows.length || right <= left) return () => {}
@@ -66,7 +66,7 @@ export function drawProduction(
         )
         .tickFormat((tick) => number(percent ? +tick : +tick * energyFactor))
         .tickSize(left - right)
-        .tickPadding(5),
+        .tickPadding(9),
     )
 
   const tickStep = Math.max(1, Math.ceil(rows.length / Math.max(1, (right - left) / 58)))
@@ -164,8 +164,8 @@ export function drawProduction(
   mark.append('line').attr('y1', 10).attr('y2', bottom)
   const nationalDot = mark
     .append('circle')
-    .attr('r', 4)
-    .attr('fill', source ? sources[source] : 'var(--ink)')
+    .attr('r', 3)
+    .attr('fill', source ? sources[source] : 'var(--muted)')
   function move(i: number) {
     mark.attr('transform', `translate(${x(i)},0)`)
     const value = national[i]

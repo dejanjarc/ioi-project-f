@@ -9,12 +9,12 @@
   padding: 8px 16px;
   border-inline-end: 1px solid var(--border);
   background: var(--surface);
-  border-top: 3px solid var(--editorial-rule);
+  border-top: 3px solid var(--signal);
   font-size: 14px;
   scrollbar-width: thin;
 }
 #national h2 {
-  font: 600 26px / 1.05 var(--editorial-serif);
+  font: 650 23px / 1.15 var(--font-sans);
   letter-spacing: -0.02em;
 }
 .national-header {
@@ -33,7 +33,7 @@
 .national-toggle {
   display: flex;
   flex: none;
-  color: var(--teal);
+  color: var(--accent);
   padding: 6px;
 }
 .national-toggle .icon {
@@ -57,7 +57,7 @@
 }
 #national h3 {
   margin: 0;
-  font: 600 18px / 1.2 var(--editorial-serif);
+  font: 600 18px / 1.2 var(--font-sans);
 }
 .national-note {
   color: var(--muted);
@@ -77,14 +77,12 @@
 #national .national-field label {
   flex: none;
 }
-#national select,
 #national input[type="date"] {
   min-width: 0;
   padding: 4px 6px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  text-overflow: ellipsis;
+  background: var(--subtle);
+  border: 1px solid var(--control-edge);
+  border-radius: 5px;
 }
 #national select {
   flex: 1;
@@ -150,6 +148,8 @@
 }
 .mix-overview .mix-credit {
   grid-area: credit;
+  color: var(--ink);
+  padding-top: 3px;
 }
 .mix-plot {
   grid-area: plot;
@@ -172,14 +172,13 @@
   margin-inline-start: auto;
 }
 #national .mix-period-controls select {
-  min-height: 24px;
-  padding: 2px 4px;
+  min-height: 30px;
+  padding-block: 2px;
 }
 .mix-reading {
   min-width: 0;
 }
 .national-time {
-  font-family: var(--font-mono);
   font-size: 13px;
 }
 #national .mix-period-controls .reporting-year label {
@@ -188,8 +187,7 @@
 }
 #national .mix-period-controls select {
   flex: 0 1 auto;
-  font-size: 12px;
-  background: var(--surface);
+  font-size: 13px;
 }
 .mix-reset {
   padding: 2px;
@@ -201,28 +199,30 @@
 .mix-slider {
   width: 100%;
   margin: 0;
-  accent-color: var(--teal);
+  min-height: 20px;
+  outline-offset: -2px;
+  border-radius: 6px;
 }
 .mix-ticks {
   display: flex;
   justify-content: space-between;
   padding-top: 2px;
-  font-family: var(--font-mono);
   background:
     repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 5px) no-repeat top / 100%
     4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .mix-ticks.monthly {
-  padding: 0 5px;
+  padding: 0;
   background: none;
 }
 .mix-bar span {
   border-radius: 0 2px 2px 0;
 }
 .mix-ticks.monthly span {
-  min-width: 1ch;
+  width: 16px;
+  border-radius: 4px;
   text-align: center;
 }
 .mix-ticks.monthly span::before {
@@ -233,23 +233,32 @@
   margin: 0 auto 1px;
   background: var(--border);
 }
+.mix-ticks.monthly .selected {
+  background: var(--signal);
+  color: var(--navy);
+  font-weight: 700;
+}
+.mix-ticks.monthly .selected::before {
+  background: transparent;
+}
 #national .mix-date {
   display: flex;
   align-items: center;
   gap: 6px;
   justify-content: flex-end;
-  font-size: 11px;
+  font-size: 12px;
 }
 #national .mix-date[hidden] {
   display: none;
 }
 #national .mix-date input {
   padding: 2px 4px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .national-chart svg text {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-size: 12px;
   fill: var(--ink);
 }
 
@@ -270,6 +279,8 @@
 
 .national-cursor line {
   stroke: var(--ink);
+  stroke-opacity: 0.55;
+  stroke-dasharray: 4 3;
 }
 
 .national-grid .tick line {
@@ -277,7 +288,8 @@
 }
 
 .national-cursor circle {
-  stroke: var(--surface);
+  stroke-width: 1.25;
+  stroke: var(--plot-surface);
 }
 
 .national-time,
@@ -297,12 +309,11 @@
 }
 .national-values li {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 64px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 82px;
   align-items: center;
   gap: 6px;
 }
 .national-values strong {
-  font-family: var(--font-mono);
   font-weight: 600;
   text-align: right;
   white-space: nowrap;
@@ -381,8 +392,8 @@
   .national-panel-content {
     gap: 10px;
   }
-  .national-header h2 {
-    font-size: 23px;
+  #national h2 {
+    font-size: clamp(18px, 5vw, 23px);
   }
   .national-header .map-link {
     flex: none;
@@ -395,7 +406,6 @@
   #national select,
   #national .mix-date input {
     min-height: 44px;
-    padding-inline: 8px;
     font-size: 16px;
   }
   .mix-overview {
@@ -411,9 +421,6 @@
     min-height: 40px;
     font-size: 14px;
   }
-  .mix-plot svg text {
-    font-size: 11px;
-  }
   .mix-track {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
@@ -421,7 +428,7 @@
   }
   .mix-step {
     display: flex;
-    color: var(--teal);
+    color: var(--accent);
   }
   .mix-step,
   .mix-slider,
@@ -439,19 +446,32 @@
     height: 20px;
   }
   .mix-ticks {
-    margin: -6px 44px 4px;
+    margin: 0 44px 4px;
+  }
+  .mix-reading {
+    flex-basis: 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-block: 6px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .mix-period-controls {
+    margin-inline-start: 0;
   }
   .mix-current {
     display: block;
+    font-size: 17px;
     font-weight: 650;
-    color: var(--teal);
+    color: var(--accent);
   }
   .national-time {
     font-size: 14px;
   }
   #national .mix-period-controls select {
     min-height: 44px;
-    padding-inline: 8px;
     font-size: 16px;
   }
   #national .mix-date {

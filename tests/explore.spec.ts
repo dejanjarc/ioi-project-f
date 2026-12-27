@@ -59,6 +59,7 @@ test('Map, temporal drill-down, localization and return to the same selection', 
   const newPoint = await pointIn(page, 'SI036')
   await page.mouse.click(newPoint.x, newPoint.y)
   await expect(page.locator('.keyboard-select')).toHaveValue('SI036')
+  await expect(page.locator('.keyboard-select')).toHaveClass(/filtered/)
   await expect(page.locator('.pin:visible')).toHaveCount(7)
   await expect(page.locator('#selection')).toHaveCount(0)
   await expect(page.locator('[data-label="teb"] text')).toContainText('Brestanica')
@@ -94,6 +95,7 @@ test('Map, temporal drill-down, localization and return to the same selection', 
   await page.keyboard.press('Escape')
   await expect(modal).not.toBeVisible()
   await expect(page.locator('.keyboard-select')).toHaveValue('SI036')
+  await expect(page.locator('.keyboard-select')).toHaveClass(/filtered/)
   expect(
     await page.locator('.country').evaluate((el) => el.parentElement?.getAttribute('transform')),
   ).toBe(transform)

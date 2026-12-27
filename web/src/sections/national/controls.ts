@@ -85,7 +85,10 @@ export function panelControls(
       mapSource.setAttribute('aria-label', t('map.filters'))
       mapSource.replaceChildren(...sourceOptions(true))
     }
-    chartSource.value = mapSource.value = filter
+    for (const select of [chartSource, mapSource]) {
+      select.value = filter
+      select.classList.toggle('filtered', !!filter)
+    }
   }
   return { update, chartSource }
 }

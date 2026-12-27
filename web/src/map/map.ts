@@ -320,6 +320,7 @@ export function createMap(
       ...available.map(([id, feature]) => new Option(feature.properties.name, id)),
     )
     chooser.value = state.regions.values().next().value ?? ''
+    chooser.classList.toggle('filtered', !!chooser.value)
   }
 
   function refreshFilters() {

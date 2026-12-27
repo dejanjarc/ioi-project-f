@@ -5,7 +5,7 @@ import { desktop } from '../../app/layout.ts'
 import { panelControls, label } from './controls.ts'
 import { timelineFor } from './timeline.ts'
 import { date, number, t } from '../../i18n.ts'
-import { button, el } from '../../ui.ts'
+import { button, el, syncRange } from '../../ui.ts'
 import { loadMonthlyOil, loadProduction, productionYears } from './assets.ts'
 import { drawProduction } from './chart.ts'
 import {
@@ -188,7 +188,7 @@ export default async function prepareNational(
               ? { month: 'short', day: 'numeric' }
               : { dateStyle: 'long' },
         )
-        return scale === 'hour' ? `${dateLabel} · ${period(row.local, 'hour')}` : dateLabel
+        return scale === 'hour' ? `${dateLabel}, ${period(row.local, 'hour')}` : dateLabel
       }
 
       function valueRow(
@@ -229,6 +229,11 @@ export default async function prepareNational(
         previous.disabled = index === 0
         next.disabled = index >= periods.length - 1
         slider.value = String(cursor)
+        syncRange(slider)
+        if (scale === 'month') {
+          ticks.querySelector('.selected')?.classList.remove('selected')
+          ticks.children[cursor]?.classList.add('selected')
+        }
         const row = rows[cursor]
         setPeriod(row ? { scale, key: row.key } : undefined)
         if (!row) {
@@ -248,7 +253,7 @@ export default async function prepareNational(
           ? '—'
           : measurement(selected, shareTotal, percent && !!source)
         if (!percent && !source && row.total !== null && shareTotal === null) {
-          currentValue.textContent += ` · ${t('national.partialMix')}`
+          currentValue.textContent += `, ${t('national.partialMix')}`
         }
         const current = valueRows.map(({ read }) => read(row))
         const max = Math.max(0, ...current.map((value) => Math.abs(value ?? 0)))
@@ -356,7 +361,7 @@ export default async function prepareNational(
           first && last
             ? scale === 'hour'
               ? date(day, { dateStyle: 'long' })
-              : `${timeLabel(first, true)} – ${timeLabel(last)} · ${t('national.slovenia')}`
+              : `${t('national.slovenia')}, ${timeLabel(first, true)}–${timeLabel(last, true)} ${year}`
             : ''
         const monthly = scale === 'month'
         ticks.classList.toggle('monthly', monthly)
