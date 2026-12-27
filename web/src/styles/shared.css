@@ -1,34 +1,35 @@
 :root {
-  font-family: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
+  font-family: var(--font-sans);
   --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
   --font-serif: "IBM Plex Serif", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --editorial-serif: var(--font-serif);
-  --surface: #fffcf6;
-  --subtle: #f4efe6;
-  --hover: #eee7dc;
+  font-variant-numeric: tabular-nums;
+  --navy: #102750;
+  --signal: #ffbf3c;
+  --surface: #fffef9;
+  --subtle: #f0f3f8;
+  --hover: #e2eaf7;
   --plot-surface: #fff;
-  --editorial-rule: #a05234;
+  --ink: #122443;
+  --muted: #43516a;
+  --border: #cdd5e0;
+  --control-edge: #8290a7;
+  --accent: #194993;
+  --shadow: 0 2px 3px #1027500d, 0 6px 16px #10275014;
   color: var(--ink);
   background: var(--surface);
-  --ink: #242a29;
-  --muted: #535e5a;
-  --border: #dcd7cc;
-  --teal: #086968;
-  --shadow: 0 3px 6px #19334c08, 0 8px 26px #18394a0d;
   font-synthesis: none;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #f0f6fa;
-  --muted: #b5c8d6;
-  --border: #394f60;
-  --teal: #68d6c6;
-  --surface: #182b3a;
-  --subtle: #263c4b;
-  --hover: #344f60;
-  --plot-surface: #192e3d;
-  --editorial-rule: #dc9573;
+  --ink: #f5f4ed;
+  --muted: #b7c5df;
+  --border: #354867;
+  --control-edge: #7086a9;
+  --accent: #99c4ff;
+  --surface: #101e36;
+  --subtle: #1b2c49;
+  --hover: #263d61;
+  --plot-surface: #0c1930;
   --shadow: 0 6px 22px #0003;
 }
 * {
@@ -51,14 +52,12 @@ svg {
   display: block;
 }
 h1 {
-  font-family: var(--font-serif);
   font-size: clamp(21px, 1.8vw, 31px);
   letter-spacing: -0.043em;
   font-weight: 600;
   line-height: 1.13;
 }
 h2 {
-  font-family: var(--font-serif);
   font-size: 22px;
   line-height: 1.2;
   font-weight: 600;
@@ -100,7 +99,7 @@ main:focus {
 footer {
   display: flex;
   align-items: center;
-  padding: 6px 12px;
+  padding: 8px 14px;
   gap: 8px;
   background: var(--surface);
   color: var(--muted);
@@ -109,18 +108,26 @@ footer {
 }
 footer strong {
   white-space: nowrap;
-  color: var(--teal);
+  font-weight: 550;
+  color: var(--ink);
+}
+footer :is(.sources, .project-link) {
+  min-height: 36px;
+  padding: 8px 4px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+footer :is(.sources, .project-link):hover {
+  color: var(--ink);
 }
 footer .sources {
   margin-inline-start: auto;
   flex: none;
-  min-height: 28px;
-  padding: 0;
   background: transparent;
-  color: var(--teal);
   white-space: nowrap;
   text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .project-link {
   display: inline-flex;
@@ -128,8 +135,17 @@ footer .sources {
   align-items: center;
   align-self: center;
   gap: 4px;
-  color: var(--teal);
-  text-underline-offset: 3px;
+}
+@media (max-width: 640px) {
+  footer {
+    flex-wrap: wrap;
+    padding: 4px 10px 8px;
+    row-gap: 0;
+  }
+  footer span {
+    order: 1;
+    width: 100%;
+  }
 }
 .project-link .icon {
   width: 15px;

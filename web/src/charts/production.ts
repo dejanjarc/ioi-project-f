@@ -1,6 +1,6 @@
 import { extent } from 'd3'
 import { date, t } from '../i18n.ts'
-import { button, el } from '../ui.ts'
+import { button, el, syncRange } from '../ui.ts'
 import type { ChartOptions } from './model.ts'
 import { dailyTotalUnavailable, drawPlot, period, type Annotations } from './plot.ts'
 import { supported, type Observation, type Resolution } from './series.ts'
@@ -85,6 +85,7 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     track.append(mobileDate, input, captions)
 
     const updateLabel = () => {
+      syncRange(input)
       const atStart = input.value === input.min
       const atEnd = input.value === input.max
       previous.disabled = atStart

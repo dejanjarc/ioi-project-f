@@ -353,6 +353,7 @@ test('The menu bar and plain sources link fit on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/')
   const menu = page.locator('header')
+  await expect(page.locator('.atlas-title')).toBeInViewport()
   await expect(menu.locator('h1, select')).toHaveCount(0)
   for (const name of ['Dark mode', 'Guide', 'Electricity generation', 'SL']) {
     await expect(menu.getByRole('button', { name, exact: true })).toBeInViewport()
@@ -571,6 +572,14 @@ test('Zoomed layouts keep controls separate and leave browser zoom available', a
     [320, 520],
   ]) {
     await page.setViewportSize({ width, height })
+    const title = await page.locator('.atlas-title').boundingBox()
+    const nav = await page.locator('.map-tools-nav').boundingBox()
+    const settings = await page.locator('.settings').boundingBox()
+    if (!title || !nav || !settings) throw Error('Missing header controls')
+    expect(title.x).toBeLessThanOrEqual(36)
+    await expect(page.locator('.atlas-title')).toHaveCSS('text-align', 'left')
+    if (width >= 610) expect(title.x + title.width).toBeLessThan(nav.x)
+    expect(nav.x + nav.width).toBeLessThan(settings.x)
     const collisions = await page.evaluate(() => {
       const controls = [
         ...document.querySelectorAll(
