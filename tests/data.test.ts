@@ -11,7 +11,7 @@ import { ChartState } from '../web/src/charts/model.ts'
 import { annualOutput, exchanges, periodReading } from '../web/src/map/layers.ts'
 import { State } from '../web/src/state.ts'
 import { seasons } from '../web/src/charts/comparison.ts'
-import { nearestSpace, overlaps, place } from '../web/src/map/labels.ts'
+import { connector, nearestSpace, overlaps, place } from '../web/src/map/labels.ts'
 
 const read = (file: string) => readFileSync(`data/${file}`, 'utf8')
 const register = csvParse(read('plants.csv'))
@@ -188,6 +188,22 @@ test('Each waterway is continuous and both Drava canals connect at both ends', (
     assert.ok(drava.has(points[0].join(',')), name)
     assert.ok(drava.has(points[points.length - 1].join(',')), name)
   }
+})
+
+test('Plant leaders reject intervening dots, callouts and previously routed lines', () => {
+  const dot = { x: 3, y: 33, w: 14, h: 14 }
+  const label = { x: 70, y: 29, w: 60, h: 22 }
+  const route = connector(dot, label, [dot])
+  assert.ok(route)
+  assert.deepEqual([route.x, route.y], [10, 40])
+  for (const obstacle of [
+    { x: 34, y: 33, w: 14, h: 14 },
+    { x: 24, y: 19, w: 40, h: 22 },
+  ]) assert.equal(connector(dot, label, [dot, obstacle]), undefined)
+  const above = { x: 33, y: 0, w: 14, h: 14 }
+  const below = { x: 21, y: 65, w: 50, h: 22 }
+  assert.equal(connector(above, below, route.sections), undefined)
+  assert.ok(connector(above, { ...below, y: 14 }, route.sections))
 })
 
 test('Bounded placement rejects distant gaps behind an obstruction', () => {

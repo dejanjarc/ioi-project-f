@@ -896,6 +896,35 @@ test('The chart stays collapsed after resizing and restores its filter when reop
   )
 })
 
+test('Hover and focus isolate the same plant, connector and marker', async ({ page }) => {
+  await page.goto('/')
+  const pin = page.locator('[data-plant=spte_siska]')
+  const label = page.locator('[data-label=spte_siska]')
+  const other = page.locator('[data-label=se_siska]')
+  for (const [theme, target] of [
+    ['light', label.locator('text')],
+    ['dark', pin.locator('circle')],
+  ] as const) {
+    if (theme === 'dark') await page.locator('.theme').click()
+    await target.hover()
+    await expect(label.locator('.leader')).toHaveCSS('stroke-width', '2.5px')
+    await expect(other).toHaveCSS('opacity', '0.35')
+    await expect(pin).toHaveClass(/active/)
+    await expect(page.locator('.plant-highlight use').last()).toHaveAttribute('href', '#dot-spte_siska')
+    if (process.env.IOI_SCREENSHOTS)
+      await page.screenshot({ path: test.info().outputPath(`map-hover-${theme}.png`) })
+    await page.mouse.move(0, 0)
+    await expect(other).toHaveCSS('opacity', '1')
+  }
+  for (const target of [label, pin]) {
+    await target.focus()
+    await expect(label).toHaveClass(/active/)
+    await expect(other).toHaveCSS('opacity', '0.35')
+    await target.blur()
+    await expect(other).toHaveCSS('opacity', '1')
+  }
+})
+
 test('Plant labels show their source colour in both themes and intensify on focus', async ({
   page,
 }) => {

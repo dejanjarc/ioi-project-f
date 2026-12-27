@@ -4,7 +4,22 @@ import { t } from '../i18n.ts'
 import type { State } from '../state.ts'
 import type { tooltip } from '../ui.ts'
 import { clusterLayer, groupPlants } from './clusters.ts'
-import { centeredBox, nearestSpace, overlaps, place, type Box } from './labels.ts'
+import { connector, labelHeight, nearestSpace, overlaps, place, type Box, type Direction } from './labels.ts'
+
+// Prefer opposite banks for adjacent stations. Obstacles can override these directions.
+const anchors: Record<string, Direction> = {
+  se_siska: [-1, -1],
+  spte_siska: [1, -1],
+  mavcice: [0, -1],
+  te_tol: [1, 0],
+  vrhovo: [-1, -1],
+  bostanj: [-1, 0],
+  arto_blanca: [-1, 1],
+  teb: [0, -1],
+  nek: [1, -1],
+  he_krsko: [1, 0],
+  he_brezice: [1, 1],
+}
 
 /** Position plant markers, clusters and labels without rebuilding the terrain. */
 export function plantLayer(
@@ -33,9 +48,10 @@ export function plantLayer(
     .attr('data-plant', (p) => p.plant_id)
     .attr('role', 'button')
     .attr('tabindex', 0)
-  pins.append('line').attr('class', 'pin-leader').attr('pointer-events', 'none')
+    .attr('id', (p) => `dot-${p.plant_id}`)
   pins.append('path').attr('d', 'M-12,-12h24v24h-24Z').attr('fill', 'transparent')
   pins.append('circle').attr('class', 'plant-dot').attr('r', 5.5)
+  pins.append('path').attr('d', 'M-1.25 0h2.5').attr('class', 'anchor')
 
   const labels = labelLayer
     .selectAll<SVGGElement, Plant>('g')
@@ -43,12 +59,27 @@ export function plantLayer(
     .join('g')
     .attr('class', 'label')
     .attr('data-label', (p) => p.plant_id)
-    .attr('aria-hidden', 'true')
-  labels.append('line')
-  labels.append('rect').attr('rx', 6)
+    .attr('id', (p) => `callout-${p.plant_id}`)
+    .attr('role', 'button')
+    .attr('tabindex', -1)
+  labels.append('line').attr('class', 'casing')
+  labels.append('line').attr('class', 'leader')
+  labels.append('rect').attr('rx', 4)
   labels.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em')
 
+  const clusters = clusterLayer(root, tip, expand)
+  // Paint the active pair last without moving focused nodes or changing keyboard order.
+  const overlay = svg.append('g')
+    .attr('class', 'plant-highlight')
+    .attr('pointer-events', 'none')
+    .attr('aria-hidden', 'true')
+  const activeLabel = overlay.append('use')
+  const activeDot = overlay.append('use')
+
   function highlight(id: string | null) {
+    labelLayer.classed('highlighting', !!id)
+    activeLabel.attr('href', id ? `#callout-${id}` : null)
+    activeDot.attr('href', id ? `#dot-${id}` : null)
     pins.classed('active', (p) => p.plant_id === id)
     labels.classed('active', (p) => p.plant_id === id)
     if (!id) tip.hide()
@@ -65,10 +96,10 @@ export function plantLayer(
           if (from instanceof Element && from.closest('dialog')) return
         }
         highlight(p.plant_id)
-        const box = this.getBoundingClientRect()
+        const box = overlay.node()?.getBoundingClientRect() ?? this.getBoundingClientRect()
         tip.show(
           'clientX' in event ? event.clientX : box.x,
-          'clientY' in event ? event.clientY : box.y,
+          box.top,
           p.name,
           `${p.municipality}, ${t(`sources.${p.source_type}.name`)}`,
           t('map.view'),
@@ -88,7 +119,6 @@ export function plantLayer(
       })
   }
 
-  const clusters = clusterLayer(root, tip, expand)
   let visiblePlants: Plant[] = []
   let clusterCache:
     | { scale: number; crowded: boolean; plants: Plant[]; groups: ReturnType<typeof groupPlants> }
@@ -101,12 +131,12 @@ export function plantLayer(
     const cached = widths.get(label)
     if (cached) return cached
     measure.font = '680 12.5px "IBM Plex Sans Variable", sans-serif'
-    const width = Math.ceil(measure.measureText(label).width + 20)
+    const width = Math.ceil(measure.measureText(label).width + 14)
     widths.set(label, width)
     return width
   }
 
-  const offsets = new Map<Plant, { dx: number; dy: number; scale: number }>()
+  const offsets = new Map<Plant, { dx: number; dy: number; scale: number; label: string }>()
   function filter() {
     offsets.clear()
     visiblePlants = data.plants.filter((p) => state.matchesRegion(p))
@@ -122,10 +152,10 @@ export function plantLayer(
     centerX: number,
   ) {
     const selected = state.regions.size === 1
-    const positions = new Map<string, [number, number]>()
+    const positions = new Map<string, Box>()
 
     const zoomed = state.transform.k > 1
-    const maxLeader = zoomed ? 64 : Infinity
+    const maxLeader = 64
     const [west, north] = transform.invert([0, 0])
     const [east, south] = transform.invert([width, height])
     const inView = visiblePlants.filter((p) => {
@@ -154,7 +184,7 @@ export function plantLayer(
     const singles = new Set(inView)
     for (const group of groups) for (const plant of group.members) singles.delete(plant)
     const focused = document.activeElement
-    const activeMarker = focused?.closest('.cluster, .pin')
+    const activeMarker = focused?.closest('.cluster, .pin, .label')
     pins.each(function (p) {
       const point = projected.get(p.plant_id)
       if (!point || !singles.has(p)) {
@@ -183,19 +213,13 @@ export function plantLayer(
       const cx = dot.x + size / 2
       const cy = dot.y + size / 2
       group.attr('transform', `translate(${cx},${cy})`)
-      const leader = group.select('line')
-      if (cx !== x || cy !== y) {
-        leader
-          .attr('display', null)
-          .attr('x2', x - cx)
-          .attr('y2', y - cy)
-      } else if (leader.attr('display') !== 'none') leader.attr('display', 'none')
-      positions.set(p.plant_id, [cx, cy])
+      positions.set(p.plant_id, dot)
       occupied.push(dot)
     })
 
-    // Reserve room for cluster buttons before placing text labels around the remaining pins.
-    clusters(groups, transform, occupied, width, height, zoomed)
+    // At country scale the cluster badges can move farther than individual labels.
+    const badgesFirst = zoomed || width * height < groups.length * 18000
+    if (badgesFirst) clusters(groups, transform, occupied, width, height, zoomed)
     labels.each(function (p) {
       const group = select(this)
       const pos = positions.get(p.plant_id)
@@ -203,64 +227,62 @@ export function plantLayer(
         if (!this.hasAttribute('display')) this.setAttribute('display', 'none')
         return
       }
-      const [x, y] = pos
+      const x = pos.x + pos.w / 2
+      const y = pos.y + pos.h / 2
+      const accepts = (box: Box) => !!connector(pos, box, occupied)
+      const find = (w: number) =>
+        place(x, y, w, width, height, occupied, x < centerX, maxLeader, accepts, anchors[p.plant_id]) ??
+        nearestSpace(x, y, w, labelHeight, width, height, occupied, maxLeader, 4, accepts)
       let label = selected && width > 750 ? p.name : p.label
-      const preferLeft = x < centerX
-      let w = labelWidth(label)
       let rect: Box | undefined
       const previous = offsets.get(p)
-      if (previous?.scale === transform.k) {
-        const candidate = { x: x + previous.dx, y: y + previous.dy, w, h: 26 }
+      if (previous?.scale === transform.k && previous.label === label) {
+        const candidate = { x: x + previous.dx, y: y + previous.dy, w: labelWidth(label), h: labelHeight }
         if (
           candidate.x >= 6 &&
           candidate.y >= 6 &&
-          candidate.x + w <= width - 6 &&
+          candidate.x + candidate.w <= width - 6 &&
           candidate.y + candidate.h <= height - 6 &&
-          !occupied.some((b) => overlaps(candidate, b))
-        ) {
-          rect = candidate
-        }
+          !occupied.some((b) => overlaps(candidate, b)) &&
+          accepts(candidate)
+        ) rect = candidate
       }
-      rect ??= place(x, y, w, width, height, occupied, preferLeft, maxLeader)
-      if (rect) offsets.set(p, { dx: rect.x - x, dy: rect.y - y, scale: transform.k })
+      rect ??= find(labelWidth(label))
       if (!rect && label !== p.label) {
         label = p.label
-        w = labelWidth(label)
-        rect = place(x, y, w, width, height, occupied, preferLeft, maxLeader)
+        rect = find(labelWidth(label))
       }
-      rect ??= nearestSpace(x, y, w, 26, width, height, occupied, maxLeader)
-      // A narrow map may only have room for an abbreviated label.
-      if (!rect && label.length > 4) {
-        const original = label
-        for (let length = original.length - 1; length >= 4 && !rect; length -= 1) {
-          label = `${original.slice(0, length).trimEnd()}…`
-          rect = nearestSpace(x, y, labelWidth(label), 26, width, height, occupied, maxLeader)
-        }
+      for (let length = label.length - 1; !rect && length >= 4; length -= 1) {
+        label = `${p.label.slice(0, length).trimEnd()}…`
+        rect = find(labelWidth(label))
       }
-      if (!rect && zoomed) {
+      if (!rect) {
+        // If a dot is boxed in, keep it accessible and show the name on hover or focus.
         group.attr('display', 'none')
-        pins.filter((plant) => plant === p).attr('display', 'none')
         return
       }
-      rect ??= centeredBox(x, y, labelWidth(label), 26, width, height)
-      occupied.push(rect)
+      offsets.set(p, { dx: rect.x - x, dy: rect.y - y, scale: transform.k, label })
+      const route = connector(pos, rect, occupied)
+      if (!route) return
+      occupied.push(rect, ...route.sections)
       if (this.hasAttribute('display')) this.removeAttribute('display')
       group
-        .select('line')
+        .selectAll('line')
         .attr('x1', x)
         .attr('y1', y)
-        .attr('x2', Math.max(rect.x, Math.min(rect.x + rect.w, x)))
-        .attr('y2', Math.max(rect.y, Math.min(rect.y + rect.h, y)))
+        .attr('x2', route.endX)
+        .attr('y2', route.endY)
       group
         .select('rect')
         .attr('x', rect.x)
         .attr('y', rect.y)
         .attr('width', rect.w)
-        .attr('height', 26)
+        .attr('height', rect.h)
       const text = group.select('text')
       if (text.text() !== label) text.text(label)
-      text.attr('x', rect.x + rect.w / 2).attr('y', rect.y + 13)
+      text.attr('x', rect.x + rect.w / 2).attr('y', rect.y + rect.h / 2)
     })
+    if (!badgesFirst) clusters(groups, transform, occupied, width, height, zoomed)
     if (activeMarker && (!activeMarker.isConnected || activeMarker.hasAttribute('display'))) {
       const fallback =
         root.querySelector<SVGElement>('.pin:not([display]), .cluster:not([display])') ??
