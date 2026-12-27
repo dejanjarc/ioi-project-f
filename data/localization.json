@@ -187,7 +187,7 @@
         "net": "Net electrical capacity",
         "peak": "Peak solar capacity"
       },
-      "annualOutput": "Annual electricity production, {year}",
+      "annualOutput": "Annual electricity production",
       "annualOnly": "Only the annual total is available for {year}.",
       "profileSource": "Plant profile",
       "resolution": "Available data",
@@ -774,7 +774,7 @@
         "net": "Električna moč na pragu",
         "peak": "Konična moč sončnih modulov"
       },
-      "annualOutput": "Letna proizvodnja električne energije, {year}",
+      "annualOutput": "Letna proizvodnja električne energije",
       "annualOnly": "Za leto {year} je na voljo samo letna vsota.",
       "profileSource": "Podatki o elektrarni",
       "resolution": "Razpoložljivi podatki",
@@ -817,7 +817,7 @@
       "attributed": "Urne vrednosti izhajajo iz podatkov za celotno Slovenijo, saj je v tej kategoriji le ena domača elektrarna.",
       "outage": "NEK so po rednem remontu 28. oktobra 2025 znova priključili na omrežje.",
       "monthlyOnly": "Za to elektrarno so na voljo le mesečni podatki.",
-      "drillMonth": "Izberite mesec za ogled dni.",
+      "drillMonth": "Kliknite mesec za dnevni pregled.",
       "drillDay": "Izberite dan za ogled ur.",
       "season": "Proizvodnja po letnih časih",
       "seasonNote": "Zima vključuje januar, februar in december leta {year}. Drugi letni časi se začnejo marca, junija in septembra.",

@@ -143,9 +143,8 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     state.yearly = yearly
     if (!yearly) state.resolution = mode
     tip.hide()
-    const title = yearly ? t('details.annualOutput', { year: '' }) : `${t(`chart.${mode}Title`)}, `
+    const title = yearly ? t('details.annualOutput') : t(`chart.${mode}Title`)
     const heading = el('h2', '', title)
-    heading.append(options.yearControl)
     const controls = el('div', 'controls')
 
     const tabs = el('wa-button-group', 'resolution-tabs')
@@ -180,7 +179,7 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     } else {
       timeline.hidden = true
     }
-    controls.append(tabs)
+    controls.append(options.yearControl, tabs)
     toolbar.replaceChildren(heading, controls)
     description.textContent = yearly ? '' : instructions(mode)
     description.hidden = !description.textContent

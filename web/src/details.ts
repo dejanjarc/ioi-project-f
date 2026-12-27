@@ -84,7 +84,7 @@ function overview(p: Plant, series: Series, hasAnnual: boolean, signal: AbortSig
     [text('milestone'), String(p.milestone_year ?? '')],
     [
       t('details.resolution'),
-      [...(hasAnnual ? ['year'] : []), ...resolutions].map((r) => t(`resolution.${r}`)).join(', '),
+      [...(hasAnnual ? ['year'] : []), ...resolutions].map((r) => t(`resolution.${r}`).toLowerCase()).join(', '),
     ],
   ]
   for (const [label, value] of rows) {
@@ -136,7 +136,7 @@ export function plantDetails(data: Dataset, plant: Plant, years: ReportingYears)
       container.addEventListener('touchmove', tip.hide, { signal })
 
       const main = el('section', 'production')
-      const yearControl = yearPicker(years, signal, { inline: true }).field
+      const yearControl = yearPicker(years, signal).field
       const extra = el('section')
       const info = el('div', 'context')
 
@@ -180,9 +180,7 @@ export function plantDetails(data: Dataset, plant: Plant, years: ReportingYears)
       if (!hasMonthly) extra.remove()
       if (!hasMonthly && !summary) {
         const toolbar = el('div', 'chart-tools')
-        const heading = el('h2', '', `${t('chart.title')}, `)
-        heading.append(yearControl)
-        toolbar.append(heading)
+        toolbar.append(el('h2', '', t('chart.title')), yearControl)
         main.append(toolbar, el('p', 'muted', t('chart.noYear', { year })))
         return
       }
@@ -190,7 +188,11 @@ export function plantDetails(data: Dataset, plant: Plant, years: ReportingYears)
       const annotations = Object.fromEntries(
         Object.entries(events ?? {}).map(([key, event]) => [
           key,
-          { label: t(`chart.${event.label}`), note: t(`chart.${event.note}`) },
+          {
+            label: t(`chart.${event.label}`),
+            note: t(`chart.${event.note}`),
+            maintenance: event.label === 'maintenance',
+          },
         ]),
       )
       const charts = { state, color, tip }

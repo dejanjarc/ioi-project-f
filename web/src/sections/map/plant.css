@@ -23,17 +23,16 @@
   position: relative;
   flex: 1;
   min-width: 0;
-  border-block: 1px solid var(--border);
   padding-block: 14px;
 }
 .plant-details .facts h1 {
-  font: 600 clamp(28px, 3.2vw, 46px) / 1.04 var(--editorial-serif);
+  font: 600 clamp(28px, 3.2vw, 46px) / 1.04 var(--font-sans);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .plant-details .production h2,
 .plant-details .comparison h2 {
-  font: 600 25px / 1.15 var(--editorial-serif);
+  font: 600 25px / 1.15 var(--font-sans);
   letter-spacing: -0.01em;
 }
 .plant-details .production .plot:not([hidden]) {
@@ -46,7 +45,7 @@
   align-items: center;
   gap: 7px;
   font-size: 14px;
-  color: color-mix(in srgb, var(--source) 78%, black);
+  color: color-mix(in srgb, var(--source) 58%, black);
   margin-bottom: 6px;
 }
 .type-help {
@@ -107,7 +106,6 @@
 
 .plant-details .annual-output {
   margin: 4px 0 8px;
-  font-family: var(--font-mono);
   font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
   font-weight: 600;
   line-height: 1.1;
