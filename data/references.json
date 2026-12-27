@@ -263,6 +263,21 @@
     "HESS 2022": "roundedAnnual"
   },
   "provenance": {
+    "2024": {
+      "ELES": {
+        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202024.pdf#page=7"
+      }
+    },
+    "2023": {
+      "ELES": {
+        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202023.pdf#page=9"
+      }
+    },
+    "2022": {
+      "ELES": {
+        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202022.pdf#page=8"
+      }
+    },
     "2025": {
       "retrieved": "2026-12-13",
       "Energy-Charts": {

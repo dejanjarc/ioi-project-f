@@ -17,6 +17,7 @@ export class State {
   transform = zoomIdentity
   heat = false
   flows = false
+  exchangeYear?: number
   showUnmeasured = false
   sources: Set<Source>
   private readonly data: Pick<Dataset, 'plants' | 'hasProduction'>

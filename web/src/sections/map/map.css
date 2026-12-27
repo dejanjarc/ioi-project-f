@@ -430,6 +430,17 @@
   padding: 6px 10px;
   font-size: 12px;
 }
+.flow-key select {
+  grid-area: 1 / 2 / 3 / 3;
+  pointer-events: auto;
+  align-self: center;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  padding: 6px 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
 .flow-key span:before {
   content: "";
   display: inline-block;

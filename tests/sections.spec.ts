@@ -1,5 +1,27 @@
 import { expect, test } from '@playwright/test'
 
+test('Exchange year changes only the border readings and survives translation', async ({ page }) => {
+  await page.goto('/')
+  const production = page.locator('.national-time')
+  await expect(production).toContainText('2025')
+  await page.locator('#show-flows').check()
+  const year = page.locator('.flow-key select')
+  await expect(year).toHaveValue('2025')
+  for (const [value, country, reading] of [
+    ['2024', 'austria', /2024.*7,700\.0 GWh.*614\.0 GWh/],
+    ['2023', 'italy', /2023.*1,226\.0 GWh.*4,293\.0 GWh/],
+    ['2022', 'hungary', /2022.*1,138\.0 GWh.*459\.0 GWh/],
+  ] as const) {
+    await year.selectOption(value)
+    await expect(page.locator('.flow')).toHaveCount(4)
+    await expect(page.locator(`[data-country=${country}]`)).toHaveAccessibleName(reading)
+    await expect(production).toContainText('2025')
+  }
+  await page.locator('header').getByText('SL', { exact: true }).click()
+  await expect(year).toHaveValue('2022')
+  await expect(page.locator('[data-country=croatia]')).toHaveAccessibleName(/2022.*3253,0 GWh.*3903,0 GWh/)
+})
+
 test('Sections, dialogs and regional layers share the same selection', async ({ page }, info) => {
   await page.goto('/')
   await expect(page.locator('#filters select')).toHaveCount(1)
