@@ -496,7 +496,7 @@ test('Data sources groups the local catalogue and retains open sections across l
     'Električna energija in elektrarne',
     'Geografski podatki in avtorstvo',
   ])
-  await expect(reports.getByRole('link', { name: 'ELES januar' })).toBeVisible()
+  await expect(reports.getByRole('link', { name: 'ELES jan.', exact: true })).toBeVisible()
   await expect(directory).not.toContainText(/\.(csv|geojson|json)\b/i)
   await expect(directory).not.toContainText('ui.references.')
   await expect(directory.locator('a:not([rel="noopener noreferrer"])')).toHaveCount(0)
