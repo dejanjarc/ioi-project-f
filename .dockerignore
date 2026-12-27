@@ -9,3 +9,5 @@ test-results
 docs
 *.log
 .DS_Store
+.env
+.idea

@@ -1,0 +1,26 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, x64, production]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and start the site
+        env:
+          SITE_BIND: ${{ vars.SITE_BIND }}
+          SITE_PORT: ${{ vars.SITE_PORT }}
+        run: docker compose -p site up --build -d --wait --wait-timeout 60
