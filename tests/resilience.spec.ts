@@ -162,6 +162,30 @@ test('Exchange arrows follow the visible border and retain country-wide readings
   await expect(croatia).toHaveAttribute('transform', start)
 })
 
+test('The exchange layer is unavailable for years without exchange data', async ({ page }) => {
+  const csv = readFileSync('data/exchanges.csv', 'utf8')
+  await page.route('**/data/exchanges.csv', (route) =>
+    route.fulfill({ body: csv.replace(/^2024,.*\r?\n/gm, '') }),
+  )
+  await page.goto('/')
+  const toggle = page.locator('#show-flows')
+  const year = page.locator('#national .reporting-year select')
+  const legend = page.locator('.flow-key')
+  await toggle.check()
+  await expect(legend).toBeVisible()
+
+  await year.selectOption('2024')
+  await expect(toggle).toBeDisabled()
+  await expect(toggle).not.toBeChecked()
+  await expect(legend).toBeHidden()
+  await expect(page.locator('.flow')).toHaveCount(0)
+
+  await year.selectOption('2023')
+  await expect(toggle).toBeChecked()
+  await expect(legend).toBeVisible()
+  await expect(page.locator('.flow')).toHaveCount(4)
+})
+
 test('The map and annual profile explain the two measurement boundaries', async ({ page }) => {
   await page.goto('/')
   await page.locator('#show-heat').check()

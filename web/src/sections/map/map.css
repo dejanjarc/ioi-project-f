@@ -430,15 +430,6 @@
   padding: 6px 10px;
   font-size: 12px;
 }
-.flow-key select {
-  grid-area: 1 / 2 / 3 / 3;
-  pointer-events: auto;
-  align-self: center;
-  font: inherit;
-  color: var(--ink);
-  min-height: 30px;
-  padding-block: 3px;
-}
 .flow-key span:before {
   content: "";
   display: inline-block;

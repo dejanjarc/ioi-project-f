@@ -253,7 +253,7 @@ export function createMap(
   function layers() {
     main.classList.toggle('heated', state.heat)
     updateHeat()
-    const exchanges = trade.get(state.exchangeYear ?? state.year)
+    const exchanges = trade.get(state.year)
     main.classList.toggle('trading', state.flows && !!exchanges)
     flow.update(state.flows && exchanges ? [...exchanges.values()] : [])
     obstacles = undefined

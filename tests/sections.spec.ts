@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test'
 
-test('Exchange year changes only the border readings and survives translation', async ({ page }) => {
+test('Exchange arrows follow the production year and survive translation', async ({ page }) => {
   await page.goto('/')
   const production = page.locator('.national-time')
   await expect(production).toContainText('2025')
   await page.locator('#show-flows').check()
-  const year = page.locator('.flow-key select')
+  await expect(page.locator('.flow-key')).toBeVisible()
+  await expect(page.locator('.flow-key select')).toHaveCount(0)
+  const year = page.locator('#national .reporting-year select')
   await expect(year).toHaveValue('2025')
   for (const [value, country, reading] of [
     ['2024', 'austria', /2024.*7,700\.0 GWh.*614\.0 GWh/],
@@ -20,7 +22,7 @@ test('Exchange year changes only the border readings and survives translation', 
     const tooltip = page.locator('.map-page > .tooltip')
     await expect(tooltip).toBeVisible()
     await expect(tooltip).toHaveText(reading)
-    await expect(production).toContainText('2025')
+    await expect(production).toContainText(value)
   }
   await page.locator('header').getByText('SL', { exact: true }).click()
   await expect(year).toHaveValue('2022')
