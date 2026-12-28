@@ -79,7 +79,7 @@
 }
 .return-plant, .read-more {
   margin-top: 10px;
-  color: var(--teal);
+  color: var(--accent);
   background: var(--subtle);
 }
 @media (max-width: 699px) {

@@ -76,6 +76,7 @@ export function regionPicker(
     menu.hidden = !enabled
     if (!enabled) menu.open = false
     const ids = [...selected]
+    trigger.classList.toggle('filtered', ids.length > 0)
     caption.textContent =
       ids.length === 0
         ? t('map.allRegions')

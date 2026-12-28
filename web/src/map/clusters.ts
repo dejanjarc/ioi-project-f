@@ -2,7 +2,7 @@ import { select, type ZoomTransform } from 'd3'
 import { colors, type Plant } from '../data.ts'
 import { t } from '../i18n.ts'
 import { icon, type tooltip } from '../ui.ts'
-import { centeredBox, nearestSpace, type Box } from './labels.ts'
+import { connector, nearestSpace, type Box } from './labels.ts'
 
 const widthPx = 56
 const heightPx = 36
@@ -76,7 +76,8 @@ export function clusterLayer(
             tip.show(box.x, box.y, this.getAttribute('aria-label') ?? '')
           })
           .on('pointerleave blur', tip.hide)
-        node.append('line')
+        node.append('line').attr('class', 'casing')
+        node.append('line').attr('class', 'leader')
         node
           .append('rect')
           .attr('x', -widthPx / 2)
@@ -107,14 +108,17 @@ export function clusterLayer(
           occupied,
           zoomed ? 36 : Infinity,
         )
-        if (!box && zoomed) {
+        if (!box && !zoomed)
+          box = nearestSpace(x, y, widthPx, heightPx, width, height, occupied, Infinity, 0)
+        if (!box) {
           node.attr('display', 'none')
           return
         }
         node.attr('display', null)
-        box ??= centeredBox(x, y, widthPx, heightPx, width, height)
         const cx = box.x + box.w / 2
         const cy = box.y + box.h / 2
+        const route = connector({ x, y, w: 0, h: 0 }, box, occupied)
+        if (route) occupied.push(...route.sections)
         occupied.push(box)
         node
           .attr('transform', `translate(${cx},${cy})`)
@@ -125,7 +129,10 @@ export function clusterLayer(
             t('map.cluster', { source: t(`sources.${source}.name`), count: members.length }),
           )
         node
-          .select('line')
+          .selectAll('line')
+          .attr('display', route ? null : 'none')
+          .attr('x1', route ? route.endX - cx : 0)
+          .attr('y1', route ? route.endY - cy : 0)
           .attr('x2', x - cx)
           .attr('y2', y - cy)
         node.select('text').text(members.length)

@@ -1,5 +1,51 @@
 import { expect, test } from '@playwright/test'
 
+test('Exchange year changes only the border readings and survives translation', async ({ page }) => {
+  await page.goto('/')
+  const production = page.locator('.national-time')
+  await expect(production).toContainText('2025')
+  await page.locator('#show-flows').check()
+  const year = page.locator('.flow-key select')
+  await expect(year).toHaveValue('2025')
+  for (const [value, country, reading] of [
+    ['2024', 'austria', /2024.*7,700\.0 GWh.*614\.0 GWh/],
+    ['2023', 'italy', /2023.*1,226\.0 GWh.*4,293\.0 GWh/],
+    ['2022', 'hungary', /2022.*1,138\.0 GWh.*459\.0 GWh/],
+  ] as const) {
+    await year.selectOption(value)
+    await expect(page.locator('.flow')).toHaveCount(4)
+    const arrow = page.locator(`[data-country=${country}]`)
+    await expect(arrow).toHaveAccessibleName(reading)
+    await arrow.focus()
+    const tooltip = page.locator('.map-page > .tooltip')
+    await expect(tooltip).toBeVisible()
+    await expect(tooltip).toHaveText(reading)
+    await expect(production).toContainText('2025')
+  }
+  await page.locator('header').getByText('SL', { exact: true }).click()
+  await expect(year).toHaveValue('2022')
+  await expect(page.locator('[data-country=croatia]')).toHaveAccessibleName(
+    /2022.*3253,0 GWh.*3903,0 GWh/,
+  )
+  await page.locator('header').getByText('EN', { exact: true }).click()
+  await page.locator('.sources').click()
+  const directory = page.locator('.source-directory')
+  await directory.getByText('Operating reports', { exact: true }).click()
+  for (const [reportYear, pdfPage] of [
+    [2022, 8],
+    [2023, 9],
+    [2024, 7],
+  ]) {
+    const report = directory.locator(`[data-group="reports-${reportYear}"]`)
+    await report.locator('summary').click()
+    const annualReport = report.getByRole('link', { name: 'ELES annual report', exact: true })
+    await expect(annualReport).toHaveAttribute(
+      'href',
+      `https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%20${reportYear}.pdf#page=${pdfPage}`,
+    )
+  }
+})
+
 test('Sections, dialogs and regional layers share the same selection', async ({ page }, info) => {
   await page.goto('/')
   await expect(page.locator('#filters select')).toHaveCount(1)
@@ -38,6 +84,7 @@ test('Sections, dialogs and regional layers share the same selection', async ({ 
   await expect(button('Expand map')).toHaveCount(0)
   await expect(page.locator('header .theme')).toBeVisible()
   await expect(page.locator('.region-picker summary')).toHaveText('Posavska')
+  await expect(page.locator('.region-picker summary')).toHaveClass(/filtered/)
   expect(Number(await page.locator('.zoom input').inputValue())).toBeGreaterThan(1)
   await page.locator('header').getByText('SL', { exact: true }).click()
   await expect(page.locator('[data-country=austria]')).toHaveAttribute(
@@ -188,7 +235,7 @@ test('Electricity generation guide has navigable articles in both languages', as
   ).toBeFocused()
 })
 
-test('Panning past the chart hides western plants and their clusters until they return', async ({
+test('Panning past the map edge hides western plants and their clusters until they return', async ({
   page,
 }) => {
   await page.goto('/')
@@ -199,14 +246,20 @@ test('Panning past the chart hides western plants and their clusters until they 
   await expect(west).toHaveCount(1)
   await expect(moste).toBeVisible()
 
+  const mapBox = await page.locator('#map').boundingBox()
+  const plantBox = await page.locator('[data-plant=moste]').boundingBox()
+  if (!mapBox || !plantBox) throw new Error('Missing map or western plant')
+  const start = mapBox.x + mapBox.width / 2
+  const distance = plantBox.x + plantBox.width - mapBox.x + 22
+  const y = mapBox.y + mapBox.height * 0.58
   async function pan(from: number, to: number) {
-    await page.mouse.move(from, 480)
+    await page.mouse.move(from, y)
     await page.mouse.down()
-    await page.mouse.move(to, 480, { steps: 8 })
+    await page.mouse.move(to, y, { steps: 8 })
     await page.mouse.up()
   }
 
-  await pan(900, 775)
+  await pan(start, start - distance)
   await expect(west).toHaveCount(0)
   await expect(moste).toBeHidden()
   await expect(page.locator('[data-plant=moste]')).toBeHidden()
@@ -215,7 +268,7 @@ test('Panning past the chart hides western plants and their clusters until they 
     .locator('.label:visible line, .cluster:visible line')
     .evaluateAll((lines) => lines.map((line) => (line as SVGLineElement).getTotalLength()))
   expect(Math.max(...lengths)).toBeLessThan(70)
-  await pan(775, 900)
+  await pan(start - distance, start)
   await expect(west).toHaveCount(1)
   await expect(moste).toBeVisible()
 })
@@ -260,7 +313,7 @@ test('River lines persist while nearby names make room for plants and each other
   await page.selectOption('.keyboard-select', 'SI043')
   const cluster = page.locator('.cluster[data-members~=tolmin]:visible')
   await cluster.press('Enter')
-  await page.locator('.zoom input').fill('6')
+  await page.locator('.zoom input').fill('7')
   await expect(tolminka).toBeVisible()
   await expect(names).toContainText(['Tolminka', 'Zadlaščica'])
   await checkSpacing()
@@ -347,6 +400,7 @@ test('The menu bar and plain sources link fit on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/')
   const menu = page.locator('header')
+  await expect(page.locator('.atlas-title')).toBeInViewport()
   await expect(menu.locator('h1, select')).toHaveCount(0)
   for (const name of ['Dark mode', 'Guide', 'Electricity generation', 'SL']) {
     await expect(menu.getByRole('button', { name, exact: true })).toBeInViewport()
@@ -354,13 +408,40 @@ test('The menu bar and plain sources link fit on a phone', async ({ page }) => {
   const layers = page.getByRole('group', { name: 'Map layers' })
   await expect(layers).toBeInViewport()
   await expect(layers.getByRole('checkbox')).toHaveCount(3)
-  const source = page.getByRole('button', { name: 'Data sources' })
+  const source = page.getByRole('contentinfo').getByRole('button', { name: 'Data sources' })
   await expect(source).toBeInViewport()
   await expect(source).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   await source.click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(source).toBeFocused()
+})
+
+test('Slovenian month selection follows the chart and slider in stacked view', async ({ page }) => {
+  await page.setViewportSize({ width: 680, height: 860 })
+  await page.goto('/')
+  await page.locator('header').getByText('SL', { exact: true }).click()
+  await page.locator('.chart-link').click()
+  const mix = page.locator('#national')
+  await mix.locator('.reporting-year select').selectOption('2024')
+  await expect(mix.locator('.mix-range')).toHaveText('Slovenija, jan.–dec. 2024')
+  const cursor = mix.locator('.national-cursor')
+  const december = await cursor.getAttribute('transform')
+  await mix.locator('.mix-slider').press('ArrowLeft')
+  await expect(mix.locator('.national-time')).toHaveText('nov. 2024')
+  await expect(mix.locator('.mix-slider')).toHaveCSS('--progress', /^90\.90.*%$/)
+  await expect(mix.locator('.mix-ticks .selected')).toHaveText('N')
+  expect(await cursor.getAttribute('transform')).not.toBe(december)
+  await expect(mix.locator('.mix-current')).toHaveText(/[0-9],[0-9] GWh/)
+  await mix.locator('#national-chart-source').selectOption('jedrska')
+  await expect(mix.locator('#national-chart-source')).toHaveClass(/filtered/)
+  await expect(mix.locator('.mix-ticks .selected')).toHaveText('N')
+  if (process.env.IOI_SCREENSHOTS)
+    await page.screenshot({ path: test.info().outputPath('stacked-sl.png') })
+  await mix.locator('.mix-plot').hover({ position: { x: 38, y: 50 } })
+  await expect(mix.locator('.national-time')).toHaveText('jan. 2024')
+  await expect(mix.locator('.mix-slider')).toHaveCSS('--progress', '0%')
+  await expect(mix.locator('.mix-ticks span').first()).toHaveClass(/selected/)
 })
 
 test('The mix switches time scales and units and reports incomplete local days', async ({
@@ -371,6 +452,15 @@ test('The mix switches time scales and units and reports incomplete local days',
   const scale = mix.getByLabel('Time scale')
   const date = mix.getByLabel('Date in Slovenia')
   const slider = mix.getByRole('slider')
+  await expect(scale).toHaveValue('month')
+  await expect(mix.getByRole('heading', { name: 'Monthly electricity mix' })).toBeVisible()
+  await expect(mix.locator('.mix-ticks span')).toHaveText('J F M A M J J A S O N D'.split(' '))
+  await expect(slider).toHaveAttribute('aria-valuetext', 'December 2025')
+  await expect(mix.getByLabel('Generation source', { exact: true })).toHaveValue('')
+  await expect(mix.getByRole('button', { name: 'GWh', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.keyboard-select')).toHaveValue('')
+  await expect(page.locator('.map-options input:checked')).toHaveCount(0)
+  await scale.selectOption('day')
   await expect(scale).toHaveValue('day')
   await expect(mix.getByRole('heading', { name: 'Daily electricity mix' })).toBeVisible()
   await expect(slider).toHaveAttribute('aria-valuetext', '31 December 2025')
@@ -380,8 +470,8 @@ test('The mix switches time scales and units and reports incomplete local days',
   await mix.getByRole('button', { name: 'Share of national generation' }).click()
   await expect(mix.locator('.national-values li').first()).toContainText('%')
   await date.fill('2025-10-26')
-  await expect(mix).toContainText('Coverage: 23 of 25 hours.')
-  await expect(mix.locator('.mix-partial rect')).toHaveCount(1)
+  await expect(mix.locator('.national-chart > .national-note')).toBeHidden()
+  await expect(mix.locator('.mix-plot pattern')).toHaveCount(0)
   await mix.getByRole('button', { name: 'GWh', exact: true }).click()
   await expect(
     mix.locator('.national-values li').filter({ hasText: 'Run-of-river hydro' }),
@@ -402,9 +492,112 @@ test('The mix switches time scales and units and reports incomplete local days',
   await page.getByRole('button', { name: 'Data sources' }).click()
   const methods = page.locator('[data-group=production-mix]')
   await methods.locator('summary').click()
-  await expect(methods.getByText('Hatched periods', { exact: false })).toBeVisible()
+  await expect(methods.getByText('labels an incomplete mix as a partial total', { exact: false })).toBeVisible()
   await expect(methods.getByText('Domestic generation only.', { exact: false })).toBeVisible()
   await expect(methods.getByText('monthly totals from ENTSO-E', { exact: false })).toBeVisible()
+})
+
+test('Reporting year keeps the date and source and loads only the selected hourly files', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  const requests: string[] = []
+  page.on('request', (request) => requests.push(new URL(request.url()).pathname))
+  await page.goto('/')
+  const mix = page.locator('#national')
+  const timeline = mix.locator('.mix-timeline')
+  const year = timeline.getByRole('combobox', { name: 'Year', exact: true })
+  const scale = timeline.getByLabel('Time scale')
+  const date = mix.getByLabel('Date in Slovenia')
+  const source = mix.getByLabel('Generation source', { exact: true })
+  await expect(year).toHaveValue('2025')
+  await expect(page.locator('.map-tools').getByRole('combobox', { name: 'Year' })).toHaveCount(0)
+  expect(requests.some((url) => url.includes('/2024_'))).toBe(false)
+  await scale.selectOption('day')
+  await date.fill('2025-03-16')
+  await source.selectOption('nafta')
+  await year.focus()
+  await year.press('ArrowDown')
+  await expect(year).toHaveValue('2024')
+  await expect(date).toHaveValue('2024-03-16')
+  await expect(source).toHaveValue('nafta')
+  await expect(mix.locator('.national-chart > .national-note')).toBeHidden()
+  expect(requests).toContain('/data/2024_production_by_source.csv')
+  expect(requests).toContain('/data/2024_plant_hourly.csv')
+  expect(requests.some((url) => url.includes('/2023_'))).toBe(false)
+
+  await source.selectOption('')
+  await expect(mix).toContainText('Partial total')
+  await expect(mix.locator('.national-values li').first()).toContainText('GWh')
+  await scale.selectOption('month')
+  await expect(mix.locator('.national-chart > .national-note')).toBeHidden()
+  await expect(mix).not.toContainText('Partial total')
+
+  await page.locator('[data-plant="se_siska"]').press('Enter')
+  const dialog = page.locator('dialog')
+  await expect(dialog).toContainText('Only the annual total is available for 2024.')
+  const plantYear = dialog.locator('.chart-tools').getByRole('combobox', { name: 'Year', exact: true })
+  await expect(plantYear).toHaveValue('2024')
+  await plantYear.selectOption('2022')
+  await expect(dialog).toContainText('Only the annual total is available for 2022.')
+  await expect(plantYear).toBeFocused()
+  await plantYear.selectOption('2024')
+  await expect(dialog).toContainText('Only the annual total is available for 2024.')
+  await page.keyboard.press('Escape')
+  await expect(year).toHaveValue('2024')
+  await page.getByRole('button', { name: 'Data sources' }).click()
+  await dialog.locator('[data-group="operators"] > summary').click()
+  await expect(dialog.locator('a[href$="letno_porocilo_enlj_2024.pdf#page=48"]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await scale.selectOption('day')
+  await date.fill('2024-02-29')
+  await year.selectOption('2023')
+  await expect(date).toHaveValue('2023-02-28')
+  await page.locator('[data-plant="nek"]').press('Enter')
+  await dialog.getByRole('button', { name: 'Monthly', exact: true }).click()
+  await dialog.locator('[data-key="2023-10"]').click()
+  await dialog.locator('[data-key="2023-10-26"]').click()
+  await plantYear.selectOption('2024')
+  await expect(dialog.getByRole('button', { name: 'Hourly', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(dialog.getByRole('slider', { name: 'Day' })).toHaveAttribute(
+    'aria-valuetext',
+    '26 October 2024',
+  )
+  await page.keyboard.press('Escape')
+  await expect(year).toHaveValue('2024')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})
+
+test('Solar output keeps its vertical scale across winter and summer periods', async ({ page }) => {
+  await page.goto('/')
+  const mix = page.locator('#national')
+  const scale = mix.getByLabel('Time scale')
+  const date = mix.getByLabel('Date in Slovenia')
+  const axis = mix.locator('.national-grid .tick text')
+  const peak = () =>
+    mix.locator('.national-line').first().evaluate((line: SVGPathElement) => line.getBBox().y)
+  await mix.getByLabel('Generation source', { exact: true }).selectOption('sonce')
+  const fill = mix.locator('.national-area')
+  await expect(fill).toBeVisible()
+  expect(await fill.getAttribute('fill')).toBe(await mix.locator('.national-line').getAttribute('stroke'))
+
+  await scale.selectOption('hour')
+  await date.fill('2025-01-15')
+  const hourlyTicks = await axis.allTextContents()
+  expect(hourlyTicks.length).toBeGreaterThan(1)
+  const winterPeak = await peak()
+  await date.fill('2025-07-15')
+  await expect(axis).toHaveText(hourlyTicks)
+  expect(await peak()).toBeLessThan(winterPeak)
+
+  await scale.selectOption('day')
+  const dailyTicks = await axis.allTextContents()
+  expect(dailyTicks.length).toBeGreaterThan(1)
+  await date.fill('2025-01-15')
+  await expect(axis).toHaveText(dailyTicks)
 })
 
 test('Source groups expand and region output follows the same filters as the dots', async ({
@@ -452,6 +645,14 @@ test('Zoomed layouts keep controls separate and leave browser zoom available', a
     [320, 520],
   ]) {
     await page.setViewportSize({ width, height })
+    const title = await page.locator('.atlas-title').boundingBox()
+    const nav = await page.locator('.map-tools-nav').boundingBox()
+    const settings = await page.locator('.settings').boundingBox()
+    if (!title || !nav || !settings) throw Error('Missing header controls')
+    expect(title.x).toBeLessThanOrEqual(36)
+    await expect(page.locator('.atlas-title')).toHaveCSS('text-align', 'left')
+    if (width >= 610) expect(title.x + title.width).toBeLessThan(nav.x)
+    expect(nav.x + nav.width).toBeLessThan(settings.x)
     const collisions = await page.evaluate(() => {
       const controls = [
         ...document.querySelectorAll(
@@ -585,6 +786,7 @@ test.describe('Phone exploration', () => {
   test('Tapping a source value filters the chart and map', async ({ page }) => {
     await page.goto('/')
     await page.locator('.chart-link').tap()
+    await page.getByLabel('Time scale').selectOption('day')
     const chart = page.locator('.mix-plot svg')
     const row = page.locator('.national-values li').filter({ hasText: 'Wind' })
     await row.tap({ position: { x: 240, y: 24 } })
@@ -675,7 +877,7 @@ test.describe('Phone exploration', () => {
     expect(values[1]).toBeGreaterThan(0)
     expect(values[3]).toBeLessThan(values[4])
     await panel.getByLabel('Follow chart').check()
-    await expect(panel).toContainText('MWh')
+    await expect(panel).toContainText('GWh')
     await toggle.tap()
     await expect(panel).toBeHidden()
     await toggle.tap()
@@ -707,6 +909,7 @@ test('Heatmap comparisons preserve a reference scale and follow the chart on req
   await expect(trigger).toHaveText('Regions (2)')
   await expect(page.locator('.region[style*="fill"]')).toHaveCount(2)
   await page.getByLabel('Follow chart').check()
+  await page.getByLabel('Time scale').selectOption('day')
   const legend = page.locator('.heat-legend')
   await expect(legend).toContainText('MWh')
   const date = page.locator('.heat-time')
@@ -745,7 +948,7 @@ test('Heatmap comparisons preserve a reference scale and follow the chart on req
   expect(await plot?.evaluate((node) => node.isConnected)).toBe(true)
 })
 
-test('Desktop chart collapses into the map edge and restores its state after resizing', async ({
+test('The chart stays collapsed after resizing and restores its filter when reopened', async ({
   page,
 }) => {
   await page.goto('/')
@@ -761,17 +964,47 @@ test('Desktop chart collapses into the map edge and restores its state after res
   await expect(sources).toBeHidden()
   await expect.poll(async () => (await region.boundingBox())?.x).toBeLessThan(initial?.x ?? 0)
   await page.setViewportSize({ width: 390, height: 760 })
-  await expect(expand).toBeHidden()
-  await expect(sources).toBeVisible()
+  await expect(expand).toBeVisible()
+  await expect(sources).toBeHidden()
+  await page.locator('.chart-link').click()
+  await expect(collapse).toHaveAttribute('aria-expanded', 'true')
   await expect(sources).toHaveValue('jedrska')
   await page.setViewportSize({ width: 1366, height: 768 })
-  await expand.click()
   await expect(collapse).toHaveAttribute('aria-expanded', 'true')
   await expect(sources).toHaveValue('jedrska')
   await expect(page.getByRole('link', { name: 'Project on GitHub' })).toHaveAttribute(
     'href',
     'https://github.com/dejanjarc/ioi-project-f',
   )
+})
+
+test('Hover and focus isolate the same plant, connector and marker', async ({ page }) => {
+  await page.goto('/')
+  const pin = page.locator('[data-plant=spte_siska]')
+  const label = page.locator('[data-label=spte_siska]')
+  const other = page.locator('[data-label=se_siska]')
+  for (const [theme, target] of [
+    ['light', label.locator('text')],
+    ['dark', pin.locator('circle')],
+  ] as const) {
+    if (theme === 'dark') await page.locator('.theme').click()
+    await target.hover()
+    await expect(label.locator('.leader')).toHaveCSS('stroke-width', '2.5px')
+    await expect(other).toHaveCSS('opacity', '0.35')
+    await expect(pin).toHaveClass(/active/)
+    await expect(page.locator('.plant-highlight use').last()).toHaveAttribute('href', '#dot-spte_siska')
+    if (process.env.IOI_SCREENSHOTS)
+      await page.screenshot({ path: test.info().outputPath(`map-hover-${theme}.png`) })
+    await page.mouse.move(0, 0)
+    await expect(other).toHaveCSS('opacity', '1')
+  }
+  for (const target of [label, pin]) {
+    await target.focus()
+    await expect(label).toHaveClass(/active/)
+    await expect(other).toHaveCSS('opacity', '0.35')
+    await target.blur()
+    await expect(other).toHaveCSS('opacity', '1')
+  }
 })
 
 test('Plant labels show their source colour in both themes and intensify on focus', async ({

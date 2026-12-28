@@ -47,6 +47,10 @@ export function number(value: number) {
 
 /** Keep calendar dates at local noon and use explicit offsets for hourly samples. */
 export function date(key: string, options: Intl.DateTimeFormatOptions) {
+  if (language === 'sl') {
+    if (options.dateStyle) options = { day: 'numeric', month: 'short', year: 'numeric' }
+    else if (options.month === 'long') options = { ...options, month: 'short' }
+  }
   const id = JSON.stringify(options)
   if (!dates.has(id))
     dates.set(id, new Intl.DateTimeFormat(locale(), { ...options, timeZone: 'Europe/Ljubljana' }))

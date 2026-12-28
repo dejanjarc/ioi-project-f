@@ -94,14 +94,13 @@ export function createDialog(change: (language: Language) => void) {
       modal.showModal()
       modal.scrollTop = 0
     },
-    translate() {
+    refresh(focusSelector: string) {
       if (!modal.open || !current) return
+      if (!modal.querySelector(focusSelector)) return
       const scroll = modal.scrollTop
       render(current)
       modal.scrollTop = scroll
-      modal
-        .querySelector<HTMLButtonElement>('.languages [aria-pressed=true]')
-        ?.focus({ preventScroll: true })
+      modal.querySelector<HTMLElement>(focusSelector)?.focus({ preventScroll: true })
     },
     get open() {
       return modal.open

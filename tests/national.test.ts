@@ -28,7 +28,7 @@ test('National files reject duplicate hours, missing columns and inconsistent ti
   )
 })
 
-test('Missing days and hours retain their slots and only complete hours contribute to totals', () => {
+test('Missing days and hours retain their slots and only complete hours count toward mix coverage', () => {
   const start = localDay('2024-02-28')
   const days = parseProduction([
     [header, row(localDay('2024-03-01')[1]), row(start[1], null)].join('\n'),
@@ -44,6 +44,8 @@ test('Missing days and hours retain their slots and only complete hours contribu
     [-0.1, null, 0],
   )
   assert.equal(days.get('2024-02-28')?.[2].values.jedrska, null)
+  assert.equal(periods[0].coverage.jedrska, 2)
+  assert.equal(periods[0].coverage.sonce, 3)
   assert.equal(mixPeriods(days, 2024, 'month', '')[0].expected, 29 * 24)
   assert.equal(timelineFor(days)(2025, 'hour', '2024-02-28', '').rows.length, 0)
 })

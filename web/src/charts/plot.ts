@@ -3,7 +3,7 @@ import { date, number, t } from '../i18n.ts'
 import type { tooltip } from '../ui.ts'
 import type { Observation, Resolution } from './series.ts'
 
-export type Annotations = Record<string, { label: string; note: string }>
+export type Annotations = Record<string, { label: string; note: string; maintenance: boolean }>
 
 interface PlotOptions {
   rows: Observation[]
@@ -39,7 +39,7 @@ export function drawPlot(plot: HTMLElement, options: PlotOptions) {
   const unit = monthly ? 'GWh' : hourly ? 'MW' : 'MWh'
   const axisTitle = t(monthly ? 'chart.monthly' : hourly ? 'chart.hourly' : 'chart.daily')
   const height = 284
-  const left = width < 500 ? 48 : 64
+  const left = width < 500 ? 58 : 68
   const bottom = height - 34
   const right = width - 10
   plot.replaceChildren()
@@ -158,6 +158,7 @@ export function drawPlot(plot: HTMLElement, options: PlotOptions) {
     } else {
       g.append('rect')
         .attr('class', 'bar')
+        .classed('maintenance', !!annotations?.[d.key]?.maintenance)
         .attr('x', -x.bandwidth() / 2)
         .attr('width', x.bandwidth())
         .attr('y', Math.min(y(d.value), y(0)))

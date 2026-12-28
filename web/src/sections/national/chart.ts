@@ -20,6 +20,7 @@ export function drawProduction(
   rows: MixPeriod[],
   source: SourceId | '',
   percent: boolean,
+  absoluteDomain: [number, number],
   energyFactor: number,
   tickLabel: (row: MixPeriod) => string,
   cursor: number,
@@ -27,9 +28,9 @@ export function drawProduction(
   filterSource: (source: SourceId) => void,
 ) {
   const width = plot.clientWidth
-  const height = desktop() ? 152 : 212
-  const left = 16
-  const right = width - 55
+  const height = desktop() ? Math.max(104, plot.clientHeight || Math.round(width * 0.4)) : 212
+  const left = 25
+  const right = width - 65
   const bottom = height - 25
   plot.replaceChildren()
   if (!rows.length || right <= left) return () => {}
@@ -39,23 +40,14 @@ export function drawProduction(
     .range([left, right])
   const display = (row: MixPeriod, value: number | null) => {
     if (!percent) return value
-    return value !== null && row.total ? (100 * value) / row.total : null
+    return value !== null && row.total && row.observed === row.expected
+      ? (100 * value) / row.total
+      : null
   }
   const national = rows.map((row) => display(row, source ? row.values[source] : row.total))
-  const values = national.filter((value) => value !== null)
-  // Signed stacked areas extend independently above and below zero.
-  if (!source && !percent) {
-    for (const row of rows) {
-      if (row.total === null) continue
-      const negative = Object.values(row.values).reduce<number>(
-        (sum, v) => sum + Math.min(0, v ?? 0),
-        0,
-      )
-      values.push(negative, row.total - negative)
-    }
-  }
+  const [min, max] = absoluteDomain
   const y = scaleLinear()
-    .domain(percent ? [0, 100] : [Math.min(0, ...values), Math.max(0, ...values) || 1])
+    .domain(percent ? [0, 100] : [min, min === max ? 1 : max])
     .nice(5)
     .range([bottom, 10])
   const svg = select(plot)
@@ -74,7 +66,7 @@ export function drawProduction(
         )
         .tickFormat((tick) => number(percent ? +tick : +tick * energyFactor))
         .tickSize(left - right)
-        .tickPadding(5),
+        .tickPadding(9),
     )
 
   const tickStep = Math.max(1, Math.ceil(rows.length / Math.max(1, (right - left) / 58)))
@@ -102,6 +94,18 @@ export function drawProduction(
     .x((_value, i) => x(i))
     .y((value) => y(Number(value)))
   if (source) {
+    const fill = area<number | null>()
+      .curve(curveStep)
+      .defined((value) => value !== null)
+      .x((_value, i) => x(i))
+      .y0(y(0))
+      .y1((value) => y(Number(value)))
+    svg
+      .append('path')
+      .attr('class', 'national-area')
+      .attr('fill', sources[source])
+      .attr('fill-opacity', 0.18)
+      .attr('d', fill(national))
     svg
       .append('path')
       .attr('class', 'national-line')
@@ -111,7 +115,7 @@ export function drawProduction(
     const layers = stack<MixPeriod, SourceId>()
       .keys(sourceIds)
       .offset(y.domain()[0] < 0 ? stackOffsetDiverging : stackOffsetNone)
-      .value((row, id) => display(row, row.values[id]) ?? Number.NaN)(rows)
+      .value((row, id) => display(row, row.values[id]) ?? 0)(rows)
     for (const layer of layers) {
       svg
         .append('path')
@@ -122,7 +126,7 @@ export function drawProduction(
           'd',
           area<(typeof layer)[number]>()
             .curve(curveStep)
-            .defined(({ data }) => data.total !== null && (!percent || data.total > 0))
+            .defined(({ data }) => display(data, data.total) !== null)
             .x((_row, i) => x(i))
             .y0(([low]) => y(low))
             .y1(([_low, high]) => y(high))(layer),
@@ -135,42 +139,12 @@ export function drawProduction(
     }
   }
 
-  const partial = rows.flatMap((row, i) =>
-    row.observed > 0 && row.observed < row.expected ? [i] : [],
-  )
-  if (partial.length) {
-    svg
-      .append('defs')
-      .append('pattern')
-      .attr('id', 'mix-partial-pattern')
-      .attr('patternUnits', 'userSpaceOnUse')
-      .attr('width', 4)
-      .attr('height', 4)
-      .attr('patternTransform', 'rotate(45)')
-      .append('path')
-      .attr('d', 'M0 0v4')
-      .attr('stroke', 'var(--ink)')
-      .attr('opacity', 0.35)
-    svg
-      .append('g')
-      .attr('class', 'mix-partial')
-      .attr('pointer-events', 'none')
-      .selectAll('rect')
-      .data(partial)
-      .join('rect')
-      .attr('x', (i) => x(Math.max(0, i - 0.5)))
-      .attr('y', 10)
-      .attr('width', (i) => x(Math.min(rows.length - 1, i + 0.5)) - x(Math.max(0, i - 0.5)))
-      .attr('height', bottom - 10)
-      .attr('fill', 'url(#mix-partial-pattern)')
-  }
-
   const mark = svg.append('g').attr('class', 'national-cursor')
   mark.append('line').attr('y1', 10).attr('y2', bottom)
   const nationalDot = mark
     .append('circle')
-    .attr('r', 4)
-    .attr('fill', source ? sources[source] : 'var(--ink)')
+    .attr('r', 3)
+    .attr('fill', source ? sources[source] : 'var(--muted)')
   function move(i: number) {
     mark.attr('transform', `translate(${x(i)},0)`)
     const value = national[i]

@@ -13,7 +13,6 @@
   display: flex;
   gap: 12px 20px;
   flex-wrap: wrap;
-  margin-top: 12px;
   font-size: 14px;
 }
 :where(.references) .links a,
@@ -21,7 +20,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--teal);
+  color: var(--accent);
   text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
@@ -44,7 +43,7 @@
   padding-bottom: 10px;
 }
 .source-category h2 svg {
-  color: var(--teal);
+  color: var(--accent);
 }
 .source-category details {
   border-top: 1px solid var(--border);
@@ -66,7 +65,7 @@
 }
 .source-category summary:hover,
 .source-category summary svg {
-  color: var(--teal);
+  color: var(--accent);
 }
 .source-category details[open] > summary svg {
   transform: rotate(180deg);

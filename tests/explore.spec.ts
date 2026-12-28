@@ -59,6 +59,7 @@ test('Map, temporal drill-down, localization and return to the same selection', 
   const newPoint = await pointIn(page, 'SI036')
   await page.mouse.click(newPoint.x, newPoint.y)
   await expect(page.locator('.keyboard-select')).toHaveValue('SI036')
+  await expect(page.locator('.keyboard-select')).toHaveClass(/filtered/)
   await expect(page.locator('.pin:visible')).toHaveCount(7)
   await expect(page.locator('#selection')).toHaveCount(0)
   await expect(page.locator('[data-label="teb"] text')).toContainText('Brestanica')
@@ -81,9 +82,15 @@ test('Map, temporal drill-down, localization and return to the same selection', 
   await expect(page.locator('.axis-title')).toContainText('MWh')
   await expect(page.locator('.grid .tick text').first()).toHaveText(/\.\d$/)
   await expect(page.locator('.plot g:not(.grid) > .tick text').first()).toHaveText(/^\d+$/)
-  await page.locator('[data-key="2025-10-26"]').click()
+  const incompleteDay = modal.locator('[data-key="2025-10-26"]')
+  await incompleteDay.focus()
+  await expect(modal.getByRole('tooltip')).toContainText('Daily total unavailable')
+  await incompleteDay.click()
   await expect(page.locator('.datum')).toHaveCount(25)
   await expect(page.locator('.missing')).toHaveCount(2)
+  await expect(modal.locator('.production .notes')).toBeHidden()
+  await modal.locator('.datum').filter({ has: page.locator('.missing') }).first().focus()
+  await expect(modal.getByRole('tooltip')).toContainText('Missing measurement')
   await expect(page.locator('.axis-title')).toContainText('MW')
   await inspect(page, 'hourly')
   await modal.getByText('SL', { exact: true }).click()
@@ -91,9 +98,19 @@ test('Map, temporal drill-down, localization and return to the same selection', 
   await expect(page.locator('.datum')).toHaveCount(25)
   await expect(page.locator('.axis-title')).toContainText('Urno')
   await expect(page.locator('.datum').nth(2)).toHaveAttribute('aria-label', /UTC\+02:00.*manjka/)
+  await modal.getByRole('button', { name: 'Mesečna', exact: true }).click()
+  await expect(modal.locator('.production h2')).toHaveText('Mesečna proizvodnja')
+  await expect(modal.locator('.controls .reporting-year select')).toHaveValue('2025')
+  await expect(modal.locator('.facts')).toContainText('letna, mesečna, dnevna, urna')
+  await expect(modal.locator('.facts')).toContainText('700,0 MW')
+  await expect(modal.getByText('Kliknite mesec za dnevni pregled.')).toBeVisible()
+  await expect(october.locator('.bar.maintenance')).toBeVisible()
+  await expect(october.locator('.annotation')).toHaveText('Remont')
+  await inspect(page, 'nek-sl')
   await page.keyboard.press('Escape')
   await expect(modal).not.toBeVisible()
   await expect(page.locator('.keyboard-select')).toHaveValue('SI036')
+  await expect(page.locator('.keyboard-select')).toHaveClass(/filtered/)
   expect(
     await page.locator('.country').evaluate((el) => el.parentElement?.getAttribute('transform')),
   ).toBe(transform)
@@ -311,6 +328,28 @@ test('Sliders keep yearly scales and comparison choices survive translation', as
   await expect(page.locator('.season')).toHaveCount(4)
 })
 
+test('Plant period arrows step months and days without a full-year button', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('[data-plant="nek"] .plant-dot').click()
+  await showMonthly(page)
+  const production = page.locator('dialog .production')
+  await page.locator('[data-key="2025-10"]').click()
+  await expect(production.getByRole('button', { name: 'Full year' })).toHaveCount(0)
+  await expect(production.getByRole('button', { name: 'Previous month' })).toBeEnabled()
+  await expect(production.getByRole('button', { name: 'Next month' })).toBeEnabled()
+  await production.getByRole('button', { name: 'Next month' }).click()
+  await expect(production.locator('.year')).toHaveText('November 2025')
+  await expect(production.locator('.datum')).toHaveCount(30)
+  await production.getByRole('button', { name: 'Previous month' }).click()
+  await expect(production.locator('.year')).toHaveText('October 2025')
+  await production.locator('[data-key="2025-10-26"]').click()
+  await expect(production.getByRole('button', { name: 'Previous day' })).toBeEnabled()
+  await expect(production.getByRole('button', { name: 'Next day' })).toBeEnabled()
+  await production.getByRole('button', { name: 'Next day' }).click()
+  await expect(production.locator('.year')).toHaveText('27 October 2025')
+  await expect(production.locator('.datum')).toHaveCount(24)
+})
+
 test('Map context, region outlines and mobile theme', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.surroundings path')).toHaveCount(5)
@@ -392,7 +431,7 @@ test('Additional sites, incomplete years and changing resolutions use the select
   await expect(page.locator('.datum')).toHaveCount(12)
 })
 
-test('Zoom controls follow the compass and resizing reuses projected paths', async ({ page }) => {
+test('Zoom controls stay next to the compass and resizing reuses projected paths', async ({ page }) => {
   await page.goto('/')
   const region = page.locator('.region[aria-label="Obalno-kraška"]')
   await expect(region).toBeVisible()
@@ -406,7 +445,8 @@ test('Zoom controls follow the compass and resizing reuses projected paths', asy
     const compass = await page.locator('#compass').boundingBox()
     const nav = await page.locator('#navigation').boundingBox()
     if (!nav || !compass) throw Error('Missing map navigation')
-    expect(nav.y).toBeGreaterThan(compass.y + compass.height)
+    if (width < 900 && height <= 540) expect(nav.x).toBeGreaterThan(compass.x + compass.width)
+    else expect(nav.y).toBeGreaterThan(compass.y + compass.height)
     expect(nav.y + nav.height).toBeLessThanOrEqual(height)
     expect(await region.getAttribute('d')).toBe(path)
   }
@@ -462,7 +502,7 @@ test('Data sources groups the local catalogue and retains open sections across l
     'Električna energija in elektrarne',
     'Geografski podatki in avtorstvo',
   ])
-  await expect(reports.getByRole('link', { name: 'ELES januar' })).toBeVisible()
+  await expect(reports.getByRole('link', { name: 'ELES jan.', exact: true })).toBeVisible()
   await expect(directory).not.toContainText(/\.(csv|geojson|json)\b/i)
   await expect(directory).not.toContainText('ui.references.')
   await expect(directory.locator('a:not([rel="noopener noreferrer"])')).toHaveCount(0)
@@ -514,7 +554,7 @@ test('Data sources follows new publications, category order and reporting years 
   await expect(directory.locator('a[href="https://example.org/older"]')).toHaveCount(0)
   await directory.getByText('Operating reports', { exact: true }).click()
   const years = directory.locator('.source-year > summary')
-  await expect(years).toHaveText(['2025', '2024'])
+  await expect(years).toHaveText(['2025', '2024', '2023', '2022'])
   await directory.locator('[data-group="reports-2024"] > summary').click()
   await expect(directory.getByRole('link', { name: 'ELES annual report' })).toHaveAttribute(
     'href',

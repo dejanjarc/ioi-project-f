@@ -52,15 +52,19 @@ If the public site is unavailable, you can [run the site locally](#run-locally).
 ### Explore the map
 
 Use **All regions** to filter the map. Double-click a region to zoom to its boundaries.
-On wider screens, use the arrow in the **Production by source** panel to collapse it or reopen it.
+On wider screens, the **Production by source** panel sits to the left of the map. Use its arrow to collapse it or reopen it.
 The source selector remains available above the map when the panel is collapsed.
 The source dropdown filters both map markers and the national chart. Use the chart to inspect hourly power or daily
 and monthly energy. Opening a plant preserves the national chart’s source and time selection. The chart covers all of
 Slovenia even when the map shows only a subset of plants.
 
-1. The map opens on the latest year in the loaded data. Use the menu bar to change the language or theme. The browser
+1. The map opens on the latest year in the loaded data. Use **Year** beside the time scale above the slider in
+   **Production by source**, or beside the resolution buttons in a plant profile, to select 2022–2025. The map and
+   charts use the same year. The national chart keeps the source and local date when available. Use the menu bar to
+   change the language or theme. The browser
    remembers these preferences when local storage is available.
-2. **Filter generation types** in **Production by source**. Each pin marks a plant location. Its colour identifies the generation
+2. **Filter generation types** in **Production by source**. The chart opens with the full year's monthly generation for all
+   sources in GWh. Each pin marks a plant location. Its colour identifies the generation
    type. Pin size stays constant regardless of output.
 3. **Navigate** by dragging the map. Zoom with the mouse wheel, a pinch gesture or the controls below the compass. Reset
    returns to the country view.
@@ -84,7 +88,10 @@ shows production reported by the operator. An incomplete coverage warning flags 
 - Enable **Follow chart** to explore the month, day or hour under the chart cursor. The scale stays fixed across periods at the same resolution. Regions without matching measurements remain unshaded.
 - Disable **Follow chart** to return to the annual view.
 
-**Imports and exports** shows contracted cross-border exchanges for the selected year. Wider arrows represent more
+**Imports and exports** shows annual contracted cross-border exchanges from ELES for 2022–2025.
+The year in the map legend changes only the exchange arrows and their tooltips. The Hungarian
+interconnector opened on 30 June 2022, so the first year covers only part of the year.
+See the annual operating reports under Data sources for each year's figures. Wider arrows represent more
 energy. Hover, tap or focus an arrow for both directions in GWh. Each arrow follows the visible border as you zoom
 and pan. It represents scheduled exchanges for the whole country pair, regardless of its position.
 
@@ -169,7 +176,7 @@ and [course brief](docs/project_spec.pdf).
 4. **Explore a plant.** The [plant dialog](web/src/details.ts) combines metadata, [charts](web/src/charts/) and
    references. The map stays mounted while the dialog is open.
 
-Vite bundles the TypeScript application, CSS, D3 and Roboto from Fontsource. The site runs on static hosting without a
+Vite bundles the TypeScript application, CSS, D3 and IBM Plex Sans, Serif and Mono from Fontsource. The site runs on static hosting without a
 backend or live data API.
 
 <a name="data-files"></a>
@@ -184,7 +191,9 @@ All paths below are relative to [data/](data/). The plant register and measureme
 | [plants.csv](data/plants.csv)                     | Input          | Plant identifiers, names, locations, generation types and site metadata.       |
 | [exchanges.csv](data/exchanges.csv) | Input | Annual contracted imports and exports by neighbouring country in GWh. |
 | [hourly.csv](data/hourly.csv)                     | Input          | Hourly average power in MW and local start times with UTC offsets.             |
-| `*_production_by_source.csv` | Input | National hourly average power in MW by source, with UTC and local timestamps. |
+| `YYYY_production_by_source.csv` | Input | National hourly average power in MW by source, with UTC and local timestamps. One file per year. |
+| `YYYY_plant_hourly.csv` | Input | Historical hourly average power in MW attributed to NEK Krško and Avče. The 2025 baseline uses `hourly.csv`. |
+| [national_monthly_oil.csv](data/national_monthly_oil.csv) | Input | Published monthly oil generation in GWh. |
 | `reported_daily.csv`                              | Optional input | Reported energy in MWh for complete local days and the reporting source.       |
 | [reported_monthly.csv](data/reported_monthly.csv) | Input          | Published monthly energy in GWh and the reporting source.                      |
 | [reported_annual.csv](data/reported_annual.csv)   | Input          | Reported annual plant energy in GWh and the reporting source. Shown separately from the time series. |
@@ -195,15 +204,20 @@ The GeoJSON files describe [plant locations](data/plants.geojson), [statistical 
 and [neighbouring geography](data/neighbors.geojson). The [localization dictionary](data/localization.json) holds
 interface text and translated descriptions.
 
-National totals use hours with readings for every source. Missing intervals stay on the timeline.
-Coverage counts show how many hours contributed. Signed series use absolute units because percentage shares
-can be misleading when a source withdraws energy. The CSV identifies oil entries derived from ENTSO-E monthly totals.
+The browser loads the national and plant hourly files for the selected year. The national chart sums the observed
+hours for each source and marks incomplete totals. It shows percentage shares only for complete periods without negative production. The monthly
+chart uses the published monthly oil total where available. The 2025
+hourly CSV flags oil estimates derived from ENTSO-E monthly totals. Plant
+categories follow the source columns where applicable; Moste is reservoir hydro and has no separate matching national
+column. The plant hourly CSV provides readings for NEK Krško and Avče.
+The national chart uses the full year's values to set the vertical scale for each source and time resolution.
+Changing the displayed day or date range keeps that scale.
 
 <a name="sources-and-references"></a>
 
 ### Sources and references
 
-Open **Data sources** on the map for measurement sources, operating reports and map credits.
+Open **Data sources** in the footer for measurement sources, operating reports and map credits.
 Open an individual plant for its **Plant profile** and **Location** links. The [reference catalogue](data/references.json) groups publications, operating reports and map credits.
 Reports follow the selected year. The plant register records location links in `location_source` and capacity and profile links in `profile_source`.
 
@@ -285,7 +299,7 @@ The returned update function runs initially and whenever the language or year ch
 Use the abort signal for cleanup. Keep styles beside the section and scope them to its root.
 
 Use a literal path with `new URL('../../../../data/example.csv', import.meta.url)` from a section entry point.
-Vite includes referenced assets in the static build.
+The hourly loaders use Vite asset patterns to find yearly files. Vite includes the referenced assets in the static build.
 Keep national measurements in their own loader keyed by generation source and time.
 
 To reuse the charts, pass one year's observations to [`createSeries`](web/src/charts/series.ts). Use GWh for months,
@@ -313,6 +327,10 @@ python3 data/scripts/validate_localization.py
   generation type, define its colour, icon, illustration and translations.
 - **Measurements.** Edit the [input files](#data-files). Use ISO dates and offset-bearing local timestamps. Leave
   missing values blank. Available years and resolutions come from the measurements.
+- **Historical generation.** Run `python3 data/scripts/import_generation.py 2022 2023 2024 2025` to refresh the archived
+  national and attributed plant series and published monthly oil totals. The command keeps the supplied 2025 hourly
+  baseline. The six plants with annual-only data in 2025 have annual values for all four years. The 2022 HESS totals
+  sum the operator's rounded monthly chart labels and are approximate.
 - **Aggregation.** Hourly rows take precedence over a daily report for the same day. Incomplete hourly coverage leaves
   the daily total blank. Months with finer data use the observed sum, including partial coverage. Otherwise, the monthly
   report supplies the value.

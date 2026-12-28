@@ -20,6 +20,34 @@ def flatten(obj, prefix=""):
             raise ValueError(f"Empty or invalid value at {path}")
 
 
+SL_TERMS = {
+    "national.scope": "Vir proizvodnje",
+    "ui.year": "Leto",
+    "resolution.month": "Mesečna",
+    "ui.sources": "Viri podatkov",
+}
+EN_MONTH = re.compile(
+    # September, november and december are also Slovenian month names.
+    r"\b(?:January|February|March|April|May|June|July|August|October|Aug|Oct|Sept)\b"
+    r"|\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Sep|Nov|Dec)\b(?!\.)",
+    re.I,
+)
+
+
+def check_copy(messages, lang, paths):
+    for path in paths:
+        text = messages
+        for key in path.split("."):
+            text = text[key]
+        if re.search(r"·|—|(?<!\d)–|–(?!\d)", text.replace("Arto–Blanca", "")):
+            raise ValueError(f"{lang}: unexpected punctuation in {path}")
+        if lang == "sl":
+            if EN_MONTH.search(text):
+                raise ValueError(f"English month in {path}")
+            if path in SL_TERMS and text != SL_TERMS[path]:
+                raise ValueError(f"Expected {SL_TERMS[path]} in {path}")
+
+
 def main():
     translations = json.loads((DATA_DIR / "localization.json").read_text(encoding="utf-8"))
     with (DATA_DIR / "plants.csv").open(encoding="utf-8", newline="") as file:
@@ -42,6 +70,7 @@ def main():
     for lang in ("sl", "en"):
         messages = translations[lang]
         keys = dict(flatten(messages))
+        check_copy(messages, lang, keys)
         differences = [
             key for key in keys.keys() | reference.keys()
             if keys.get(key) != reference.get(key)

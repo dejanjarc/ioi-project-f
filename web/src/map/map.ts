@@ -12,24 +12,23 @@ import { basemap } from './basemap.ts'
 import { overlaps, type Box } from './labels.ts'
 
 export function createMap(
-  main: HTMLElement,
+  workspace: HTMLElement,
   signal: AbortSignal,
   data: Dataset,
   state: State,
   trade: ReturnType<typeof exchanges>,
   showDetails: (plant: Plant) => void,
 ) {
+  const main = get('.map-page', workspace)
   const root = get<SVGSVGElement>('#map', main)
   const svg = select(root)
   const tip = tooltip(main)
-  const filters = get('#filters', main)
-  const filterBar = get('.map-filter-bar', main)
-  const national = get('#national', main)
+  const filters = get('#filters', workspace)
   const nav = get('#navigation', main)
   const hint = get('#hint', main)
   const scale = get('#scale', main)
   const compass = get('#compass', main)
-  const unmeasured = get('#unmeasured', main)
+  const unmeasured = get('#unmeasured', workspace)
   const showUnmeasured = get<HTMLInputElement>('input', unmeasured)
   showUnmeasured.checked = state.showUnmeasured
   showUnmeasured.addEventListener(
@@ -47,7 +46,6 @@ export function createMap(
   let width = 0
   let height = 0
   let bounds: [[number, number], [number, number]]
-  let panelWidth = 0
   const [[west, north], [east, south]] = path.bounds(data.regions)
   let fit = zoomIdentity
   let obstacles: Box[] | undefined
@@ -255,8 +253,9 @@ export function createMap(
   function layers() {
     main.classList.toggle('heated', state.heat)
     updateHeat()
-    main.classList.toggle('trading', state.flows && trade.has(state.year))
-    flow.update(state.flows ? Array.from(trade.get(state.year)?.values() ?? []) : [])
+    const exchanges = trade.get(state.exchangeYear ?? state.year)
+    main.classList.toggle('trading', state.flows && !!exchanges)
+    flow.update(state.flows && exchanges ? [...exchanges.values()] : [])
     obstacles = undefined
   }
 
@@ -322,6 +321,7 @@ export function createMap(
       ...available.map(([id, feature]) => new Option(feature.properties.name, id)),
     )
     chooser.value = state.regions.values().next().value ?? ''
+    chooser.classList.toggle('filtered', !!chooser.value)
   }
 
   function refreshFilters() {
@@ -339,7 +339,7 @@ export function createMap(
 
   const navigation = mapNavigation(root, nav, signal, state, {
     bounds: () => bounds,
-    center: () => [(width + panelWidth) / 2, height / 2],
+    center: () => [width / 2, height / 2],
     clearHover() {
       plants.clearHover()
       hover.attr('d', null)
@@ -348,7 +348,7 @@ export function createMap(
     reset: () => choose(null),
   })
 
-  /** Fit selected bounds between the chart, controls and legend. */
+  /** Fit selected bounds inside the map controls and legend. */
   function focusRegions(ids: string[]) {
     const boxes = ids.flatMap((id) => {
       const feature = features.get(id)
@@ -359,9 +359,9 @@ export function createMap(
     const x1 = fit.applyX(Math.max(...boxes.map((b) => b[1][0])))
     const y0 = fit.applyY(Math.min(...boxes.map((b) => b[0][1])))
     const y1 = fit.applyY(Math.max(...boxes.map((b) => b[1][1])))
-    const left = panelWidth || 12
-    const right = width - (panelWidth ? 90 : 54)
-    const top = panelWidth ? 72 : filterBar.offsetTop + filterBar.offsetHeight
+    const left = 12
+    const right = width - (desktop() ? 90 : 54)
+    const top = 24
     const bottom = keys.offsetTop
     const k = Math.max(
       1,
@@ -378,20 +378,15 @@ export function createMap(
     const [x, y] = fit.apply(center)
     const k = Math.min(12, state.transform.k * 2.5)
     navigation.animate(
-      zoomIdentity.translate((width + panelWidth) / 2 - x * k, height / 2 - y * k).scale(k),
+      zoomIdentity.translate(width / 2 - x * k, height / 2 - y * k).scale(k),
     )
   })
 
   /** Fit the cached paths to the available space and preserve the zoomed centre. */
   function resize() {
     const nextWidth = main.clientWidth
-    const nextPanelWidth = !desktop() ? 0 : national.offsetWidth + 44
-    if (
-      width === nextWidth &&
-      height === main.clientHeight &&
-      desktop() &&
-      panelWidth === nextPanelWidth
-    ) {
+    const nextHeight = main.clientHeight
+    if (width === nextWidth && height === nextHeight) {
       obstacles = undefined
       draw()
       return
@@ -399,18 +394,15 @@ export function createMap(
     const initial = width === 0
     const previous = initial
       ? undefined
-      : fit.invert(state.transform.invert([(width + panelWidth) / 2, height / 2]))
+      : fit.invert(state.transform.invert([width / 2, height / 2]))
     obstacles = undefined
     width = nextWidth
-    height = main.clientHeight
+    height = nextHeight
     const small = !desktop()
     const pad = small ? 54 : Math.max(80, Math.min(width * 0.085, 145))
-    panelWidth = nextPanelWidth
-    const left = small ? 16 : panelWidth
-    const top = small
-      ? filterBar.offsetTop + filterBar.offsetHeight + 20
-      : Math.max(76, height * 0.09)
-    const bottom = small ? 92 : Math.max(100, height * 0.12)
+    const left = small ? 16 : Math.max(32, pad * 0.55)
+    const top = small ? 24 : Math.max(26, height * 0.05)
+    const bottom = small ? 88 : Math.max(76, height * 0.12)
     const availableWidth = Math.max(1, width - left - pad)
     const availableHeight = Math.max(80, height - top - bottom)
     const k = Math.min(availableWidth / (east - west), availableHeight / (south - north))
@@ -422,10 +414,7 @@ export function createMap(
     if (previous && state.transform.k > 1) {
       const [cx, cy] = fit.apply(previous)
       const zoom = state.transform.k
-      const target = zoomIdentity.translate(
-        (width + panelWidth) / 2 - cx * zoom,
-        height / 2 - cy * zoom,
-      )
+      const target = zoomIdentity.translate(width / 2 - cx * zoom, height / 2 - cy * zoom)
       navigation.setTransform(target.scale(zoom))
     } else {
       draw()
@@ -436,7 +425,6 @@ export function createMap(
   function measureControls(): Box[] {
     const { top, left } = main.getBoundingClientRect()
     return [
-      filterBar,
       nav,
       hint,
       compass,
@@ -445,9 +433,7 @@ export function createMap(
       main.querySelector('.map-credit'),
       scale,
       get('.flow-key', main),
-      national,
       main.querySelector('.chart-link'),
-      main.querySelector('.sources'),
     ]
       .filter((n): n is HTMLElement => n instanceof HTMLElement && !n.hidden)
       .map((n) => {
@@ -465,14 +451,14 @@ export function createMap(
     const transform = tr.translate(fit.x, fit.y).scale(fit.k)
     root.classList.toggle('zoomed', tr.k > 1)
     terrain.attr('transform', transform.toString())
-    flow.position(transform, tr.k, width, height, panelWidth, occupied)
+    flow.position(transform, tr.k, width, height, occupied)
 
     const [[left, top], [right, bottom]] = bounds
     const km = tr.k > 5 ? 5 : tr.k > 2 ? 10 : 20
     if (scale.textContent !== `${km} km`) scale.textContent = `${km} km`
     scale.style.width = `${(km * tr.k * fit.k * projection.scale()) / (6371 * Math.cos((46 * Math.PI) / 180))}px`
 
-    plants.draw(transform, occupied, width, height, panelWidth, tr.applyX((left + right) / 2))
+    plants.draw(transform, occupied, width, height, tr.applyX((left + right) / 2))
     // Keep place names near their anchors, omitting them if the map is crowded.
     neighbors.each(function (d) {
       const w = (this.textContent?.length ?? 0) * 11
@@ -523,8 +509,6 @@ export function createMap(
   observer.observe(nav)
   observer.observe(keys)
   observer.observe(legendPanel)
-  observer.observe(filterBar)
-  observer.observe(national)
   signal.addEventListener(
     'abort',
     () => {

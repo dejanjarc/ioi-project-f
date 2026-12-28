@@ -1,19 +1,19 @@
 import { extent } from 'd3'
 import { date, t } from '../i18n.ts'
-import { button, el } from '../ui.ts'
+import { button, el, syncRange } from '../ui.ts'
 import type { ChartOptions } from './model.ts'
-import { dailyTotalUnavailable, drawPlot, period, type Annotations } from './plot.ts'
+import { drawPlot, period, type Annotations } from './plot.ts'
 import { supported, type Observation, type Resolution } from './series.ts'
 
 interface ProductionOptions extends ChartOptions {
   annual?: HTMLElement
+  yearControl: HTMLElement
   monthlyBasis?: HTMLElement
   onYearlyChange?: (yearly: boolean) => void
   annotations?: Annotations
   monthlyOnly?: string
   unavailable?: string
   negativeNote?: string
-  gapNote?: string
 }
 
 /** Keep adjacent periods comparable with one annual domain per unit. */
@@ -42,7 +42,10 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
   if (options.annual) parent.append(options.annual)
 
   /** Offer only periods with finer readings and keep the range input focused. */
-  function setupTimeline(mode: Resolution) {
+  function setupTimeline(
+    mode: Resolution,
+    navigation?: { previous: HTMLButtonElement; next: HTMLButtonElement },
+  ) {
     timeline.replaceChildren()
     timeline.hidden = mode === 'month'
     if (mode === 'month') {
@@ -64,24 +67,8 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     input.max = String(periods.length - 1)
     input.value = String(periods.indexOf(daily ? state.month : state.date))
     input.setAttribute('aria-label', t(daily ? 'chart.month' : 'chart.day'))
-    const previous = button(
-      t('chart.previous'),
-      () => {
-        input.stepDown()
-        update()
-      },
-      '',
-      'back',
-    )
-    const next = button(
-      t('chart.next'),
-      () => {
-        input.stepUp()
-        update()
-      },
-      '',
-      'arrow',
-    )
+    const previous = button(t('chart.previous'), () => step(-1), '', 'back')
+    const next = button(t('chart.next'), () => step(1), '', 'arrow')
 
     const track = el('div', 'track-wrap')
     const captions = el('div', 'captions')
@@ -97,12 +84,25 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     track.append(mobileDate, input, captions)
 
     const updateLabel = () => {
-      previous.disabled = input.value === input.min
-      next.disabled = input.value === input.max
+      syncRange(input)
+      const atStart = input.value === input.min
+      const atEnd = input.value === input.max
+      previous.disabled = atStart
+      next.disabled = atEnd
+      if (navigation) {
+        navigation.previous.disabled = atStart
+        navigation.next.disabled = atEnd
+      }
       const value = period(periods[input.valueAsNumber], daily ? 'month' : 'day')
       input.setAttribute('aria-valuetext', value)
       selectedPeriod.textContent = value
       mobileDate.value = value
+    }
+
+    function step(delta: -1 | 1) {
+      if (delta < 0) input.stepDown()
+      else input.stepUp()
+      update()
     }
 
     function update() {
@@ -118,6 +118,10 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
       draw()
     }
     input.oninput = update
+    if (navigation) {
+      navigation.previous.onclick = () => step(-1)
+      navigation.next.onclick = () => step(1)
+    }
     timeline.append(previous, track, next)
     updateLabel()
   }
@@ -138,11 +142,11 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     state.yearly = yearly
     if (!yearly) state.resolution = mode
     tip.hide()
-    const title = yearly ? t('details.annualOutput', { year: series.year }) : t(`chart.${mode}Title`)
+    const title = yearly ? t('details.annualOutput') : t(`chart.${mode}Title`)
     const heading = el('h2', '', title)
     const controls = el('div', 'controls')
 
-    const tabs = el('div', 'segmented resolution-tabs')
+    const tabs = el('wa-button-group', 'resolution-tabs')
     tabs.role = 'group'
     tabs.setAttribute('aria-label', t('chart.resolution'))
     for (const choice of ['year', 'month', 'day', 'hour'] as const) {
@@ -160,24 +164,25 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
 
     const dates = el('div', 'controls')
     if (!yearly) {
-      setupTimeline(mode)
-      if (mode !== 'month') {
-        const previous = mode === 'hour' && supported(series, 'day') ? 'day' : 'month'
-        dates.append(button(t('ui.back'), () => change(previous, true), '', 'back'))
+      if (mode === 'month') {
+        setupTimeline(mode)
+      } else {
+        const periodName = mode === 'day' ? 'Month' : 'Day'
+        const previous = button(t(`chart.previous${periodName}`), () => {}, '', 'back')
+        const next = button(t(`chart.next${periodName}`), () => {}, '', 'arrow')
+        dates.append(previous, selectedPeriod, next)
+        controls.append(dates)
+        setupTimeline(mode, { previous, next })
       }
-      dates.append(selectedPeriod)
-      if (mode !== 'month')
-        dates.append(button(t('chart.year'), () => change('month', true), 'text-button'))
-      controls.append(dates)
       updateNotes(mode)
     } else {
-      timeline.hidden = true
+      timeline.hidden = notes.hidden = true
     }
-    controls.append(tabs)
+    controls.append(options.yearControl, tabs)
     toolbar.replaceChildren(heading, controls)
     description.textContent = yearly ? '' : instructions(mode)
     description.hidden = !description.textContent
-    plot.hidden = notes.hidden = yearly
+    plot.hidden = yearly
     if (options.monthlyBasis) options.monthlyBasis.hidden = yearly
     if (options.annual) options.annual.hidden = !yearly
     options.onYearlyChange?.(yearly)
@@ -197,19 +202,9 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     )
     for (const note of notesForPeriod) add(note)
 
-    const coverage = mode === 'month' ? series.months : (series.days.get(state.month) ?? [])
-    const selectedDay = mode === 'hour' ? coverage.find((d) => d.key === state.date) : undefined
-    const unavailable = dailyTotalUnavailable(selectedDay)
-    if (unavailable) {
-      add(unavailable)
-    } else if (
-      options.gapNote &&
-      coverage.some((d) => d.observed !== d.expected && (mode !== 'hour' || d === selectedDay))
-    ) {
-      add(options.gapNote)
-    }
     if (options.negativeNote && series.months.some((d) => d.value !== null && d.value < 0))
       add(options.negativeNote)
+    notes.hidden = !notes.childElementCount
   }
 
   function draw() {

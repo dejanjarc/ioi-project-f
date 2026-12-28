@@ -13,6 +13,14 @@ export function get<T extends Element = HTMLElement>(selector: string, root: Par
   return node
 }
 
+/** Paint the filled track after both user input and programmatic selection changes. */
+export function syncRange(input: HTMLInputElement) {
+  const min = Number(input.min)
+  const span = Number(input.max) - min
+  const fraction = span > 0 ? (input.valueAsNumber - min) / span : 0
+  input.style.setProperty('--progress', `${100 * fraction}%`)
+}
+
 const icons = {
   guide: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2.2m0 3v.1',
   github:

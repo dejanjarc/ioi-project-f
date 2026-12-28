@@ -11,7 +11,7 @@ import { ChartState } from '../web/src/charts/model.ts'
 import { annualOutput, exchanges, periodReading } from '../web/src/map/layers.ts'
 import { State } from '../web/src/state.ts'
 import { seasons } from '../web/src/charts/comparison.ts'
-import { nearestSpace, overlaps, place } from '../web/src/map/labels.ts'
+import { connector, nearestSpace, overlaps, place } from '../web/src/map/labels.ts'
 
 const read = (file: string) => readFileSync(`data/${file}`, 'utf8')
 const register = csvParse(read('plants.csv'))
@@ -74,7 +74,8 @@ test('Monthly data excludes the audit series and retains signed values and zeros
   assert.equal(snapshot('nek').months[9].value, 29.6195)
   assert.equal(data.annualFor('bostanj', 2025)?.value, 100.57)
   assert.equal(data.annualFor('bostanj', 2025)?.source, 'HESS')
-  assert.equal(data.annualFor('bostanj', 2024), undefined)
+  assert.equal(data.annualFor('bostanj', 2024)?.value, 110.8)
+  assert.equal(data.annualFor('bostanj', 2021), undefined)
   assert.ok(snapshot('bostanj').months.every((d) => d.value === null))
   assert.equal(data.annualFor('te_tol', 2025)?.value, 592.526)
   assert.equal(numeric(''), null)
@@ -104,6 +105,23 @@ test('Both local calendars preserve gaps, DST transitions, offsets and partial c
     assert.equal(series.heat.find((d) => d.month === 10 && d.hour === 2).count, 31)
     assert.equal(series.heat.find((d) => d.month === 3 && d.hour === 2).count, 30)
     assert.equal(heatmap([fall[2]])[9 * 24 + 2].value, null)
+  }
+})
+
+test('Historical coverage follows the 2025 plant set and keeps annual-only plants annual', () => {
+  const measured = data.plants.filter((plant) => data.hasProduction(plant.plant_id, 2025))
+  const annualOnly = measured.filter((plant) => !supported(snapshot(plant.plant_id), 'month'))
+  assert.equal(annualOnly.length, 6)
+  for (const year of [2022, 2023, 2024]) {
+    data.addHours(read(`${year}_plant_hourly.csv`))
+    for (const plant of measured) assert.ok(data.hasProduction(plant.plant_id, year))
+    for (const plant of annualOnly) {
+      const id = plant.plant_id
+      assert.ok(data.annualFor(id, year))
+      assert.ok(!supported(data.seriesFor(id, year), 'month'))
+    }
+    assert.ok(supported(data.seriesFor('nek', year), 'hour'))
+    assert.ok(supported(data.seriesFor('avce', year), 'hour'))
   }
 })
 
@@ -170,6 +188,22 @@ test('Each waterway is continuous and both Drava canals connect at both ends', (
     assert.ok(drava.has(points[0].join(',')), name)
     assert.ok(drava.has(points[points.length - 1].join(',')), name)
   }
+})
+
+test('Plant leaders reject intervening dots, callouts and previously routed lines', () => {
+  const dot = { x: 3, y: 33, w: 14, h: 14 }
+  const label = { x: 70, y: 29, w: 60, h: 22 }
+  const route = connector(dot, label, [dot])
+  assert.ok(route)
+  assert.deepEqual([route.x, route.y], [10, 40])
+  for (const obstacle of [
+    { x: 34, y: 33, w: 14, h: 14 },
+    { x: 24, y: 19, w: 40, h: 22 },
+  ]) assert.equal(connector(dot, label, [dot, obstacle]), undefined)
+  const above = { x: 33, y: 0, w: 14, h: 14 }
+  const below = { x: 21, y: 65, w: 50, h: 22 }
+  assert.equal(connector(above, below, route.sections), undefined)
+  assert.ok(connector(above, { ...below, y: 14 }, route.sections))
 })
 
 test('Bounded placement rejects distant gaps behind an obstruction', () => {

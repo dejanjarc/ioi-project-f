@@ -1,6 +1,6 @@
 dialog {
   background: var(--surface);
-  border: none;
+  border: 1px solid var(--control-edge);
   border-radius: 22px;
   max-height: 92dvh;
   width: min(1080px, 94vw);

@@ -2,7 +2,7 @@ import { select, zoom, zoomIdentity, type ZoomTransform } from 'd3'
 import { desktop } from '../app/layout.ts'
 import { t } from '../i18n.ts'
 import type { State } from '../state.ts'
-import { button, el } from '../ui.ts'
+import { button, el, syncRange } from '../ui.ts'
 
 interface NavigationControls {
   bounds: () => [[number, number], [number, number]]
@@ -50,6 +50,7 @@ export function mapNavigation(
     .on('zoom', (event) => {
       state.transform = event.transform
       if (slider.valueAsNumber !== state.transform.k) slider.value = String(state.transform.k)
+      syncRange(slider)
       if (!frame)
         frame = requestAnimationFrame(() => {
           frame = 0
@@ -59,6 +60,7 @@ export function mapNavigation(
   let frame = 0
   svg.call(behavior)
   slider.value = String(state.transform.k)
+  syncRange(slider)
   slider.oninput = () => svg.call(behavior.scaleTo, Number(slider.value), controls.center())
 
   function animate(target: ZoomTransform) {
