@@ -263,21 +263,6 @@
     "HESS 2022": "roundedAnnual"
   },
   "provenance": {
-    "2024": {
-      "ELES": {
-        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202024.pdf#page=7"
-      }
-    },
-    "2023": {
-      "ELES": {
-        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202023.pdf#page=9"
-      }
-    },
-    "2022": {
-      "ELES": {
-        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202022.pdf#page=8"
-      }
-    },
     "2025": {
       "retrieved": "2026-12-13",
       "Energy-Charts": {
@@ -335,7 +320,7 @@
         "monthlyOil": "https://www.energy-charts.info/charts/energy/data/si/month_2024.json"
       },
       "ELES": {
-        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202024.pdf",
+        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202024.pdf#page=7",
         "measurement": "Actual current-year values (REALIZACIJA) for a single month: net deliveries to the transmission grid, GWh. Plant rows 7, 11, 15 and 16.",
         "monthlyReports": {
           "01": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Januar_2024.pdf#page=4",
@@ -372,7 +357,7 @@
         "monthlyOil": "https://www.energy-charts.info/charts/energy/data/si/month_2023.json"
       },
       "ELES": {
-        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202023.pdf",
+        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202023.pdf#page=9",
         "measurement": "Actual current-year values (REALIZACIJA) for a single month: net deliveries to the transmission grid, GWh. Plant rows 7, 11, 15 and 16.",
         "monthlyReports": {
           "01": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Januar_2023.pdf#page=4",
@@ -409,7 +394,7 @@
         "monthlyOil": "https://www.energy-charts.info/charts/energy/data/si/month_2022.json"
       },
       "ELES": {
-        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202022.pdf",
+        "annual": "https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%202022.pdf#page=8",
         "measurement": "Actual current-year values (REALIZACIJA) for a single month: net deliveries to the transmission grid, GWh. Plant rows 7, 11, 15 and 16.",
         "monthlyReports": {
           "01": "https://www.eles.si/Portals/0/Documents/porocila/mesecna-porocila/Januar_2022_obratovalni_podatki.pdf#page=4",

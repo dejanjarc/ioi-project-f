@@ -14,12 +14,36 @@ test('Exchange year changes only the border readings and survives translation', 
   ] as const) {
     await year.selectOption(value)
     await expect(page.locator('.flow')).toHaveCount(4)
-    await expect(page.locator(`[data-country=${country}]`)).toHaveAccessibleName(reading)
+    const arrow = page.locator(`[data-country=${country}]`)
+    await expect(arrow).toHaveAccessibleName(reading)
+    await arrow.focus()
+    const tooltip = page.locator('.map-page > .tooltip')
+    await expect(tooltip).toBeVisible()
+    await expect(tooltip).toHaveText(reading)
     await expect(production).toContainText('2025')
   }
   await page.locator('header').getByText('SL', { exact: true }).click()
   await expect(year).toHaveValue('2022')
-  await expect(page.locator('[data-country=croatia]')).toHaveAccessibleName(/2022.*3253,0 GWh.*3903,0 GWh/)
+  await expect(page.locator('[data-country=croatia]')).toHaveAccessibleName(
+    /2022.*3253,0 GWh.*3903,0 GWh/,
+  )
+  await page.locator('header').getByText('EN', { exact: true }).click()
+  await page.locator('.sources').click()
+  const directory = page.locator('.source-directory')
+  await directory.getByText('Operating reports', { exact: true }).click()
+  for (const [reportYear, pdfPage] of [
+    [2022, 8],
+    [2023, 9],
+    [2024, 7],
+  ]) {
+    const report = directory.locator(`[data-group="reports-${reportYear}"]`)
+    await report.locator('summary').click()
+    const annualReport = report.getByRole('link', { name: 'ELES annual report', exact: true })
+    await expect(annualReport).toHaveAttribute(
+      'href',
+      `https://www.eles.si/Portals/0/Documents/porocila/letna-porocila/Porocilo%20o%20obratovanju%20${reportYear}.pdf#page=${pdfPage}`,
+    )
+  }
 })
 
 test('Sections, dialogs and regional layers share the same selection', async ({ page }, info) => {
