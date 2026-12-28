@@ -191,26 +191,21 @@ input[type="range"] {
   appearance: none;
   --stops: var(--accent) var(--progress, 0%), var(--border) var(--progress, 0%);
   background: var(--track, linear-gradient(to right, var(--stops)) center / 100% 4px) no-repeat;
-  --thumb: inset 0 0 0 2px var(--navy), 0 0 0 2px var(--surface);
 }
 input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 16px;
   height: 16px;
-  border-radius: 4px;
-  background: var(--signal);
-  box-shadow: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--muted);
 }
 input[type="range"]::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border: 0;
-  border-radius: 4px;
-  background: var(--signal);
-  box-shadow: var(--thumb);
-}
-input[type="range"]:is(:hover, :focus-visible) {
-  --thumb: inset 0 0 0 2px var(--navy), 0 0 0 3px var(--hover);
+  border-radius: 50%;
+  background: var(--muted);
 }
 input[type="checkbox"]:not(.map-options input) {
   appearance: none;

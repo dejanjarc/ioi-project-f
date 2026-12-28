@@ -42,10 +42,10 @@
   --hungary: #27344a;
   --outline: #536674;
   --country-line: #75929f;
-  --region: #284568;
+  --region: #3b5f89;
   --line: #53729a;
-  --highlight: #395d87;
-  --selected: #386e99;
+  --highlight: #4a729e;
+  --selected: #4d86b5;
   --leader: #d3dae4;
   --label-highlight: 33%;
 }
@@ -436,10 +436,8 @@
   align-self: center;
   font: inherit;
   color: var(--ink);
-  background: var(--surface);
-  padding: 6px 2px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  min-height: 30px;
+  padding-block: 3px;
 }
 .flow-key span:before {
   content: "";
@@ -632,8 +630,8 @@
   background: var(--muted);
 }
 .map-options input:checked {
-  background: var(--navy);
-  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 25%, var(--subtle));
+  border-color: transparent;
 }
 .map-options input:checked::before {
   margin-left: auto;
@@ -809,7 +807,7 @@
   position: absolute;
   bottom: 26px;
   left: 12px;
-  right: 12px;
+  right: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
