@@ -89,7 +89,7 @@ shows production reported by the operator. An incomplete coverage warning flags 
 - Disable **Follow chart** to return to the annual view.
 
 **Imports and exports** shows annual contracted cross-border exchanges from ELES for 2022–2025.
-The year in the map legend changes only the exchange arrows and their tooltips. The Hungarian
+The exchange arrows and tooltips follow the year selected in **Production by source**. The Hungarian
 interconnector opened on 30 June 2022, so the first year covers only part of the year.
 See the annual operating reports under Data sources for each year's figures. Wider arrows represent more
 energy. Hover, tap or focus an arrow for both directions in GWh. Each arrow follows the visible border as you zoom
