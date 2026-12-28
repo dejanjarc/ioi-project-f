@@ -446,10 +446,8 @@ test('The mix switches time scales and units and reports incomplete local days',
   await mix.getByRole('button', { name: 'Share of national generation' }).click()
   await expect(mix.locator('.national-values li').first()).toContainText('%')
   await date.fill('2025-10-26')
-  await expect(mix.locator('.national-chart > .national-note')).toHaveText(
-    'Data are missing for the selected period.',
-  )
-  await expect(mix.locator('.mix-partial rect')).toHaveCount(1)
+  await expect(mix.locator('.national-chart > .national-note')).toBeHidden()
+  await expect(mix.locator('.mix-plot pattern')).toHaveCount(0)
   await mix.getByRole('button', { name: 'GWh', exact: true }).click()
   await expect(
     mix.locator('.national-values li').filter({ hasText: 'Run-of-river hydro' }),
@@ -470,7 +468,7 @@ test('The mix switches time scales and units and reports incomplete local days',
   await page.getByRole('button', { name: 'Data sources' }).click()
   const methods = page.locator('[data-group=production-mix]')
   await methods.locator('summary').click()
-  await expect(methods.getByText('Hatched periods', { exact: false })).toBeVisible()
+  await expect(methods.getByText('labels an incomplete mix as a partial total', { exact: false })).toBeVisible()
   await expect(methods.getByText('Domestic generation only.', { exact: false })).toBeVisible()
   await expect(methods.getByText('monthly totals from ENTSO-E', { exact: false })).toBeVisible()
 })
@@ -499,9 +497,7 @@ test('Reporting year keeps the date and source and loads only the selected hourl
   await expect(year).toHaveValue('2024')
   await expect(date).toHaveValue('2024-03-16')
   await expect(source).toHaveValue('nafta')
-  await expect(mix.locator('.national-chart > .national-note')).toHaveText(
-    'Data are missing for the selected period.',
-  )
+  await expect(mix.locator('.national-chart > .national-note')).toBeHidden()
   expect(requests).toContain('/data/2024_production_by_source.csv')
   expect(requests).toContain('/data/2024_plant_hourly.csv')
   expect(requests.some((url) => url.includes('/2023_'))).toBe(false)
@@ -510,7 +506,7 @@ test('Reporting year keeps the date and source and loads only the selected hourl
   await expect(mix).toContainText('Partial total')
   await expect(mix.locator('.national-values li').first()).toContainText('GWh')
   await scale.selectOption('month')
-  await expect(mix.locator('.national-chart > .national-note')).toBeEmpty()
+  await expect(mix.locator('.national-chart > .national-note')).toBeHidden()
   await expect(mix).not.toContainText('Partial total')
 
   await page.locator('[data-plant="se_siska"]').press('Enter')
@@ -560,6 +556,9 @@ test('Solar output keeps its vertical scale across winter and summer periods', a
   const peak = () =>
     mix.locator('.national-line').first().evaluate((line: SVGPathElement) => line.getBBox().y)
   await mix.getByLabel('Generation source', { exact: true }).selectOption('sonce')
+  const fill = mix.locator('.national-area')
+  await expect(fill).toBeVisible()
+  expect(await fill.getAttribute('fill')).toBe(await mix.locator('.national-line').getAttribute('stroke'))
 
   await scale.selectOption('hour')
   await date.fill('2025-01-15')

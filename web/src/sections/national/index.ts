@@ -236,6 +236,7 @@ export default async function prepareNational(
         }
         const row = rows[cursor]
         setPeriod(row ? { scale, key: row.key } : undefined)
+        note.hidden = !!row
         if (!row) {
           selectedTime.textContent = currentValue.textContent = ''
           note.textContent = failed.has(year) ? t('national.unavailable') : t('national.noYear', { year })
@@ -262,8 +263,6 @@ export default async function prepareNational(
           fill.style.width = denominator ? `${(100 * Math.abs(current[i] ?? 0)) / denominator}%` : '0%'
           value.textContent = measurement(current[i], shareTotal, percent)
         }
-        const observed = source && !percent ? row.coverage[source] : row.observed
-        note.textContent = observed < row.expected ? t('national.coverage') : ''
       }
 
       function inspect(i: number) {

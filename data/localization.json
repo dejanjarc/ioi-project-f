@@ -19,7 +19,7 @@
       "oilMonthlyLink": "Published monthly oil totals",
       "sourceCredit": "Source: Fraunhofer ISE Energy-Charts (ENTSO-E data).",
       "partialMix": "Partial total",
-      "credit": "Hatched periods have incomplete coverage. The chart adds the reported values for each source and labels an incomplete mix as a partial total. Mix coverage counts the hours with data for all sources where hourly data are needed.",
+      "credit": "The chart adds the reported values for each source and labels an incomplete mix as a partial total. Mix coverage counts the hours with data for all sources where hourly data are needed.",
       "sources": {
         "jedrska": "Nuclear generation",
         "pretocne_he": "Run-of-river hydro generation",
@@ -56,7 +56,6 @@
       "period": "Selected period",
       "latest": "Go to latest period",
       "slovenia": "Slovenia",
-      "coverage": "Data are missing for the selected period.",
       "incomplete": "Totals include only hours with readings for every source.",
       "unavailable": "National production data could not be loaded.",
       "signed": "Shares are unavailable for periods with negative output."
@@ -242,7 +241,6 @@
       "restart": "Reconnected",
       "maintenance": "Outage",
       "measured": "Energy at the plant boundary",
-      "gap": "Missing measurements. Incomplete days have no total. Monthly sums include only available data.",
       "dailyTotalUnavailable": "Daily total unavailable. {observed} of {expected} hours recorded.",
       "monthTitle": "Monthly production",
       "dayTitle": "Daily production",
@@ -606,7 +604,7 @@
       "oilMonthlyLink": "Objavljene mesečne vsote proizvodnje iz nafte",
       "sourceCredit": "Vir: Fraunhofer ISE Energy-Charts (podatki ENTSO-E).",
       "partialMix": "Delna vsota",
-      "credit": "Šrafirana obdobja imajo nepopolno pokritost. Graf sešteje objavljene vrednosti za vsak vir in nepopolno sestavo označi kot delno vsoto. Pri sestavi štejejo ure s podatki za vse vire, za katere so potrebni urni podatki.",
+      "credit": "Graf sešteje objavljene vrednosti za vsak vir in nepopolno sestavo označi kot delno vsoto. Pri sestavi štejejo ure s podatki za vse vire, za katere so potrebni urni podatki.",
       "sources": {
         "jedrska": "Jedrska proizvodnja",
         "pretocne_he": "Proizvodnja pretočnih HE",
@@ -643,7 +641,6 @@
       "period": "Izbrano obdobje",
       "latest": "Na zadnje obdobje",
       "slovenia": "Slovenija",
-      "coverage": "Za izbrano obdobje manjkajo podatki.",
       "incomplete": "Vsote vključujejo le ure z meritvami za vse vire.",
       "unavailable": "Podatkov o proizvodnji v Sloveniji ni bilo mogoče naložiti.",
       "signed": "Deleži za obdobja z negativno proizvodnjo niso na voljo."
@@ -829,7 +826,6 @@
       "restart": "Ponovni priklop",
       "maintenance": "Remont",
       "measured": "Energija na pragu elektrarne",
-      "gap": "Nekatere meritve manjkajo. Za nepopolne dneve ni vsote. Mesečne vsote vključujejo le razpoložljive podatke.",
       "dailyTotalUnavailable": "Dnevna vsota ni na voljo. Izmerjenih je {observed} od {expected} ur.",
       "monthTitle": "Mesečna proizvodnja",
       "dayTitle": "Dnevna proizvodnja",

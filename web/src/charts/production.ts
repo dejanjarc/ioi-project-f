@@ -2,7 +2,7 @@ import { extent } from 'd3'
 import { date, t } from '../i18n.ts'
 import { button, el, syncRange } from '../ui.ts'
 import type { ChartOptions } from './model.ts'
-import { dailyTotalUnavailable, drawPlot, period, type Annotations } from './plot.ts'
+import { drawPlot, period, type Annotations } from './plot.ts'
 import { supported, type Observation, type Resolution } from './series.ts'
 
 interface ProductionOptions extends ChartOptions {
@@ -14,7 +14,6 @@ interface ProductionOptions extends ChartOptions {
   monthlyOnly?: string
   unavailable?: string
   negativeNote?: string
-  gapNote?: string
 }
 
 /** Keep adjacent periods comparable with one annual domain per unit. */
@@ -177,13 +176,13 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
       }
       updateNotes(mode)
     } else {
-      timeline.hidden = true
+      timeline.hidden = notes.hidden = true
     }
     controls.append(options.yearControl, tabs)
     toolbar.replaceChildren(heading, controls)
     description.textContent = yearly ? '' : instructions(mode)
     description.hidden = !description.textContent
-    plot.hidden = notes.hidden = yearly
+    plot.hidden = yearly
     if (options.monthlyBasis) options.monthlyBasis.hidden = yearly
     if (options.annual) options.annual.hidden = !yearly
     options.onYearlyChange?.(yearly)
@@ -203,19 +202,9 @@ export function production(parent: HTMLElement, options: ProductionOptions) {
     )
     for (const note of notesForPeriod) add(note)
 
-    const coverage = mode === 'month' ? series.months : (series.days.get(state.month) ?? [])
-    const selectedDay = mode === 'hour' ? coverage.find((d) => d.key === state.date) : undefined
-    const unavailable = dailyTotalUnavailable(selectedDay)
-    if (unavailable) {
-      add(unavailable)
-    } else if (
-      options.gapNote &&
-      coverage.some((d) => d.observed !== d.expected && (mode !== 'hour' || d === selectedDay))
-    ) {
-      add(options.gapNote)
-    }
     if (options.negativeNote && series.months.some((d) => d.value !== null && d.value < 0))
       add(options.negativeNote)
+    notes.hidden = !notes.childElementCount
   }
 
   function draw() {

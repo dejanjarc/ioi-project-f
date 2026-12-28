@@ -94,6 +94,18 @@ export function drawProduction(
     .x((_value, i) => x(i))
     .y((value) => y(Number(value)))
   if (source) {
+    const fill = area<number | null>()
+      .curve(curveStep)
+      .defined((value) => value !== null)
+      .x((_value, i) => x(i))
+      .y0(y(0))
+      .y1((value) => y(Number(value)))
+    svg
+      .append('path')
+      .attr('class', 'national-area')
+      .attr('fill', sources[source])
+      .attr('fill-opacity', 0.18)
+      .attr('d', fill(national))
     svg
       .append('path')
       .attr('class', 'national-line')
@@ -125,39 +137,6 @@ export function drawProduction(
         .append('title')
         .text(t(`national.short.${layer.key}`))
     }
-  }
-
-  const partial = rows.flatMap((row, i) => {
-    const observed = source && !percent ? row.coverage[source] : row.observed
-    return observed < row.expected && (source ? row.values[source] !== null : row.total !== null)
-      ? [i]
-      : []
-  })
-  if (partial.length) {
-    svg
-      .append('defs')
-      .append('pattern')
-      .attr('id', 'mix-partial-pattern')
-      .attr('patternUnits', 'userSpaceOnUse')
-      .attr('width', 4)
-      .attr('height', 4)
-      .attr('patternTransform', 'rotate(45)')
-      .append('path')
-      .attr('d', 'M0 0v4')
-      .attr('stroke', 'var(--ink)')
-      .attr('opacity', 0.35)
-    svg
-      .append('g')
-      .attr('class', 'mix-partial')
-      .attr('pointer-events', 'none')
-      .selectAll('rect')
-      .data(partial)
-      .join('rect')
-      .attr('x', (i) => x(Math.max(0, i - 0.5)))
-      .attr('y', 10)
-      .attr('width', (i) => x(Math.min(rows.length - 1, i + 0.5)) - x(Math.max(0, i - 0.5)))
-      .attr('height', bottom - 10)
-      .attr('fill', 'url(#mix-partial-pattern)')
   }
 
   const mark = svg.append('g').attr('class', 'national-cursor')

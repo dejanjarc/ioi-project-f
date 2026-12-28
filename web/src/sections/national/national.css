@@ -28,7 +28,7 @@
 .national-panel-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 16px;
 }
 .national-toggle {
   display: flex;
@@ -109,7 +109,7 @@
     "credit credit";
   column-gap: 10px;
   row-gap: 2px;
-  padding-block: 4px;
+  padding-block: 9px 6px;
 }
 .mix-overview[hidden],
 .mix-track[hidden],

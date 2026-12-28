@@ -213,7 +213,6 @@ export function plantDetails(data: Dataset, plant: Plant, years: ReportingYears)
         annotations,
         monthlyOnly: t('chart.monthlyOnly'),
         unavailable: t('chart.unavailable'),
-        gapNote: t('chart.gap'),
         negativeNote: t('chart.negative'),
       })
       let width = main.clientWidth
