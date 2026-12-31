@@ -28,7 +28,7 @@ Stran naj bo zaprta ali skrita. Preberite:
 
 > Preizkušamo vizualizacijo o proizvodnji elektrike v Sloveniji. Najprej boste odgovorili na kratek vprašalnik, nato boste raziskali spletno stran in rešili tri naloge. Na koncu boste izpolnili še kratek vprašalnik o uporabi strani. Preizkušamo stran, ne vas. Če pri prvem vprašalniku odgovora ne poznate, izberite »Ne vem«.
 
-Udeleženec reši **1. del**. Med reševanjem ne pojasnjujte odgovorov in ne povejte, ali so pravilni.
+Udeleženec na vrhu obrazca izpolni starost in spol, nato reši **1. del**. Med reševanjem ne pojasnjujte odgovorov in ne povejte, ali so pravilni.
 
 ### 4:00–9:00 Prosto raziskovanje
 
@@ -60,24 +60,26 @@ Udeleženec izpolni **4. in 5. del**. Preverite, da je označil vseh 10 trditev 
 
 | Vprašalnik | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| A | B | A | C | A | C | B |
-| B | C | B | A | C | A | B |
+| A | B | A | B | A | B | B |
+| B | B | B | A | B | A | B |
+
+Vprašanja se nanašajo na podatke za leto 2025 ter na lego in moč elektrarn. Udeleženec naj odgovori po svojem znanju, brez iskanja po spletu.
 
 ### Naloge
 
 | Naloga | Pravilen odgovor |
 |---|---|
 | 1. Poišči elektrarno | Črpalna hidroelektrarna. Pravilno je tudi »pumped storage«. Če udeleženec odgovori samo »hidroelektrarna«, ga enkrat vprašajte: »Ali lahko odgovorite natančneje?« |
-| 2. Primerjaj meseca | Junija. Junija približno 94,1 GWh, decembra 38,9 GWh. Zadostuje ime meseca. |
-| 3. Primerjaj uri | Ob 12.00. Približno 375,6 MW ob 12.00 in 1,1 MW ob 22.00. Zadostuje ura. |
+| 2. Poišči mesec | Septembra (približno 127,7 GWh). Na drugem mestu je oktober s 100,5 GWh, junija pa je bilo 94,1 GWh. Zadostuje ime meseca. |
+| 3. Primerjaj vire ob izbrani uri | Voda oziroma pretočne hidroelektrarne (približno 713,0 MW). Pravilno je tudi »hidroelektrarne« ali »run-of-river hydro«. Jedrska elektrarna je imela 684,2 MW, sončne elektrarne pa 6,7 MW. Odgovor »črpalna hidroelektrarna« ni pravilen. |
 
 ### Kje so odgovori
 
 | Naloga | Naša stran | Energy-Charts |
 |---|---|---|
 | 1 | Na zemljevidu izberite oznako ČHE Avče. | Maps → Infrastructure and meteorological data, nato približajte zemljevid in izberite oznako pri Avčah. V oknu piše »Energy source: Hydropower« in polno ime »Črpalna hidroelektrarna Avče«. |
-| 2 | V razdelku **Production by source** z drsnikom primerjajte junij in december. | V začetnem grafu primerjajte vrednosti Solar za 6. in 12. mesec. |
-| 3 | Izberite **Hourly** in datum 15. julij 2025, nato premaknite drsnik. | Power → Electricity Production, nato izberite leto 2025 in 29. teden. |
+| 2 | V razdelku **Production by source** z drsnikom preglejte mesece in poiščite najvišjo vrednost Solar. | V začetnem grafu poiščite mesec z najvišjo vrednostjo Solar (9. mesec). |
+| 3 | Izberite **Hourly** in datum 15. julij 2025, drsnik premaknite na 20.00 in primerjajte vire. | Power → Electricity Production, nato izberite leto 2025 in 29. teden. Pri 15. juliju ob 20.00 primerjajte vrednosti virov. |
 
 ## 4. Točkovanje
 

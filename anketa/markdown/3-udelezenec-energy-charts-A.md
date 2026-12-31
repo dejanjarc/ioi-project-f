@@ -2,44 +2,46 @@
 
 **Obrazec:** E-A 
 
+**Starost:** \_\_\_\_\_\_\_\_ let &emsp;&emsp; **Spol:** &nbsp;☐ ženski &emsp;☐ moški &emsp;☐ drugo &emsp;☐ ne želim odgovoriti
+
 ## 1. del: Vprašanja pred ogledom strani
 
 Pri vsakem vprašanju obkrožite en odgovor. Če odgovora ne poznate, izberite D.
 
-1. **Kateri vir v Sloveniji proizvede največ elektrike?**  
-   A. Veter  
-   B. Jedrska energija  
-   C. Sonce  
-   D. Ne vem
-
-2. **Katero gorivo uporablja jedrska elektrarna?**  
-   A. Uran  
-   B. Premog  
-   C. Zemeljski plin  
-   D. Ne vem
-
-3. **Od česa je najbolj odvisno, koliko elektrike proizvede hidroelektrarna na reki?**  
-   A. Od hitrosti vetra  
-   B. Od količine sončne svetlobe  
-   C. Od količine vode v reki  
-   D. Ne vem
-
-4. **Kateri od teh virov je obnovljiv?**  
+1. **Kateri od teh virov je leta 2025 v Sloveniji proizvedel največ elektrike?**  
    A. Voda  
+   B. Jedrska energija  
+   C. Premog  
+   D. Ne vem
+
+2. **V katerem od teh mesecev je Nuklearna elektrarna Krško leta 2025 proizvedla najmanj elektrike?**  
+   A. Oktobra  
+   B. Aprila  
+   C. Julija  
+   D. Ne vem
+
+3. **V katerem od teh mesecev so hidroelektrarne na slovenskih rekah leta 2025 proizvedle največ elektrike?**  
+   A. Marca  
+   B. Maja  
+   C. Aprila  
+   D. Ne vem
+
+4. **Kateri od teh virov je leta 2025 v Sloveniji proizvedel najmanj elektrike?**  
+   A. Sonce  
    B. Premog  
    C. Zemeljski plin  
    D. Ne vem
 
-5. **Zanima vas, kako se je proizvodnja spreminjala od jutra do večera istega dne. Kateri graf izberete?**  
-   A. Graf po letih  
-   B. Graf po mesecih  
-   C. Graf po urah  
+5. **Iz katere od teh držav je Slovenija leta 2025 uvozila največ elektrike?**  
+   A. Iz Italije  
+   B. Iz Avstrije  
+   C. Iz Madžarske  
    D. Ne vem
 
-6. **Elektrarna je marca proizvedla 50 GWh elektrike, novembra pa 30 GWh. Kdaj je proizvedla več?**  
-   A. Novembra  
-   B. Marca  
-   C. Obakrat enako  
+6. **Katera hidroelektrarna je največja po moči?**  
+   A. HE Brežice  
+   B. HE Zlatoličje  
+   C. HE Solkan  
    D. Ne vem
 
 <div style="page-break-after: always;"></div>
@@ -54,7 +56,7 @@ Za raziskovanje imate 5 minut. V tem delu ničesar ne izpolnjujete.
 
 ## 3. del: Naloga 1
 
-**Na zemljevidu poiščite ČHE Avče. Katera vrsta elektrarne je to?**
+**Na zemljevidu poiščite elektrarno v Goriški regiji. Katera vrsta elektrarne je to?**
 
 Odgovor povejte moderatorju. Za nalogo imate največ 100 sekund.
 
@@ -68,7 +70,7 @@ Odgovor povejte moderatorju. Za nalogo imate največ 100 sekund.
 
 ## 3. del: Naloga 2
 
-**Kdaj je Slovenija leta 2025 proizvedla več sončne elektrike: junija ali decembra?**
+**V katerem mesecu leta 2025 je Slovenija proizvedla največ sončne elektrike?**
 
 Odgovor povejte moderatorju. Za nalogo imate največ 100 sekund.
 
@@ -82,7 +84,7 @@ Odgovor povejte moderatorju. Za nalogo imate največ 100 sekund.
 
 ## 3. del: Naloga 3
 
-**Kdaj je bila 15. julija 2025 moč sončnih elektrarn v Sloveniji večja: ob 12.00 ali ob 22.00?**
+**Kateri vir elektrike je imel v Sloveniji 15. julija 2025 ob 20.00 največjo moč?**
 
 Odgovor povejte moderatorju. Za nalogo imate največ 100 sekund.
 
